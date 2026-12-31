@@ -294,8 +294,6 @@ android {
     }
     // cloudflared is a PIE executable shipped by the package installer, never downloaded
     // or executed from writable application data.
-    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/emocut-cloudflared/jniLibs"))
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/emocut-cloudflared/assets"))
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -358,6 +356,10 @@ androidComponents {
                 ),
             )
         }
+        // The CI script creates these files before Gradle starts, so register concrete existing
+        // directories on the variant rather than passing a Provider into Android SourceSet.
+        variant.sources.jniLibs?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/emocut-cloudflared/jniLibs").get().asFile.absolutePath)
+        variant.sources.assets?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/emocut-cloudflared/assets").get().asFile.absolutePath)
         variant.sources.assets?.addGeneratedSourceDirectory(licences, CopyFiles::outputDir)
         variant.sources.java?.addGeneratedSourceDirectory(icons, LucideIconsTask::outputDir)
         variant.sources.java?.addGeneratedSourceDirectory(materialIcons, MaterialIconsTask::outputDir)
