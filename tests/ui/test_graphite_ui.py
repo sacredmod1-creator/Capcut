@@ -109,8 +109,10 @@ class DaylightUI(unittest.TestCase):
         self.assertNotIn("Legal notices",about)
         self.assertNotIn("onLegal",about)
         self.assertNotIn('SettingRow("Third-party notices", null, onNotices)',HOME)
-        self.assertIn('Text("Licenses & credits"',about)
-        self.assertIn('TextButton(onClick = onLicences)',about)
+        self.assertNotIn('Text("Licenses & credits"',about)
+        self.assertIn('description = "About options"',about)
+        self.assertIn('Text("Legal information")',about)
+        self.assertIn('showInfo = false; onLicences()',about)
         self.assertIn('onLicences = { licences = true }',HOME)
         self.assertIn('if (licences) LicencesScreen',HOME)
         self.assertIn("Corresponding source (AGPL)",HOME)
@@ -123,6 +125,19 @@ class DaylightUI(unittest.TestCase):
         gradle=(APP/"build.gradle.kts").read_text()
         for name in ("licences/LICENSE.txt","licences/NOTICE.md","licences/THIRD_PARTY_NOTICES.md"):
             self.assertIn(name,gradle)
+    def test_version_text_layout(self):
+        setting=HOME.split("private fun SettingRow",1)[1].split("private fun Page",1)[0]
+        self.assertIn("heightIn(min = 60.dp)",setting)
+        self.assertIn("Modifier.weight(1.2f, fill = false), maxLines = 1",setting)
+        self.assertIn("softWrap = false",setting)
+        about=HOME.split("private fun AboutScreen",1)[1].split("private fun cacheSize",1)[0]
+        self.assertIn('Text("Version $version"',about)
+        self.assertIn("maxLines = 1, softWrap = false",about)
+        updater=(PKG/"update/UpdatePrompt.kt").read_text()
+        self.assertIn('Text("New update"',updater)
+        self.assertIn("effectiveWidth < 212f",updater)
+        self.assertIn('HeaderBadge("v${item.version}", Modifier.weight(1f, fill = false))',updater)
+        self.assertIn("maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis",updater.split("private fun HeaderBadge",1)[1])
     def test_splash_and_identity(self):
         color=ET.parse(MAIN/"res/values/colors.xml").getroot().find("color").text
         self.assertEqual(color,"#"+COLORS["Black"])

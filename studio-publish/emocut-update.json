@@ -1,12 +1,1 @@
-{
-  "schema": 1,
-  "package": "org.emocut.motion",
-  "abi": "arm64-v8a",
-  "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "0.0.8-beta.16",
-  "versionCode": 8162,
-  "size": 92702133,
-  "sha256": "a6f75f815e9e12b3280f7c8e2d53d5fb4c033c6d7481652eca66ccdb9ce06499",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.16/EmoCut-Studio-0.0.8-beta.16-Signed.apk",
-  "notes": "• Redesigned update popup\n• Automatic checks when you open or resume EmoCut\n• Cleaner Settings and improved download progress"
-}
+{"schema":1,"package":"org.emocut.motion","abi":"arm64-v8a","certificateSha256":"9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d","versionName":"0.0.8-beta.17","versionCode":8172,"size":92710325,"sha256":"c36b50760192a15201ac7ec9bcfd7e385c42b313d66f939b930477a2cd862f66","url":"https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.17/EmoCut-Studio-0.0.8-beta.17-Signed.apk","notes":"• Compact version labels on small screens\n• Cleaner About screen\n• Automatic update checks retained"}

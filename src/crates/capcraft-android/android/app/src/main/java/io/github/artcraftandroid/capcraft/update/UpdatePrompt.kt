@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -207,15 +209,30 @@ private fun UpdateOfferDialog(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("EMOCUT STUDIO", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                            Text("EMOCUT STUDIO", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp,
+                                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(3.dp))
-                            Text("Update available", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("New update", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HeaderBadge("v${item.version}")
-                        HeaderBadge(String.format(Locale.US, "%.1f MB", item.size / 1000000.0))
+                    // The version is never part of the heading or allowed to wrap in a badge.
+                    // At narrow widths or large font scales, give the full version its own row.
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val size = String.format(Locale.US, "%.1f MB", item.size / 1000000.0)
+                        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale
+                        if (effectiveWidth < 212f) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                HeaderBadge("v${item.version}")
+                                HeaderBadge(size)
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                HeaderBadge("v${item.version}", Modifier.weight(1f, fill = false))
+                                HeaderBadge(size)
+                            }
+                        }
                     }
                 }
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -266,10 +283,11 @@ private fun UpdateOfferDialog(
 }
 
 @Composable
-private fun HeaderBadge(label: String) {
+private fun HeaderBadge(label: String, modifier: Modifier = Modifier) {
     Text(
         label,
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 9.dp, vertical = 5.dp),
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 5.dp),
         color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
     )
 }
