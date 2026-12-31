@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[2]
 S=(ROOT/'src/crates/capcraft-android/android/app/src/main/java/io/github/artcraftandroid/capcraft/ui/common/MediaPicker.kt').read_text()
 class Gallery(unittest.TestCase):
     def test_compact_and_bounded(self):
-        for token in ('GridCells.Fixed(3)','16 * 1024 * 1024','limitedParallelism(3)','CancellationSignal()','continuation.invokeOnCancellation'):
+        for token in ('GridCells.Fixed(3)','16 * 1024 * 1024','limitedParallelism(3)','CancellationSignal()','continuation.invokeOnCancellation','suspendCancellableCoroutine<Bitmap?>'):
             self.assertIn(token,S)
     def test_selection_and_permissions(self):
         for token in ('PickMultipleVisualMedia(50)','if(it.isNotEmpty()&&MediaPick.request===req)','PickerAction("Add (${validSelection.size})"','if((tabs[tab]=="Collage")!=(t=="Collage"))chosen.clear()','if (req.kinds != MediaKinds.IMAGE || req.onCollage != null)','if (req.kinds != MediaKinds.VIDEO || req.onCollage != null)'):

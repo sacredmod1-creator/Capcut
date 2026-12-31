@@ -586,13 +586,15 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
         // The portrait and header share the same hero space, as in the reference.
         // The model is decorative; actual navigation stays on top and the CTA below.
         Box(Modifier.fillMaxWidth().height(198.dp)) {
-            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.52f).fillMaxHeight()) {
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.55f).fillMaxHeight()) {
                 portrait?.let {
                     Image(remember(it) { it.asImageBitmap() }, contentDescription = null,
                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.Center)
-                    Box(Modifier.align(Alignment.CenterStart).width(28.dp).fillMaxHeight()
+                    Box(Modifier.align(Alignment.CenterStart).width(50.dp).fillMaxHeight()
                         .background(Brush.horizontalGradient(listOf(HomePalette.HeroMiddle, Color.Transparent))))
-                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(18.dp)
+                    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(26.dp)
+                        .background(Brush.verticalGradient(listOf(HomePalette.HeroTop, Color.Transparent))))
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp)
                         .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroMiddle))))
                 }
             }

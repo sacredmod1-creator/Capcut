@@ -622,10 +622,10 @@ private val thumbnailIo=Dispatchers.IO.limitedParallelism(3)
 private fun Thumb(item: Item, modifier: Modifier) {
     val context = LocalContext.current
     val key = item.uri.toString()
-    val picture by produceState(thumbs.get(key), key) {
+    val picture by produceState<Bitmap?>(thumbs.get(key), key) {
         if (value == null) {
             value=withContext(thumbnailIo){
-                thumbs.get(key)?:suspendCancellableCoroutine { continuation ->
+                thumbs.get(key)?:suspendCancellableCoroutine<Bitmap?> { continuation ->
                     val signal=CancellationSignal()
                     continuation.invokeOnCancellation{signal.cancel()}
                     val bitmap=runCatching{context.contentResolver.loadThumbnail(item.uri,Size(216,216),signal)}.getOrNull()
