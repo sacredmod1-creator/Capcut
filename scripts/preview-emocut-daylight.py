@@ -60,28 +60,23 @@ def main():
         def txt(x,y,z,n=14,b=False,c=fg):q.text((x,y),z,font=font(n,b),fill=c)
         def card(x,y,w,h,fill,rad=12):q.rounded_rectangle((x,y,x+w,y+h),radius=rad,fill=fill)
         if screen=="HOME":
-            p.paste(grad(W,222,H["HeroTop"],H["HeroMiddle"]),(0,0));p.paste(grad(W,117,H["HeroMiddle"],H["HeroBottom"]),(0,222));q=ImageDraw.Draw(p)
-            # Real angled torso photo; retain a near-square upper-body crop with softly blended edges.
-            portrait=Image.open(APP/"res/drawable-nodpi/home_hero_portrait.webp").convert("RGB")
-            portrait=ImageOps.fit(portrait,(198,198),Image.Resampling.LANCZOS)
-            p.paste(portrait,(162,24))
-            left=Image.new("RGBA",(50,198));ld=ImageDraw.Draw(left)
-            mid=tuple(int(H["HeroMiddle"][n:n+2],16) for n in (1,3,5))
-            for x in range(50):ld.line((x,0,x,198),fill=(*mid,round(255*(1-x/49))))
-            p.paste(left,(162,24),left)
-            top=Image.new("RGBA",(198,26));td=ImageDraw.Draw(top)
-            blue=tuple(int(H["HeroTop"][n:n+2],16) for n in (1,3,5))
-            for y in range(26):td.line((0,y,198,y),fill=(*blue,round(255*(1-y/25))))
-            p.paste(top,(162,24),top)
-            bottom=Image.new("RGBA",(198,30));bd=ImageDraw.Draw(bottom)
-            for y in range(30):bd.line((0,y,198,y),fill=(*mid,round(255*y/29)))
-            p.paste(bottom,(162,192),bottom);q=ImageDraw.Draw(p)
-            txt(14,153,"Motion studio",12,c=H["HeroCaption"]);txt(14,174,"Make it move.",18,True,H["HeroCaption"])
-            card(14,32,80,32,H["HeroNav"],16);m=logo.resize((20,20));p.paste(m,(21,38),m)
-            txt(45,41,"EmoCut",12,True,H["HeroCaption"]);card(306,27,40,40,H["HeroNav"],20);icon(q,316,37,"search",H["HeroCaption"])
-            c=grad(100,332,H["ActionFill"],H["HeroActionEnd"]).rotate(90,expand=True);p.paste(c,(14,231),rounded_photo(c,15));q=ImageDraw.Draw(p)
-            card(99,267,28,28,H["ActionInk"],8);icon(q,103,271,"plus","#FFFFFF");txt(138,269,"New project",20,True,H["ActionInk"])
-            p.paste(grad(W,178,H["HeroBottom"],H["Background"]),(0,339));q=ImageDraw.Draw(p)
+            # Final user-selected B cutout on a single continuous hero-to-tools gradient.
+            # Native photo is not generated or retouched; only its background alpha is removed.
+            import numpy as np
+            hh=525;yy,xx=np.mgrid[0:hh,0:W]
+            def rgb(n):return np.array([int(H[n][i:i+2],16) for i in (1,3,5)],dtype=float)
+            mix=(xx/(W-1))[:,:,None];base=rgb("HeroTop")*(1-mix)+rgb("HeroRight")*mix
+            t=yy/(hh-1);k1=np.clip((t-.31)/.33,0,1)[:,:,None]*.55;k2=np.clip((t-.64)/.36,0,1)[:,:,None]
+            color=base*(1-k1)+rgb("HeroFade")*k1;color=color*(1-k2)+rgb("Background")*k2
+            p.paste(Image.fromarray(np.uint8(np.clip(color,0,255))),(0,0));q=ImageDraw.Draw(p)
+            portrait=Image.open(APP/"res/drawable-nodpi/home_hero_portrait.webp").convert("RGBA")
+            ww=round(W*.415);ph=round(portrait.height/portrait.width*ww);portrait=portrait.resize((ww,ph),Image.Resampling.LANCZOS).crop((0,0,ww,min(204,ph)))
+            p.paste(portrait,(W-ww,24),portrait);q=ImageDraw.Draw(p)
+            txt(14,165,"Motion studio",12,c=H["HeroCaption"]);txt(14,188,"Make it move.",18,True,H["HeroCaption"])
+            card(14,34,80,30,H["HeroNav"],16);txt(28,42,"EmoCut",12,True,H["HeroCaption"])
+            card(309,32,30,30,H["HeroNav"],15);icon(q,314,37,"search",H["HeroCaption"])
+            c=grad(100,332,H["ActionFill"],H["HeroActionEnd"]).rotate(90,expand=True);p.paste(c,(14,228),rounded_photo(c,15));q=ImageDraw.Draw(p)
+            card(103,269,22,22,H["ActionInk"],6);icon(q,104,270,"plus","#FFFFFF");txt(138,269,"New project",19,True,H["ActionInk"])
             tools=[("AutoCut","auto"),("Retouch","retouch"),("Enhance\nquality","quality"),("Auto\ncaptions","caption"),("Photo\neditor","photo"),("Remove\nbackground","remove"),("Camera","camera"),("All tools","grid")]
             for j,(label,ic) in enumerate(tools):
                 x=14+(j%4)*85;y=344+(j//4)*82

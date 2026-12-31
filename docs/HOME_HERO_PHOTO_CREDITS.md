@@ -1,9 +1,9 @@
 # Home hero photograph credit
 
-- Photographer: **Daniil Kondrashin**.
-- Photograph: [Portrait of Young Woman in Studio Lighting](https://www.pexels.com/photo/portrait-of-young-woman-in-studio-lighting-36215312/), Pexels asset 36215312.
-- Source page lists the photograph as free to use. Published February 18, 2026; camera metadata lists Canon EOS R8, 70 mm, f/2.8, 1/250 s, ISO 2500, taken February 17, 2026. Retrieved December 31, 2026.
-- License: [Pexels License](https://www.pexels.com/license/) and [commercial project guidance](https://help.pexels.com/hc/en-us/articles/360042295214-Can-I-use-the-photos-and-videos-for-a-commercial-project). Attribution provided voluntarily; no endorsement or trademark use.
-- Source JPEG: https://images.pexels.com/photos/36215312/pexels-photo-36215312.jpeg?auto=compress&cs=tinysrgb&w=1200 . Actual 1200×1800 camera photograph, cropped (47,330)-(1193,1550) to preserve hair, shoulders and angled torso, Lanczos resize to 640×681, compressed WebP quality 87, 25,062 bytes. No generated content or face/body retouching.
-- SHA-256 derivative: 601e1f5c0cf575fbd50d2866db325ed188a3e5fddbf6f9140dd0e8fa414cc420.
-- Decorative editorial Home artwork only; do not imply that the person or photographer endorsed the app, or use as before/after effect output. No standalone stock distribution. The photograph is under the Pexels License, not the app's source-code licence.
+- Photographer: **Andrea Musto**.
+- Photograph: [Brunette Woman in Black Top Posing in Studio](https://www.pexels.com/photo/brunette-woman-in-black-top-posing-in-studio-14506275/), Pexels asset 14506275, source page lists it as free.
+- Taken January 28, 2014 on Nikon D810 (85mm, f/5.6, 1/125s, ISO100); published November 20, 2022. Accessed December 31, 2026. Actual photographic image.
+- [Pexels License](https://www.pexels.com/license/) permits free commercial use and modification, attribution voluntarily retained; no endorsement or use as a trademark.
+- Original retrieved JPEG: https://images.pexels.com/photos/14506275/pexels-photo-14506275.jpeg?auto=compress&cs=tinysrgb&w=1200 (1200×1800). Background removed with an offline non-generative foreground mask (IS-Net), preserving actual original RGB photograph; original crop to (243,0)-(875,1116) and 430×760 WebP alpha asset, 62,798 bytes. No generated face, body or retouch. The exact alpha asset shown in user-selected B is bundled unchanged.
+- SHA-256: c67e0362a9cf83dbe896afba90947ddafad5261ca2759206f7fd50052e488347.
+- Decor only; no implied endorsement or claimed before/after effect. Do not resell as standalone stock. Photo under Pexels License, not app code licence. Mask-generation model is not bundled in the app.

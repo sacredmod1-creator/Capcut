@@ -518,19 +518,26 @@ private fun EditTab(
     onAllProjects: () -> Unit,
     onSearch: () -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxSize().background(HomePalette.HeroTop).statusBarsPadding().background(Home.Background), contentPadding = PaddingValues(bottom = 16.dp)) {
-        item(key = "hero") {
-            HomeHero(onNewVideo, onSearch)
-        }
-        item(key = "tools") {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(HomePalette.HeroBottom, Home.Background))).padding(horizontal = 14.dp, vertical = 5.dp)) {
-                HOME_TOOLS.chunked(4).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { tool ->
-                            HomeToolTile(tool, Modifier.weight(1f)) { onShortcut(tool) }
+    LazyColumn(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(HomePalette.HeroTop, HomePalette.HeroRight))).statusBarsPadding().background(Home.Background), contentPadding = PaddingValues(bottom = 16.dp)) {
+        item(key = "hero-tools") {
+            // One continuous, static blue/periwinkle field behind the approved B portrait and tools.
+            // White fades in below the photo; there is no rectangular photo background.
+            Column(Modifier.fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(HomePalette.HeroTop, HomePalette.HeroRight)))
+                .background(Brush.verticalGradient(
+                    0f to Color.Transparent, .31f to Color.Transparent,
+                    .64f to HomePalette.HeroFade.copy(alpha = .55f),
+                    1f to Home.Background))) {
+                HomeHero(onNewVideo, onSearch)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
+                    HOME_TOOLS.chunked(4).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { tool ->
+                                HomeToolTile(tool, Modifier.weight(1f)) { onShortcut(tool) }
+                            }
                         }
+                        Spacer(Modifier.height(6.dp))
                     }
-                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
@@ -557,7 +564,7 @@ private fun EditTab(
  * No runtime image generation, networking, blur, or device-library access.
  */
 private object HeroPortrait {
-    private const val MAX_SIDE = 720
+    private const val MAX_SIDE = 768
     @Volatile private var bitmap: android.graphics.Bitmap? = null
     fun peek(): android.graphics.Bitmap? = bitmap
     @Synchronized fun load(context: android.content.Context): android.graphics.Bitmap? {
@@ -580,45 +587,37 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
     val portrait by produceState<android.graphics.Bitmap?>(HeroPortrait.peek(), context) {
         value = withContext(Threads.thumbnails) { HeroPortrait.load(context) }
     }
-    // Two inexpensive static gradients, one bounded photo, no animated or overdrawn hero Canvas.
-    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
-        0f to HomePalette.HeroTop, .64f to HomePalette.HeroMiddle, 1f to HomePalette.HeroBottom))) {
-        // The portrait and header share the same hero space, as in the reference.
-        // The model is decorative; actual navigation stays on top and the CTA below.
-        Box(Modifier.fillMaxWidth().height(198.dp)) {
-            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.55f).fillMaxHeight()) {
+    // The user selected B: preserve its authentic transparent photographic subject.
+    // Crop only the lower original torso at the CTA edge, not the face or hair.
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(204.dp)) {
+            Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(.415f).fillMaxHeight()) {
                 portrait?.let {
                     Image(remember(it) { it.asImageBitmap() }, contentDescription = null,
-                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.Center)
-                    Box(Modifier.align(Alignment.CenterStart).width(50.dp).fillMaxHeight()
-                        .background(Brush.horizontalGradient(listOf(HomePalette.HeroMiddle, Color.Transparent))))
-                    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(26.dp)
-                        .background(Brush.verticalGradient(listOf(HomePalette.HeroTop, Color.Transparent))))
-                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroMiddle))))
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
                 }
             }
-            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(.48f).padding(start=14.dp, end=4.dp, bottom=16.dp),
+            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(.55f).padding(start=14.dp, end=4.dp, bottom=16.dp),
                 verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text("Motion studio", style = ink(12f, FontWeight.Medium, HomePalette.HeroCaption))
                 Text("Make it move.", style = ink(18f, FontWeight.Bold, HomePalette.HeroCaption), maxLines = 2)
             }
             Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.clip(RoundedCornerShape(18.dp)).background(HomePalette.HeroNav).padding(horizontal = 9.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(4.dp))
+                Box(Modifier.clip(RoundedCornerShape(18.dp)).background(HomePalette.HeroNav).padding(horizontal = 13.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center) {
                     Text("EmoCut", style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))
                 }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(40.dp).clip(CircleShape).background(HomePalette.HeroNav).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
-                    Glyph(LucideIcons.Search, HomePalette.HeroCaption, size = 20.dp, description = "Search projects")
+                Box(Modifier.size(44.dp).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(HomePalette.HeroNav), contentAlignment = Alignment.Center) {
+                        Glyph(LucideIcons.Search, HomePalette.HeroCaption, size = 17.dp, description = "Search projects")
+                    }
                 }
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 6.dp)
                 .heightIn(min = 100.dp).clip(RoundedCornerShape(15.dp))
                 .background(Brush.horizontalGradient(listOf(HomePalette.ActionFill, HomePalette.HeroActionEnd)))
                 .clickable(onClick = onNewVideo).padding(18.dp),
@@ -637,7 +636,7 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
 private fun HomeToolTile(tool: Shortcut, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Home.Card), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Home.Card.copy(alpha=.93f)), contentAlignment = Alignment.Center) {
             Glyph(tool.icon, Home.Ink, size = 22.dp)
         }
         Spacer(Modifier.height(4.dp))

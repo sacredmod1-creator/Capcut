@@ -69,22 +69,23 @@ class DaylightUI(unittest.TestCase):
         for width in (320,360,400,600):
             cell=(width-28-3*8)/4
             self.assertGreaterEqual(cell,65)
-            photo=width*.55
+            photo=width*.415
             self.assertLess(photo,width)
     def test_actual_photo_credit_and_bounded_decode(self):
         import hashlib
         photo=MAIN/"res/drawable-nodpi/home_hero_portrait.webp"
         self.assertTrue(photo.is_file());self.assertLess(photo.stat().st_size,120000)
-        self.assertEqual(hashlib.sha256(photo.read_bytes()).hexdigest(),"601e1f5c0cf575fbd50d2866db325ed188a3e5fddbf6f9140dd0e8fa414cc420")
+        self.assertEqual(hashlib.sha256(photo.read_bytes()).hexdigest(),"c67e0362a9cf83dbe896afba90947ddafad5261ca2759206f7fd50052e488347")
         self.assertIn("withContext(Threads.thumbnails) { HeroPortrait.load(context) }",HOME)
-        self.assertIn("MAX_SIDE = 720",HOME)
-        self.assertIn("Modifier.align(Alignment.CenterEnd).fillMaxWidth(.55f).fillMaxHeight()",HOME)
-        self.assertIn("width(50.dp).fillMaxHeight()",HOME)
-        self.assertIn("Box(Modifier.fillMaxWidth().height(198.dp))",HOME)
+        self.assertIn("MAX_SIDE = 768",HOME)
+        self.assertIn("Modifier.align(Alignment.TopEnd).fillMaxWidth(.415f).fillMaxHeight()",HOME)
+        self.assertIn("item(key = \"hero-tools\")",HOME)
+        self.assertIn("alignment = Alignment.TopEnd",HOME)
+        self.assertIn("Box(Modifier.fillMaxWidth().height(204.dp))",HOME)
         self.assertIn("heightIn(min = 100.dp)",HOME)
         self.assertIn('HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit',HOME)
         credit=MAIN/"assets/licences/HOME_HERO_PHOTO_CREDITS.md"
-        self.assertTrue(credit.is_file());self.assertIn("Daniil Kondrashin",credit.read_text())
+        self.assertTrue(credit.is_file());self.assertIn("Andrea Musto",credit.read_text())
     def test_bounded_off_thread_project_cover(self):
         self.assertIn("MAX_SIDE = 256",HOME)
         self.assertIn("8 shl 20",HOME)
