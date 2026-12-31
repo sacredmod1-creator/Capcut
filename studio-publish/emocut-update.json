@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "0.0.8-beta.15",
-  "versionCode": 8152,
-  "size": 92685749,
-  "sha256": "b53a1397b2072f468bce4648edd6cc9ae04e22c72f267a542331c4d56e841413",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.15/EmoCut-Studio-0.0.8-beta.15-Signed.apk",
-  "notes": "46 new native presets and 4 masked body looks. Diamond Zoom, Negative Pixels, Cross Split, 3D Card Zoom, RGB Split Drift, Neon Edge Spectrum, Glare Sweep II, HSL isolation and more. 535 presets, 555 covers and 302 animated previews. Same permanent app package and original signing certificate. Update directly; your existing org.emocut.motion projects stay on your device."
+  "versionName": "0.0.8-beta.16",
+  "versionCode": 8162,
+  "size": 92702133,
+  "sha256": "a6f75f815e9e12b3280f7c8e2d53d5fb4c033c6d7481652eca66ccdb9ce06499",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.16/EmoCut-Studio-0.0.8-beta.16-Signed.apk",
+  "notes": "• Redesigned update popup\n• Automatic checks when you open or resume EmoCut\n• Cleaner Settings and improved download progress"
 }

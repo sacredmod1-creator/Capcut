@@ -365,7 +365,7 @@ fun HomeScreen(
                     )
                     3 -> io.github.artcraftandroid.capcraft.templates.CreatorTemplateHub(onUse = { templatePick = it }, onOpenCreator = { tab = 1 })
                     4 -> StudioTab(onShortcut = ::runShortcut, onProjects = { tab = 1 })
-                    else -> MeTab(onAbout = { about = true }, onNotices = { licences = true }, onCleared = { message = it }, onUpdates = checkUpdates)
+                    else -> MeTab(onAbout = { about = true }, onCleared = { message = it }, onUpdates = checkUpdates)
                 }
             }
             val picked = managing
@@ -502,7 +502,7 @@ fun HomeScreen(
             }
         }
         if (licences) LicencesScreen(onBack = { licences = false })
-        else if (about) AboutScreen(onBack = { about = false })
+        else if (about) AboutScreen(onBack = { about = false }, onLicences = { licences = true })
         Toast(message) { message = null }
     }
 }
@@ -1090,7 +1090,7 @@ private fun BottomBar(tab: Int, onTab: (Int) -> Unit) {
 
 /** The app's settings: one tall row a setting, its value or a chevron at the right. */
 @Composable
-private fun MeTab(onAbout: () -> Unit, onNotices: () -> Unit, onCleared: (String) -> Unit, onUpdates: () -> Unit) {
+private fun MeTab(onAbout: () -> Unit, onCleared: (String) -> Unit, onUpdates: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val version = remember { appVersion(context) }
@@ -1108,9 +1108,6 @@ private fun MeTab(onAbout: () -> Unit, onNotices: () -> Unit, onCleared: (String
             SettingRow("About EmoCut", null, onAbout)
             SettingRow("Version", version, null)
             SettingRow("Check for updates", null, onUpdates)
-            Spacer(Modifier.height(18.dp))
-            Text("INFORMATION", style = ink(11f, FontWeight.SemiBold, Home.Muted), modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
-            SettingRow("Third-party notices", null, onNotices)
         }
     }
     if (aiHelp) androidx.compose.material3.AlertDialog(
@@ -1170,11 +1167,11 @@ private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> U
 private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
 @Composable
-private fun AboutScreen(onBack: () -> Unit) {
+private fun AboutScreen(onBack: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
     Page("About EmoCut", onBack) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
             Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
             Text("EmoCut Studio", style = ink(26f, FontWeight.Bold))
@@ -1182,7 +1179,11 @@ private fun AboutScreen(onBack: () -> Unit) {
             Text("Version $version", style = ink(13f, color = Home.Muted))
             Spacer(Modifier.height(20.dp))
             Text("Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
-
+            Spacer(Modifier.height(36.dp))
+            // Keep required source and licence information accessible without cluttering Settings.
+            androidx.compose.material3.TextButton(onClick = onLicences) {
+                Text("Licenses & credits", style = ink(12f, color = Home.Muted))
+            }
         }
     }
 }
@@ -1227,7 +1228,7 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
     )
     var open by remember { mutableStateOf<String?>(null) }
-    Page(files.firstOrNull { it.first == open }?.second ?: "Third-party notices", onBack = { if (open != null) open = null else onBack() }) {
+    Page(files.firstOrNull { it.first == open }?.second ?: "Licenses & credits", onBack = { if (open != null) open = null else onBack() }) {
         val file = open
         if (file == null) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
