@@ -66,6 +66,16 @@ class ProofTests(unittest.TestCase):
             self.assertEqual(result["verified_screenshots"],[])
             self.assertTrue(result["not_arm64_physical_device"])
 
+    def test_boot_uses_sdk_adb_path_and_has_bounded_diagnostics(self):
+        source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        self.assertIn('test -x "$ANDROID_HOME/platform-tools/adb"',source)
+        self.assertIn('"$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"',source)
+        boot=source.split("name: Boot real Android emulator")[1]
+        self.assertIn('export PATH="$ANDROID_HOME/platform-tools:$PATH"',boot)
+        self.assertLess(boot.index('adb version'),boot.index('adb wait-for-device'))
+        self.assertIn('timeout 10 adb shell getprop sys.boot_completed',boot)
+        self.assertIn('tail -100 "$PROOF_DIR/diagnostics/emulator.log"',boot)
+
     def test_workflow_uploads_only_proof_and_never_signing_secrets(self):
         source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
         self.assertIn("workflow_dispatch:",source)

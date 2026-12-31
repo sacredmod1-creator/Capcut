@@ -51,6 +51,10 @@ jobs:
           (set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null)
           "$sdkmanager" "platforms;android-37.0" "ndk;$NDK_VERSION" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          # sdkmanager installs binaries, but does not add platform-tools to PATH.
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          "$ANDROID_HOME/platform-tools/adb" version
+          printf '%s\n' "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           "$ANDROID_HOME/emulator/emulator" -accel-check | tee "$PROOF_DIR/diagnostics/kvm-check.txt"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name EmoCutProof --package "system-images;android-35;google_apis;x86_64" --device pixel_6
       - uses: actions/setup-go@v6
@@ -129,15 +133,31 @@ jobs:
           set -euo pipefail
           mkdir -p "$PROOF_DIR/screenshots" "$PROOF_DIR/diagnostics"
           export ANDROID_SERIAL=emulator-5554
+          # Make the SDK adb explicit for both this shell and the Python UI runner.
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          adb version
+          adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd EmoCutProof -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -memory 4096 >"$PROOF_DIR/diagnostics/emulator.log" 2>&1 &
           emulator_pid=$!
-          trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          cleanup() {
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              tail -100 "$PROOF_DIR/diagnostics/emulator.log" || true
+              timeout 10 adb devices -l || true
+            fi
+            timeout 10 adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+            kill "$emulator_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
           timeout 300 adb wait-for-device
+          booted=0
           for n in $(seq 1 120); do
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; then break; fi
+            kill -0 "$emulator_pid" || { echo "::error::Emulator exited before Android boot finished"; exit 1; }
+            if [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; then booted=1; break; fi
             sleep 5
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1"
+          test "$booted" = "1" || { echo "::error::Android did not finish booting"; exit 1; }
           adb shell input keyevent 82
           adb shell wm size 1080x2400
           adb shell wm density 420
