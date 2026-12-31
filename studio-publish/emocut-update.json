@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "package": "org.emocut.motion",
+  "abi": "arm64-v8a",
+  "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
+  "versionName": "0.0.8-beta.14",
+  "versionCode": 8142,
+  "size": 92009501,
+  "sha256": "caddc6d108d7a1a008b6ecfa6e70476491234bcece44bfeaed47021c80edf2ff",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.14/EmoCut-Studio-0.0.8-beta.14-Signed.apk",
+  "notes": "Permanent org.emocut.motion app identity. Install alongside the previous Studio package and keep its projects. 489 original presets, 505 effect covers and 264 animated previews. Secure in-app update popup, changelog, progress and Android installation confirmation. Future org.emocut.motion updates retain the current app data."
+}
