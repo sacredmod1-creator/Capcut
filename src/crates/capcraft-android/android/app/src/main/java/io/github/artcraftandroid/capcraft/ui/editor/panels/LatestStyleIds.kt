@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor.panels
 
-/** Beta.15 reference-inspired styles and previous additions. */
+/** Beta.21 portrait-preview styles first, then previous additions. */
 internal object LatestStyleIds {
     val ids = setOf(
+        "capcraft.petal-spin-macro", "capcraft.diamond-rain-prism", "capcraft.stage-spotlight-pair", "capcraft.gold-dust-vortex",
+        "capcraft.cinema-rain-reflection", "capcraft.satin-ribbon-bloom", "capcraft.lens-iris-bokeh", "capcraft.prism-rainbow-halo",
+        "capcraft.magnifier-wave-pass", "capcraft.focal-tilt-strips", "capcraft.inward-shutter-curtain", "capcraft.diagonal-drift-echo",
+        "capcraft.lens-spin-smear", "capcraft.shadow-echo-frame", "capcraft.vintage-film-jam", "capcraft.pixel-ribbon-swipe",
+        "capcraft.analog-rgb-roller", "capcraft.signal-broken-mirror", "capcraft.portrait-poster-tiles", "capcraft.fabric-silk-folds",
+        "capcraft.acrylic-liquid-edges", "capcraft.soft-luma-contour", "capcraft.neon-chalk-trace", "capcraft.party-confetti-rings",
+        "capcraft.teal-rose-editorial", "capcraft.amber-silver-film", "capcraft.deep-blue-night", "capcraft.clean-porcelain-mono",
+        "capcraft.ribbon-curtain-cut", "capcraft.ring-prism-cut", "capcraft.tile-ribbon-cut", "capcraft.tilt-shutter-merge",
         "capcraft.diamond-zoom", "capcraft.negative-pixels", "capcraft.negative-pulse", "capcraft.negative-chromatic-echo",
         "capcraft.solar-spectrum", "capcraft.cross-split", "capcraft.cross-split-mirror", "capcraft.parallax-card-zoom",
         "capcraft.velocity-bend", "capcraft.velocity-whip-smear", "capcraft.shutter-vector-blur", "capcraft.shake-impact-recoil",
@@ -44,4 +52,5 @@ internal object LatestStyleIds {
         "capcraft.spring-leaf", "capcraft.streaking-star", "capcraft.sunbeam-dust", "capcraft.velvet-plum",
         "capcraft.volumetric-fog-bands", "capcraft.white-orchid",
     )
+    val rank = ids.withIndex().associate { it.value to it.index }
 }
