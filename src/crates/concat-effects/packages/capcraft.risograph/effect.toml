@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.risograph"
+name = "Risograph"
+version = 1
+kind = "effect"
+category = "Comics"
+order = 140
+intensity = "amount"
+description = "Two offset ink plates with dot-screen texture and a paper-colored base."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = 0
+max = 360
+default = 35
+step = 1
+unit = "deg"
+
+[[param]]
+key = "size"
+label = "Size"
+type = "int"
+min = 5
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "offset"
+label = "Plate offset"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

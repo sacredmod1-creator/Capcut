@@ -1,0 +1,156 @@
+{
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "id": "capcraft.luma-dissolve",
+      "kind": "transition",
+      "parameter_mean_delta": 0.006654461622238159,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.checker-flip",
+      "kind": "transition",
+      "parameter_mean_delta": 0.017870412891109785,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.brush-curtain",
+      "kind": "transition",
+      "parameter_mean_delta": 0.004372992590069771,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.letterbox-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.09638038225510778,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.spiral-gate",
+      "kind": "transition",
+      "parameter_mean_delta": 0.013468140413363775,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.filmstrip-scroll",
+      "kind": "transition",
+      "parameter_mean_delta": 0.04383200203378995,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.tunnel-recede",
+      "kind": "transition",
+      "parameter_mean_delta": 0.04880104136963685,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.pulse-exposure",
+      "kind": "transition",
+      "parameter_mean_delta": 0.15449507601559162,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.kaleido-fold-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.14418213600913685,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.soft-focus-swap",
+      "kind": "transition",
+      "parameter_mean_delta": 0.051805954376856485,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.autumnal-amber",
+      "kind": "filter",
+      "parameter_mean_delta": 0.002018863707780838,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.midnight-indigo",
+      "kind": "filter",
+      "parameter_mean_delta": 0.024088001002868016,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.cherry-chrome",
+      "kind": "filter",
+      "parameter_mean_delta": 0.028443553845087687,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.ivory-lift",
+      "kind": "filter",
+      "parameter_mean_delta": 0.035384769464532534,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.festival-pop",
+      "kind": "filter",
+      "parameter_mean_delta": 0.021846935475866,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.storm-cloud",
+      "kind": "filter",
+      "parameter_mean_delta": 0.05189859867095947,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.honey-film",
+      "kind": "filter",
+      "parameter_mean_delta": 0.0015009148915608723,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.lagoon-glass",
+      "kind": "filter",
+      "parameter_mean_delta": 0.004560699326296647,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.newsprint-contrast",
+      "kind": "filter",
+      "parameter_mean_delta": 0.07909852497279644,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.split-toned-coral",
+      "kind": "filter",
+      "parameter_mean_delta": 0.007557494764526685,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    }
+  ]
+}

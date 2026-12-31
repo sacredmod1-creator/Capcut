@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.tunnel-recede"
+name = "Tunnel Recede"
+kind = "transition"
+category = "Zoom"
+order = 76
+version = 1
+description = "An outgoing framed picture recedes into the center over the incoming shot."
+
+[[param]]
+key = "detail"
+label = "Recession depth"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.brush-curtain"
+name = "Brush Curtain"
+kind = "transition"
+category = "Wipe"
+order = 72
+version = 1
+description = "Textured paint-like edge with layered, irregular brush tips."
+
+[[param]]
+key = "detail"
+label = "Brush texture"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

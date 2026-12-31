@@ -23,6 +23,7 @@ jobs:
         run: |
           bash scripts/test-mcp-host.sh
           python3 tests/mcp/check_body_looks.py
+          python3 tests/effects/test_effect_covers.py
       - name: Community template codec and local HTTP registry
         run: bash scripts/test-templates-host.sh
   android:
@@ -118,6 +119,8 @@ jobs:
           cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-Studio-ARM64.apk
           unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
           unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
+          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/effect_covers/index.json'
+          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/effect_covers/atlas_00.webp'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           "$apksigner" verify --print-certs dist/EmoCut-Studio-ARM64.apk | tee "$RUNNER_TEMP/studio-cert.txt"
           if [ "${{ steps.studio-signing.outputs.artifact_name }}" = "EmoCut-Studio-ARM64-signed" ]; then

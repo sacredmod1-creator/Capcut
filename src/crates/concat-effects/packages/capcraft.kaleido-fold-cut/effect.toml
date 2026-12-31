@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.kaleido-fold-cut"
+name = "Kaleido Fold Cut"
+kind = "transition"
+category = "Distort"
+order = 78
+version = 1
+description = "Symmetric prism folds build and dissolve during the transition."
+
+[[param]]
+key = "detail"
+label = "Prism strength"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

@@ -132,8 +132,11 @@ fun BodyEffectsPanel(vm: EditorViewModel) {
         ChoiceGrid(LOOKS.size, Modifier.weight(1f)) { i ->
             val look = LOOKS[i]
             GridTile(look.label, look.kind == current, onClick = { choose(look.kind) }) {
-                if (look.kind.isEmpty() || frame == null) {
-                    Glyph(if (look.kind.isEmpty()) LucideIcons.Ban else LucideIcons.UserRound, Palette.TextSecondary, size = 26.dp)
+                if (look.kind.isEmpty()) {
+                    Glyph(LucideIcons.Ban, Palette.TextSecondary, size = 26.dp)
+                } else EffectCover("body." + look.kind) {
+                if (frame == null) {
+                    Glyph(LucideIcons.UserRound, Palette.TextSecondary, size = 26.dp)
                 } else {
                     // the frame at the playhead, shaded the way the look shades the background
                     Image(
@@ -158,6 +161,7 @@ fun BodyEffectsPanel(vm: EditorViewModel) {
                             size = 28.dp,
                         )
                     }
+                }
                 }
             }
         }

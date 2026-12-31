@@ -1,0 +1,19 @@
+# Exact native host shader, RGBA16F center pixel.
+
+[[probe]]
+name = "default"
+at = "default"
+input = [0.6, 0.35, 0.25, 1]
+expect = [0.651855, 0.319824, 0.289795, 1.0]
+
+[[probe]]
+name = "minimum"
+at = "min"
+input = [0.6, 0.35, 0.25, 1]
+expect = [0.600098, 0.350098, 0.25, 1.0]
+
+[[probe]]
+name = "maximum"
+at = "max"
+input = [0.6, 0.35, 0.25, 1]
+expect = [0.674316, 0.307129, 0.306885, 1.0]

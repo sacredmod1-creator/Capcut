@@ -166,7 +166,9 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     }
     val categories = remember(all, kind) { (if (kind == "effect") listOf("Featured", "All") else listOf("All")) + all.map { it.category }.distinct() }
     val featuredIds = remember(all) {
-        listOf("capcraft.star-glints","capcraft.holo-ribbon","capcraft.film-perf","capcraft.tile-reveal",
+        listOf("capcraft.butterfly-drift","capcraft.comic-panel","capcraft.window-caustics","capcraft.instant-print",
+            "capcraft.double-exposure","capcraft.moon-gobo","capcraft.prismatic-halo","capcraft.firefly-garden","capcraft.satin-diffusion","capcraft.folded-card",
+            "capcraft.star-glints","capcraft.holo-ribbon","capcraft.film-perf","capcraft.tile-reveal",
             "capcraft.dust-motes","capcraft.etch-hatch","capcraft.facet-glass","capcraft.rolling-scan","capcraft.heat-haze","capcraft.rose-confetti",
             "capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan",
             "capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent",
@@ -377,10 +379,11 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                 }
             } else if (kind == "filter") {
                 val p = shown[i - none]
-                val picture = rememberPreview(vm, p.id)
+                val picture = if (p.id.startsWith("user.")) rememberPreview(vm, p.id) else null
                 val onLongClick = if (p.id.startsWith("user.")) ({ removing = p }) else ({ keep(p) })
                 FilterTile(p.name, current == p.id, onClick = { apply(p) }, band = remember(picture) { picture?.let(::bandColour) }, onLongClick = onLongClick) {
-                    PreviewPicture(picture, p.id)
+                    if (p.id.startsWith("user.")) PreviewPicture(picture, p.id)
+                    else EffectCover(p.id) { PreviewTile(vm, p.id) }
                     if (p.id in kept) KeptMark()
                 }
             } else {
@@ -394,11 +397,11 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                     onLongClick = if (keepable) ({ keep(p) }) else null,
                 ) {
                     if (kind == "audio") {
-                        Box(Modifier.fillMaxSize().background(tileBrush(p.id)), contentAlignment = Alignment.Center) {
+                        EffectCover(p.id) { Box(Modifier.fillMaxSize().background(tileBrush(p.id)), contentAlignment = Alignment.Center) {
                             Glyph(LucideIcons.AudioWaveform, Color(0xCCFFFFFF), size = 26.dp)
-                        }
+                        } }
                     } else {
-                        PreviewTile(vm, p.id)
+                        EffectCover(p.id) { PreviewTile(vm, p.id) }
                     }
                     if (p.id in kept) KeptMark()
                     if (adjustable) {

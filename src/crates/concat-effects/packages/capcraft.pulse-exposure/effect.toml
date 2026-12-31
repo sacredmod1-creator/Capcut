@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.pulse-exposure"
+name = "Pulse Exposure"
+kind = "transition"
+category = "Basic"
+order = 77
+version = 1
+description = "Smooth shadow dip and bright exposure pulse across the cut, no strobe."
+
+[[param]]
+key = "detail"
+label = "Exposure"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

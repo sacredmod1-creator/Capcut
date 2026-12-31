@@ -118,7 +118,7 @@ fun AudioEffectsPanel(vm: EditorViewModel) {
             }
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(7),
+            columns = GridCells.Adaptive(70.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -129,7 +129,7 @@ fun AudioEffectsPanel(vm: EditorViewModel) {
             }
             items(shown.size) { i ->
                 val p = shown[i]
-                SoundTile(p.name, current == p.id) { apply(p.id) }
+                SoundTile(p.name, current == p.id, id=p.id) { apply(p.id) }
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -138,19 +138,22 @@ fun AudioEffectsPanel(vm: EditorViewModel) {
 
 /** A small dark tile with the effect's name on it, ringed white when chosen. */
 @Composable
-private fun SoundTile(name: String, selected: Boolean, bold: Boolean = false, onClick: () -> Unit) {
+private fun SoundTile(name: String, selected: Boolean, bold: Boolean = false, id:String?=null, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally) {
     Box(
         Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(Color(0xFF3A3A3A))
             .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
-            .clickable(onClick = onClick)
-            .padding(3.dp),
+            .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        if(id!=null) EffectCover(id) { Glyph(LucideIcons.AudioWaveform,Palette.Accent,size=24.dp) }
+        else Glyph(LucideIcons.Ban,Palette.TextSecondary,size=24.dp)
+    }
+    Text(
             name,
             style = Type.Small.copy(
                 color = Palette.Text,
-                fontSize = if (name.length > 10) 9.sp else 11.sp,
+                fontSize = 11.sp,
                 lineHeight = 12.sp,
                 fontWeight = if (bold || selected) FontWeight.SemiBold else FontWeight.Normal,
             ),

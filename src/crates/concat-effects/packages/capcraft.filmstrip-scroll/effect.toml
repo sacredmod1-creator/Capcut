@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.filmstrip-scroll"
+name = "Filmstrip Scroll"
+kind = "transition"
+category = "Camera"
+order = 75
+version = 1
+description = "Frames roll vertically past a dark filmstrip divider."
+
+[[param]]
+key = "detail"
+label = "Divider width"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"
