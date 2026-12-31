@@ -4,7 +4,7 @@ package io.github.artcraftandroid.capcraft.update
 import org.json.JSONObject
 import java.net.URI
 
-internal const val STUDIO_PACKAGE = "io.github.sacredmod1creator.emocut.studio.debug"
+internal const val STUDIO_PACKAGE = "org.emocut.motion"
 internal const val STUDIO_CERT = "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d"
 internal const val RELEASE_ROOT = "https://github.com/sacredmod1-creator/Capcut/releases"
 internal const val UPDATE_FEED = "$RELEASE_ROOT/latest/download/emocut-update.json"

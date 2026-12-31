@@ -1,12 +1,12 @@
-# Stable EmoCut Studio installation (beta.2 onward)
+# Stable EmoCut Studio installation (beta.14 onward)
 
-Previous GitHub Actions debug builds used the same old application ID
+Earlier GitHub Actions debug builds used the old application ID
 `io.github.artcraftandroid.capcraft.debug` but independent debug signing keys.
 Android correctly refuses an update with a different certificate. Do not
 uninstall that existing installed app or clear its data to make a test build fit.
 
-The new Studio test package ID is **io.github.sacredmod1creator.emocut.studio.debug**
-and the launcher label is EmoCut Studio. It can install beside the previous app
+The permanent Studio package ID is **org.emocut.motion**
+and the launcher label is EmoCut Studio. Beta.2–13 used `io.github.sacredmod1creator.emocut.studio.debug`; do not uninstall that app to install beta.14. It can install beside the previous app
 without disturbing its projects. The old app and new one have separate private
 data directories; projects are not automatically migrated. To transfer existing
 projects we can separately guide an authorized backup and restore after verifying
@@ -43,7 +43,7 @@ java -cp apksig-9.2.1.jar scripts/SignStudioApk.java \
   EmoCut-Studio-0.0.8-beta.6-CI-CANDIDATE-DO-NOT-INSTALL.apk EmoCut-Studio-0.0.8-beta.6-Signed.apk private.p12 password-file
 ```
 Never put the password itself in the command or source. Verify the package is
-`io.github.sacredmod1creator.emocut.studio.debug` and the signer is the
+`org.emocut.motion` and the signer is the
 dedicated Studio certificate before distributing. A re-sign of an old legacy
 package is not a migration or a valid update to an existing differently
 signed installation.

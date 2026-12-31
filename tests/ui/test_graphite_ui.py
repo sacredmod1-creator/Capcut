@@ -129,6 +129,6 @@ class DaylightUI(unittest.TestCase):
             self.assertNotIn("#FFC4A1FF",xml)
             self.assertIn("#FF79E4CA",xml)
         self.assertIn("background(Palette.Black)",(PKG/"MainActivity.kt").read_text())
-        self.assertIn('applicationId = "io.github.sacredmod1creator.emocut.studio"',(APP/"build.gradle.kts").read_text())
+        self.assertIn('applicationId = "org.emocut.motion"',(APP/"build.gradle.kts").read_text())
         self.assertIn(">EmoCut Studio<",(MAIN/"res/values/strings.xml").read_text())
 if __name__=="__main__":unittest.main()

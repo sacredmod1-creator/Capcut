@@ -1,4 +1,4 @@
-# Test builds only, separate .debug application ID; the upstream release.yml retains signed releases.
+# Build and test the permanent org.emocut.motion app; only the pinned signer is distributable.
 name: Android build and MCP tests
 on:
   workflow_dispatch:
@@ -148,7 +148,9 @@ jobs:
             grep -Fi '9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d' "$RUNNER_TEMP/studio-cert.txt" || { echo "::error::Incorrect Studio signing identity; refusing update artifact."; exit 1; }
           fi
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
-          "$aapt" dump badging "$apk" | grep -F "package: name='io.github.sacredmod1creator.emocut.studio.debug'"
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/studio-badging.txt"
+          grep -F "package: name='org.emocut.motion'" "$RUNNER_TEMP/studio-badging.txt"
+          if grep -q "application-debuggable" "$RUNNER_TEMP/studio-badging.txt"; then echo "::error::Studio APK must not be debuggable"; exit 1; fi
           if [ "$STUDIO_STABLE" != "true" ]; then
             printf '%s\n' 'CI TEST CANDIDATE ONLY. DO NOT INSTALL OVER EMOCUT STUDIO.' 'Wait for the versioned Signed.apk verified with the stable Studio certificate.' > dist/DO-NOT-INSTALL.txt
           fi

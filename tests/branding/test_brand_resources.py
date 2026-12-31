@@ -69,10 +69,14 @@ class Brand(unittest.TestCase):
         self.assertIn("app.engine.await()",text)
         self.assertNotIn("delay(",text)
         self.assertIn("window.setBackgroundDrawableResource",text)
-    def test_app_identity_unchanged_and_in_app_mark_wired(self):
+    def test_permanent_app_identity_and_in_app_mark_wired(self):
         strings=parse("values/strings.xml")
         self.assertEqual(next(e.text for e in strings if e.get("name")=="app_name"),"EmoCut Studio")
-        self.assertIn('applicationId = "io.github.sacredmod1creator.emocut.studio"',(APP/"build.gradle.kts").read_text())
+        self.assertIn('applicationId = "org.emocut.motion"',(APP/"build.gradle.kts").read_text())
+        gradle=(APP/"build.gradle.kts").read_text()
+        self.assertNotIn("applicationIdSuffix", gradle)
+        self.assertIn("isDebuggable = false", gradle)
+        self.assertIn('STUDIO_PACKAGE = "org.emocut.motion"',(JAVA/"update/UpdateManifest.kt").read_text())
         manifest=ET.parse(MAIN/"AndroidManifest.xml").getroot().find("application")
         self.assertEqual(manifest.get(NS+"icon"),"@mipmap/ic_launcher")
         self.assertEqual(manifest.get(NS+"roundIcon"),"@mipmap/ic_launcher")

@@ -1,12 +1,14 @@
 # EmoCut Studio signed update distribution
 
-The existing Studio app identity is `io.github.sacredmod1creator.emocut.studio.debug`.
+The existing Studio app identity is `org.emocut.motion`.
 Do not change this or the signing certificate SHA-256
 `9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d`.
 Users upgrading from an older independently signed Studio APK retain projects;
 Android requires its normal installation approval. Never distribute a CI candidate.
-The beta.12 and older binaries do not have the in-app updater yet: they require
-one manual upgrade to beta.13 or later.
+Beta.14 is the first build with the user-selected permanent package. Earlier
+Studio builds use a different ID and cannot update to it in place; install
+beta.14 alongside them, keeping the old projects. Subsequent org.emocut.motion
+updates use the in-app updater.
 
 ## Publish with no private signing key in GitHub
 1. Build and test main, then download the exact successful Android CI artifact.

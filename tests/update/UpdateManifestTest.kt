@@ -15,25 +15,27 @@ fun main() {
         put("package", STUDIO_PACKAGE)
         put("abi", "arm64-v8a")
         put("certificateSha256", STUDIO_CERT)
-        put("versionName", "0.0.8-beta.13")
-        put("versionCode", 8132)
+        put("versionName", "0.0.8-beta.14")
+        put("versionCode", 8142)
         put("size", 104885029)
         put("sha256", "a".repeat(64))
-        put("url", "$RELEASE_ROOT/download/emocut-v0.0.8-beta.13/EmoCut-Studio-0.0.8-beta.13-Signed.apk")
+        put("url", "$RELEASE_ROOT/download/emocut-v0.0.8-beta.14/EmoCut-Studio-0.0.8-beta.14-Signed.apk")
         put("notes", "New effects\nUpdate dialog")
     }
     fun variant(key: String, value: Any) = JSONObject(valid.toString()).put(key, value).toString()
-    pass("valid manifest", true) { UpdateManifest.parse(valid.toString()).code == 8132L }
+    pass("valid manifest", true) { UpdateManifest.parse(valid.toString()).code == 8142L }
+    pass("permanent package", true) { STUDIO_PACKAGE == "org.emocut.motion" }
+    pass("previous package rejected", false) { UpdateManifest.parse(variant("package", "io.github.sacredmod1creator.emocut.studio.debug")); true }
     pass("strict package", false) { UpdateManifest.parse(variant("package", "wrong")); true }
     pass("strict certificate", false) { UpdateManifest.parse(variant("certificateSha256", "0".repeat(64))); true }
     pass("wrong ABI", false) { UpdateManifest.parse(variant("abi", "x86_64")); true }
-    pass("code string rejected", false) { UpdateManifest.parse(variant("versionCode", "8132")); true }
-    pass("version mismatch", false) { UpdateManifest.parse(variant("versionCode", 8133)); true }
+    pass("code string rejected", false) { UpdateManifest.parse(variant("versionCode", "8142")); true }
+    pass("version mismatch", false) { UpdateManifest.parse(variant("versionCode", 8143)); true }
     pass("overlarge size", false) { UpdateManifest.parse(variant("size", MAX_APK_BYTES + 1)); true }
     pass("negative size", false) { UpdateManifest.parse(variant("size", -1)); true }
     pass("invalid digest", false) { UpdateManifest.parse(variant("sha256", "b".repeat(63))); true }
     pass("untrusted URL", false) { UpdateManifest.parse(variant("url", "https://example.com/file.apk")); true }
-    pass("CI candidate blocked", false) { UpdateManifest.parse(variant("url", "$RELEASE_ROOT/download/emocut-v0.0.8-beta.13/CI-CANDIDATE.apk")); true }
+    pass("CI candidate blocked", false) { UpdateManifest.parse(variant("url", "$RELEASE_ROOT/download/emocut-v0.0.8-beta.14/CI-CANDIDATE.apk")); true }
     pass("extra fields rejected", false) { UpdateManifest.parse(variant("extra", true)); true }
     pass("control characters rejected", false) { UpdateManifest.parse(variant("notes", "\u0000")); true }
     pass("oversized notes rejected", false) { UpdateManifest.parse(variant("notes", "x".repeat(4001))); true }

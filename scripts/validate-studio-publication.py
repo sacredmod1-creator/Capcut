@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail closed before publishing any APK with the Studio app-update feed."""
 import argparse, hashlib, json, pathlib, re
-PACKAGE='io.github.sacredmod1creator.emocut.studio.debug'
+PACKAGE='org.emocut.motion'
 CERT='9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d'
 ROOT='https://github.com/sacredmod1-creator/Capcut/releases/download/'
 def read(p): return json.loads(pathlib.Path(p).read_text())
@@ -38,4 +38,5 @@ if a.apk:
     b=pathlib.Path(a.badging).read_text()
     assert f"package: name='{PACKAGE}' versionCode='{code}' versionName='{v}'" in b
     assert "native-code: 'arm64-v8a'" in b
+    assert "application-debuggable" not in b, "debuggable APK refused"
 print(f"STUDIO_RUN={r['runId']}\nSTUDIO_COMMIT={r['headSha']}\nSTUDIO_ARTIFACT={r['artifactName']}\nSTUDIO_VERSION={v}")
