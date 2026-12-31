@@ -396,7 +396,7 @@ fun HomeScreen(
                         onShowTrash = { showingTrash = it; managing = null },
                         onTrashMenu = { trashMenu = it },
                     )
-                    else -> MeTab(onLicences = { licences = true }, onAbout = { about = true }, onCleared = { message = it })
+                    else -> MeTab(onAbout = { about = true }, onCleared = { message = it })
                 }
             }
             val picked = managing
@@ -522,8 +522,8 @@ fun HomeScreen(
                 }
             }
         }
-        if (about) AboutScreen(onBack = { about = false })
         if (licences) LicencesScreen(onBack = { licences = false })
+        else if (about) AboutScreen(onBack = { about = false }, onLegal = { licences = true })
         Toast(message) { message = null }
     }
 }
@@ -1030,7 +1030,7 @@ private fun BottomBar(tab: Int, latest: ProjectSummary?, onTab: (Int) -> Unit) {
 
 /** The app's settings: one tall row a setting, its value or a chevron at the right. */
 @Composable
-private fun MeTab(onLicences: () -> Unit, onAbout: () -> Unit, onCleared: (String) -> Unit) {
+private fun MeTab(onAbout: () -> Unit, onCleared: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val version = remember { appVersion(context) }
@@ -1045,7 +1045,6 @@ private fun MeTab(onLicences: () -> Unit, onAbout: () -> Unit, onCleared: (Strin
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             SettingRow("AI Connection", null) { aiHelp = true }
             SettingRow("Clear cache", cache?.let(::size) ?: "") { clearing = true }
-            SettingRow("Legal & open-source notices", null, onLicences)
             SettingRow("About EmoCut", null, onAbout)
             SettingRow("Version", version, null)
         }
@@ -1107,7 +1106,7 @@ private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> U
 private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
 @Composable
-private fun AboutScreen(onBack: () -> Unit) {
+private fun AboutScreen(onBack: () -> Unit, onLegal: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
     Page("About EmoCut", onBack) {
@@ -1122,7 +1121,8 @@ private fun AboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text("A mobile editor with an optional AI connection. Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
             Spacer(Modifier.height(20.dp))
-            Text("Independent editor. Open-source credits and source are in Settings → Legal & open-source notices.", style = ink(12f, color = Home.Muted))
+            Text("Independent open-source editor. No warranty.", style = ink(12f, color = Home.Muted))
+            androidx.compose.material3.TextButton(onClick = onLegal) { Text("Open-source notices & source") }
         }
     }
 }

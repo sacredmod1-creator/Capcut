@@ -1,6 +1,6 @@
-# EmoCut 0.0.7-beta — one-tap temporary AI connection
+# EmoCut 0.0.7-beta.2 — one-tap temporary AI connection
 
-EmoCut is an independent modified CapCraft/Concat distribution with original Flash icon, midnight-violet UI, and six original GPU effects. Legally required notices are in Settings → Legal & open-source notices. No warranty.
+EmoCut is an independent modified CapCraft/Concat distribution with original Flash icon, midnight-violet UI, and six original GPU effects. Legally required notices are in Settings → About EmoCut → Open-source notices & source. No warranty.
 
 ## Use the built-in temporary tunnel (no Termux)
 
