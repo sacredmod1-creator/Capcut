@@ -1,0 +1,4 @@
+# Example names only. Use independent randomly generated 24+ character values in .dev.vars.
+EMOCUT_ADMIN_TOKEN=
+EMOCUT_RATE_SECRET=
+EMOCUT_PUBLISH_TOKEN=

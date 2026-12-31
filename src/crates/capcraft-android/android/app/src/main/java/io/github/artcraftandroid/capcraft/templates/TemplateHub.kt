@@ -220,14 +220,14 @@ fun TemplateHub(modifier:Modifier=Modifier,onUse:(TemplateRecipe)->Unit,embedded
         },confirmButton={TextButton(enabled=consent&&!busy&&server.isNotBlank()&&token.length>=24,onClick={
             val selected=server;val secret=token;token="";publishing=null;busy=true;status="Publishing style…"
             scope.launch{try{val id=withContext(Dispatchers.IO){TemplateCommunity.publish(selected,secret,r)};status="Published successfully: "+id.take(8);tab=2}
-            catch(e:Exception){status=e.message?:"Publish failed"};finally{busy=false}}
+            catch(e:Exception){status=e.message?:"Publish failed"} finally{busy=false}}
         }){Text("Publish publicly")}},dismissButton={TextButton(enabled=!busy,onClick={publishing=null;token=""}){Text("Cancel")}})
     }
     reportId?.let{id->
         AlertDialog(onDismissRequest={reportId=null},title={Text("Report template")},text={OutlinedTextField(reason,{reason=it.take(240)},label={Text("Reason")})},
             confirmButton={TextButton(enabled=reason.isNotBlank()&&!busy,onClick={
                 val origin=loadedOrigin;val why=reason;reportId=null;busy=true
-                scope.launch{try{withContext(Dispatchers.IO){TemplateCommunity.report(origin,id,why)};status="Report submitted"}catch(e:Exception){status=e.message?:"Report failed"};finally{busy=false}}
+                scope.launch{try{withContext(Dispatchers.IO){TemplateCommunity.report(origin,id,why)};status="Report submitted"}catch(e:Exception){status=e.message?:"Report failed"} finally{busy=false}}
             }){Text("Submit report")}},dismissButton={TextButton(onClick={reportId=null}){Text("Cancel")}})
     }
 }
