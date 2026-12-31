@@ -1,0 +1,24 @@
+PASS MCP initialize
+PASS Protocol version
+PASS Initialized notification
+PASS Complete declared native tool list
+PASS Strict top-level schemas
+PASS Missing capability rejected
+PASS Browser Origin rejected
+PASS Unsupported SSE GET explicitly refused
+PASS Malformed JSON rejected
+PASS Unknown method rejected
+PASS Unknown tool rejected
+PASS Missing project scope rejected
+PASS Unexpected path rejected
+PASS Bounded canvas argument
+PASS String cannot substitute for number
+PASS Unauthorised key property rejected
+PASS Invalid calls never enter handler
+PASS Valid call reaches handler exactly once
+PASS Image content returned natively
+PASS Notification cannot edit or invoke handler
+PASS Oversized request rejected
+PASS Stop revokes capability
+PASS Closed server no longer reachable
+23 checks passed. Host transport only; no Android renderer exercised.

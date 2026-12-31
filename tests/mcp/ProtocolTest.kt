@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.artcraftandroid.capcraft.mcp
+
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.Socket
+import org.json.JSONObject
+
+fun main(){
+    var checks=0
+    var invoked=0
+    val server=LocalMcpServer(McpTools.all){name,args ->
+        invoked++
+        if(name=="project_get")JSONObject().put("project_id","test").put("revision","1")
+        else if(name=="project_preview")JSONObject().put("image_base64","YWJj").put("width",2)
+        else JSONObject().put("name",name)
+    }
+    fun assertTrue(b:Boolean,msg:String){check(b){msg};checks++;println("PASS $msg")}
+    data class Reply(val http:Int,val body:String)
+    fun req(body:String,path:String=server.url,method:String="POST",origin:String?=null):Reply {
+        val c=URI(path).toURL().openConnection() as HttpURLConnection
+        c.requestMethod=method;c.connectTimeout=2000;c.readTimeout=5000
+        origin?.let{c.setRequestProperty("Origin",it)}
+        if(method=="POST"){c.doOutput=true;c.setRequestProperty("Content-Type","application/json");c.outputStream.use{it.write(body.toByteArray())}}
+        val status=c.responseCode
+        val content=(if(status>=400)c.errorStream else c.inputStream)?.bufferedReader()?.use{it.readText()}?:""
+        c.disconnect();return Reply(status,content)
+    }
+    fun raw(headers:String,body:String=""):Int {
+        Socket("127.0.0.1",server.port).use { socket ->
+            socket.soTimeout=4000
+            socket.getOutputStream().write((headers+"\r\n\r\n"+body).toByteArray())
+            socket.getOutputStream().flush()
+            return socket.getInputStream().bufferedReader().readLine().split(" ")[1].toInt()
+        }
+    }
+    val path=URI(server.url).rawPath
+    fun rpc(m:String,p:JSONObject=JSONObject()):String=JSONObject().put("jsonrpc","2.0").put("id",1).put("method",m).put("params",p).toString()
+    fun call(n:String,a:JSONObject=JSONObject()):Reply=req(rpc("tools/call",JSONObject().put("name",n).put("arguments",a)))
+    fun result(r:Reply)=JSONObject(r.body).getJSONObject("result")
+    try{
+        assertTrue(req(rpc("initialize")).http==200,"MCP initialize")
+        assertTrue(result(req(rpc("initialize"))).getString("protocolVersion")=="2025-03-26","Protocol version")
+        assertTrue(req("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}").http==202,"Initialized notification")
+        val listed=result(req(rpc("tools/list"))).getJSONArray("tools")
+        assertTrue(listed.length()==McpTools.all.size&&listed.length()>=30,"Complete declared native tool list")
+        assertTrue((0 until listed.length()).all{!listed.getJSONObject(it).getJSONObject("inputSchema").getBoolean("additionalProperties")},"Strict top-level schemas")
+        assertTrue(req(rpc("tools/list"),"http://127.0.0.1:${server.port}/mcp").http==404,"Missing capability rejected")
+        assertTrue(raw("POST $path HTTP/1.1\r\nHost: localhost\r\nOrigin: https://example.org\r\nContent-Type: application/json\r\nContent-Length: 2","{}")==403,"Browser Origin rejected")
+        assertTrue(req("",method="GET").http==405,"Unsupported SSE GET explicitly refused")
+        assertTrue(req("not json").http==400,"Malformed JSON rejected")
+        assertTrue(req(rpc("unknown")).body.contains("-32601"),"Unknown method rejected")
+        assertTrue(call("no-such-tool").body.contains("-32602"),"Unknown tool rejected")
+        assertTrue(result(call("project_get")).getBoolean("isError"),"Missing project scope rejected")
+        assertTrue(result(call("project_get",JSONObject().put("project_id","test").put("path","/etc/passwd"))).getBoolean("isError"),"Unexpected path rejected")
+        assertTrue(result(call("project_settings",JSONObject().put("project_id","test").put("revision","1").put("width",999999).put("height",1920).put("fps",30))).getBoolean("isError"),"Bounded canvas argument")
+        assertTrue(result(call("layer_update",JSONObject().put("project_id","test").put("revision","1").put("clip_id","c1").put("scale","2"))).getBoolean("isError"),"String cannot substitute for number")
+        assertTrue(result(call("keyframe_add",JSONObject().put("project_id","test").put("revision","1").put("clip_id","c1").put("time_us",0).put("property","arbitrary").put("value",1))).getBoolean("isError"),"Unauthorised key property rejected")
+        assertTrue(invoked==0,"Invalid calls never enter handler")
+        assertTrue(!result(call("project_get",JSONObject().put("project_id","test"))).getBoolean("isError")&&invoked==1,"Valid call reaches handler exactly once")
+        assertTrue(result(call("project_preview",JSONObject().put("project_id","test").put("time_us",0))).getJSONArray("content").getJSONObject(0).getString("type")=="image","Image content returned natively")
+        assertTrue(req("{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"project_get\"}}").http==400&&invoked==2,"Notification cannot edit or invoke handler")
+        assertTrue(raw("POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 786433")==413,"Oversized request rejected")
+    }finally{server.close()}
+    assertTrue(!server.active,"Stop revokes capability")
+    assertTrue(runCatching{req(rpc("tools/list"))}.isFailure,"Closed server no longer reachable")
+    println("$checks checks passed. Host transport only; no Android renderer exercised.")
+}

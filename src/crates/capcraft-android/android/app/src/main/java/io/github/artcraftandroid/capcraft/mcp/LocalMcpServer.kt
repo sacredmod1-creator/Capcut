@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.artcraftandroid.capcraft.mcp
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.EOFException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+
+/** Small dependency-free Streamable HTTP MCP server. Only loopback is bound.
+ *  The bearer capability is required for every method, including discovery.
+ *  One request at a time, bounded bodies/headers, no file or shell capability.
+ *  The caller supplies a project-scoped handler, not an arbitrary JSON command runner.
+ */
+class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, private val invoke: (String, JSONObject) -> JSONObject) : AutoCloseable {
+    private val random = SecureRandom()
+    private val secret = ByteArray(32).also(random::nextBytes).joinToString("") { "%02x".format(it) }
+    private val path = "/s/$secret/mcp"
+    private val running = AtomicBoolean(true)
+    private val server = ServerSocket(listenPort, 8, InetAddress.getByName("127.0.0.1"))
+    @Volatile private var currentSocket: Socket? = null
+    val port: Int get() = server.localPort
+    val url: String get() = "http://127.0.0.1:$port$path"
+    val active: Boolean get() = running.get()
+    private val worker = thread(start = true, isDaemon = true, name = "capcraft-mcp") {
+        while (running.get()) {
+            val socket = try { server.accept() } catch (_: Exception) { break }
+            currentSocket = socket
+            try { socket.use { handle(it) } } catch (_: Exception) { /* do not log token/request bodies */ }
+            finally { currentSocket = null }
+        }
+    }
+    override fun close() {
+        if (!running.getAndSet(false)) return
+        runCatching { server.close() }
+        runCatching { currentSocket?.close() }
+    }
+    private fun line(input: BufferedInputStream, max: Int): String {
+        val b = java.io.ByteArrayOutputStream()
+        while (b.size() <= max) {
+            val c = input.read()
+            if (c < 0) throw EOFException()
+            if (c == 10) return b.toString("US-ASCII").removeSuffix("\r")
+            b.write(c)
+        }
+        throw IllegalArgumentException("Header too large")
+    }
+    private fun exact(input: BufferedInputStream, count: Int): ByteArray {
+        val b = ByteArray(count); var off = 0
+        while (off < count) {
+            val n = input.read(b, off, count-off)
+            if (n < 0) throw EOFException()
+            off += n
+        }
+        return b
+    }
+    private fun respond(out: BufferedOutputStream, status: Int, data: JSONObject? = null, allow: String? = null) {
+        val bytes = data?.toString()?.toByteArray(StandardCharsets.UTF_8) ?: ByteArray(0)
+        val label = when(status) { 200 -> "OK"; 202 -> "Accepted"; 400 -> "Bad Request"; 403 -> "Forbidden"; 404 -> "Not Found"; 405 -> "Method Not Allowed"; 413 -> "Payload Too Large"; else -> "Error" }
+        val headers = buildString {
+            append("HTTP/1.1 $status $label\r\nConnection: close\r\nCache-Control: no-store\r\n")
+            if (data != null) append("Content-Type: application/json; charset=utf-8\r\n")
+            if (allow != null) append("Allow: $allow\r\n")
+            append("Content-Length: ${bytes.size}\r\n\r\n")
+        }
+        out.write(headers.toByteArray(StandardCharsets.US_ASCII)); out.write(bytes); out.flush()
+    }
+    private fun error(id: Any?, code: Int, message: String) = JSONObject().put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL).put("error",JSONObject().put("code",code).put("message",message))
+    private fun result(id: Any?, value: JSONObject) = JSONObject().put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL).put("result",value)
+    private fun toolResult(value: JSONObject, failed: Boolean = false): JSONObject {
+        val image = value.optString("image_base64")
+        val content = JSONArray()
+        if (image.isNotEmpty() && !failed) {
+            value.remove("image_base64")
+            content.put(JSONObject().put("type","image").put("mimeType","image/jpeg").put("data",image))
+        }
+        content.put(JSONObject().put("type","text").put("text",value.toString()))
+        return JSONObject().put("content",content).put("structuredContent",value).put("isError",failed)
+    }
+    private fun handle(socket: Socket) {
+        socket.soTimeout = 8000
+        val input = BufferedInputStream(socket.getInputStream()); val out = BufferedOutputStream(socket.getOutputStream())
+        try {
+            val req = line(input, 2048).split(" ")
+            if (req.size != 3 || !req[2].startsWith("HTTP/1.")) { respond(out,400); return }
+            val headers = mutableMapOf<String,String>(); var total = 0
+            while (true) {
+                val h = line(input, 4096); total += h.length
+                if (total > 16384 || headers.size > 64) { respond(out,400); return }
+                if (h.isEmpty()) break
+                val sep = h.indexOf(':'); if (sep <= 0) { respond(out,400); return }
+                val key = h.substring(0,sep).lowercase(Locale.ROOT)
+                if (headers.containsKey(key)) { respond(out,400); return }
+                headers[key] = h.substring(sep+1).trim()
+            }
+            // The path is the private capability. Never accept arbitrary paths, or an origin from a web page.
+            if (!running.get() || !MessageDigest.isEqual(req[1].toByteArray(),path.toByteArray())) { respond(out,404); return }
+            if (headers["origin"] != null) { respond(out,403); return }
+            if (req[0] != "POST") { respond(out,405,allow="POST"); return }
+            if (headers["transfer-encoding"] != null || headers["content-type"]?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) != "application/json") { respond(out,400); return }
+            val n = headers["content-length"]?.toIntOrNull()
+            if (n == null || n < 1) { respond(out,400); return }
+            if (n > 786432) { respond(out,413); return }
+            val request = try { JSONObject(String(exact(input,n),StandardCharsets.UTF_8)) } catch (_: Exception) { respond(out,400,error(null,-32700,"Parse error")); return }
+            val id = request.opt("id")
+            if (request.optString("jsonrpc") != "2.0" || !request.has("method") || request.opt("method") !is String || (id != null && id != JSONObject.NULL && id !is String && id !is Number)) { respond(out,400,error(null,-32600,"Invalid request")); return }
+            val method = request.getString("method")
+            if (request.has("params") && request.opt("params") !is JSONObject) { respond(out,400,error(id,-32602,"Invalid params")); return }
+            val params = request.optJSONObject("params") ?: JSONObject()
+            if (id == null) {
+                // Notifications never initiate editing.
+                if (method == "notifications/initialized" || method == "notifications/cancelled") respond(out,202) else respond(out,400)
+                return
+            }
+            val response = when(method) {
+                "initialize" -> result(id,JSONObject().put("protocolVersion","2025-03-26").put("serverInfo",JSONObject().put("name","CapCraft Native MCP").put("version","0.1.0")).put("capabilities",JSONObject().put("tools",JSONObject().put("listChanged",false))))
+                "ping" -> result(id,JSONObject())
+                "tools/list" -> result(id,JSONObject().put("tools",JSONArray(tools.map { it.json() })))
+                "tools/call" -> {
+                    val name = params.optString("name")
+                    val tool = tools.firstOrNull { it.name == name }
+                    val args = params.optJSONObject("arguments") ?: JSONObject()
+                    if (tool == null) error(id,-32602,"Unknown tool")
+                    else try {
+                        if (params.has("arguments") && params.opt("arguments") !is JSONObject) throw IllegalArgumentException("Arguments must be an object")
+                        tool.validate(args)
+                        check(running.get()) { "Connection stopped" }
+                        result(id,toolResult(invoke(name,args)))
+                    } catch (e: Exception) {
+                        // Avoid leaking absolute paths, stack traces or tokens.
+                        val publicMessage = if(e is McpProblem) e.message ?: "Edit rejected" else if(e is IllegalArgumentException) "Invalid tool arguments" else "Operation failed; inspect the app"
+                        result(id,toolResult(JSONObject().put("message",publicMessage),true))
+                    }
+                }
+                else -> error(id,-32601,"Method not found")
+            }
+            respond(out,200,response)
+        } catch (_: Exception) { runCatching { respond(out,400) } }
+    }
+}
+
+class McpProblem(message: String) : RuntimeException(message)
+data class McpTool(val name: String, val description: String, val properties: JSONObject, val required: List<String>) {
+    fun json() = JSONObject().put("name",name).put("description",description).put("inputSchema",JSONObject().put("type","object").put("additionalProperties",false).put("properties",properties).put("required",JSONArray(required)))
+    fun validate(args: JSONObject) {
+        required.forEach { if(!args.has(it) || args.isNull(it)) throw McpProblem("Missing $it") }
+        for (key in args.keys()) {
+            val spec = properties.optJSONObject(key) ?: throw McpProblem("Unknown field $key")
+            val v = args.get(key)
+            val type = spec.getString("type")
+            val valid = when(type) {
+                "string" -> v is String && v.length <= spec.optInt("maxLength",65536)
+                "boolean" -> v is Boolean
+                "integer" -> v is Number && v.toDouble().isFinite() && v.toDouble() % 1.0 == 0.0
+                "number" -> v is Number && v.toDouble().isFinite()
+                "object" -> v is JSONObject
+                "array" -> v is JSONArray && v.length() <= spec.optInt("maxItems",64)
+                else -> false
+            }
+            if(!valid) throw McpProblem("Invalid $key")
+            if(v is Number && (v.toDouble() < spec.optDouble("minimum",-Double.MAX_VALUE) || v.toDouble() > spec.optDouble("maximum",Double.MAX_VALUE))) throw McpProblem("Out of range: $key")
+            spec.optJSONArray("enum")?.let { values -> if ((0 until values.length()).none { values.get(it) == v }) throw McpProblem("Invalid $key") }
+        }
+    }
+}
