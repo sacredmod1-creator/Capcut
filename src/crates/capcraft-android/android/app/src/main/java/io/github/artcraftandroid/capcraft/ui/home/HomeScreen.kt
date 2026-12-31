@@ -221,6 +221,11 @@ fun HomeScreen(
     var trashMenu by remember { mutableStateOf<ProjectSummary?>(null) }
     var purging by remember { mutableStateOf<ProjectSummary?>(null) }
 
+    val backup = io.github.artcraftandroid.capcraft.backup.rememberProjectBackup(
+        onRestored = { refresh++; tab = 1; showingTrash = false; searching = false; managing = null },
+        onMessage = { message = it },
+    )
+
     fun edit(path: String, incoming: List<Uri>, then: String?) {
         open(path, incoming, then)
     }
@@ -358,6 +363,7 @@ fun HomeScreen(
                         onOpen = { edit(it.path, emptyList(), null) },
                         onMenu = { menuFor = it },
                         onCreate = ::newVideo,
+                        onRestoreBackup = backup.restore,
                         trash = trash,
                         showingTrash = showingTrash,
                         onShowTrash = { showingTrash = it; managing = null },
@@ -443,6 +449,7 @@ fun HomeScreen(
                         refresh++
                     }
                 },
+                onBackup = { menuFor = null; backup.export(p) },
                 onDelete = { menuFor = null; deleting = p },
             )
         }
@@ -811,6 +818,7 @@ private fun ProjectsTab(
     onOpen: (ProjectSummary) -> Unit,
     onMenu: (ProjectSummary) -> Unit,
     onCreate: () -> Unit,
+    onRestoreBackup: () -> Unit,
     trash: List<ProjectSummary>?,
     showingTrash: Boolean,
     onShowTrash: (Boolean) -> Unit,
@@ -865,6 +873,18 @@ private fun ProjectsTab(
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable { onSearching(true) }, contentAlignment = Alignment.Center) {
                         Glyph(LucideIcons.Search, Home.Ink, size = 24.dp, description = "Search projects")
                     }
+                }
+            }
+            if(!searching && !showingTrash && managing == null) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=6.dp)
+                    .clip(RoundedCornerShape(10.dp)).background(Home.Tile).clickable(onClick=onRestoreBackup).padding(12.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Glyph(LucideIcons.Upload, HomePalette.Accent, size=20.dp)
+                    Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)) {
+                        Text("Restore editable backup", style=ink(14f,FontWeight.SemiBold))
+                        Text("Open an EmoCut project archive from your device", style=ink(12f,color=Home.Muted))
+                    }
+                    Glyph(LucideIcons.ChevronRight, Home.Muted, size=18.dp)
                 }
             }
             // the shelves along the top, as the reference has its Local and Trash
@@ -1360,7 +1380,7 @@ private fun TrashSheet(p: ProjectSummary, onDismiss: () -> Unit, onRestore: () -
 
 /** A project's menu: its cover and name at the top, then one row an action. */
 @Composable
-private fun ProjectSheet(p: ProjectSummary, onDismiss: () -> Unit, onRename: () -> Unit, onDuplicate: () -> Unit, onDelete: () -> Unit) {
+private fun ProjectSheet(p: ProjectSummary, onDismiss: () -> Unit, onRename: () -> Unit, onDuplicate: () -> Unit, onBackup: () -> Unit, onDelete: () -> Unit) {
     val cover = rememberCover(p)
     Scrim(onDismiss, Alignment.BottomCenter) {
         Column(
@@ -1382,6 +1402,7 @@ private fun ProjectSheet(p: ProjectSummary, onDismiss: () -> Unit, onRename: () 
             Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp).height(1.dp).background(Home.Hairline))
             SheetRow(LucideIcons.Pencil, "Rename", onRename)
             SheetRow(LucideIcons.Copy, "Duplicate", onDuplicate)
+            SheetRow(LucideIcons.Download, "Save editable backup", onBackup)
             SheetRow(LucideIcons.Trash2, "Delete", onDelete)
         }
     }

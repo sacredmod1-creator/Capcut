@@ -164,7 +164,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             else -> true
         }
     }
-    val categories = remember(all, kind) { (when (kind) { "effect" -> listOf("New", "Featured", "All"); "filter" -> listOf("New", "All"); else -> listOf("All") }) + all.map { it.category }.distinct() }
+    val categories = remember(all, kind) { (when (kind) { "effect" -> listOf("New", "My presets", "Recent", "Featured", "All"); "filter" -> listOf("New", "My presets", "Recent", "All"); else -> listOf("All") }) + all.map { it.category }.distinct() }
     val featuredIds = remember(all) {
         listOf("capcraft.butterfly-drift","capcraft.comic-panel","capcraft.window-caustics","capcraft.instant-print",
             "capcraft.double-exposure","capcraft.moon-gobo","capcraft.prismatic-halo","capcraft.firefly-garden","capcraft.satin-diffusion","capcraft.folded-card",
@@ -183,13 +183,29 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     val context = androidx.compose.ui.platform.LocalContext.current
     val keepable = kind == "effect" || kind == "filter"
     var keptTab by remember { mutableStateOf(false) }
+    val personal = remember(VisualPresetStore.version.intValue, kind) {
+        if (keepable) VisualPresetStore.all(context).filter { it.kind == kind } else emptyList()
+    }
+    val recent = remember(VisualPresetStore.version.intValue, kind, all) {
+        if (keepable) VisualDiscovery.liveRecent(VisualPresetStore.recent(context, kind), all.map { it.id }.toSet()) else emptyList()
+    }
+    val presetTab = keepable && !keptTab && categories.getOrNull(category) == "My presets"
+    val installed = remember(all) { all.associateBy { it.id } }
+    val presetScope = rememberCoroutineScope()
+    var capturingPreset by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf<VisualPreset?>(null) }
+    var renaming by remember { mutableStateOf<VisualPreset?>(null) }
+    var deletingPreset by remember { mutableStateOf<VisualPreset?>(null) }
+
     val kept = remember(Favorites.version.intValue, kind) { if (keepable) Favorites.of(context, kind) else emptySet() }
     fun keep(p: PackageInfo) {
         vm.message = if (Favorites.toggle(context, kind, p.id)) "Added to favorites" else "Removed from favorites"
     }
     val shown = when {
-        query.isNotBlank() -> all.filter { it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true) || it.id.contains(query.trim(), ignoreCase = true) }
+        presetTab -> emptyList()
+        query.isNotBlank() -> all.mapNotNull { p -> VisualDiscovery.score(query, p.name, p.category, p.id)?.let { it to p } }.sortedBy { it.first }.map { it.second }
         keptTab -> all.filter { it.id in kept }
+        categories.getOrNull(category) == "Recent" -> recent.mapNotNull { installed[it] }
         categories.getOrNull(category) == "New" -> all.filter { it.id in LatestStyleIds.ids }.sortedBy { LatestStyleIds.rank[it.id] ?: Int.MAX_VALUE }
         categories.getOrNull(category) == "Featured" -> featuredIds.mapNotNull { id -> all.firstOrNull { it.id == id } }.distinctBy { it.id }
         categories.getOrNull(category) == "All" -> all
@@ -272,6 +288,92 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
         } else if (p != null) {
             vm.addLayer(p.id, p.name)
         }
+        if (keepable && p != null) VisualPresetStore.touch(context, kind, p.id)
+    }
+
+    fun saveCurrent(p: PackageInfo) {
+        val selected = vm.selectedClip
+        if (!onClip || selected == null || selected.id != clip?.id || selected.kind !in setOf("video","image")) {
+            vm.message = "Select a video or photo clip to save a preset"
+            return
+        }
+        val session = vm.session ?: return
+        if (capturingPreset) return
+        capturingPreset = true
+        // The same serialized engine dispatcher as sliders/edits: even a
+        // just-completed slider drag is captured from the actual native chain.
+        val sourceId = selected.id
+        presetScope.launch {
+            val outcome = withContext(Threads.commands) {
+                runCatching {
+                    val source = session.view().rows.flatMap { it.clips }.firstOrNull { it.id == sourceId }
+                        ?: throw IllegalArgumentException("That clip is gone.")
+                    require(source.kind in setOf("video", "image")) { "Select a video or photo clip." }
+                    val chain = JSONObject(source.json).optJSONArray("videoEffects") ?: JSONArray()
+                    VisualPresets.capture(p.presetSchema(), chain, p.name.take(VisualPresets.MAX_NAME))
+                }
+            }
+            capturingPreset = false
+            if (vm.session !== session) return@launch
+            outcome.onSuccess { naming = it }.onFailure { vm.message = it.message ?: "This effect can't be saved as a preset" }
+        }
+    }
+
+    fun applyPreset(preset: VisualPreset, p: PackageInfo) {
+        val selected = vm.selectedClip
+        if (!onClip || selected == null || selected.id != clip?.id || selected.kind !in setOf("video","image")) {
+            vm.message = "Select a video or photo clip to use this preset"
+            return
+        }
+        val targetId = selected.id
+        val schema = p.presetSchema()
+        // Re-read the real chain on the serialized engine command thread,
+        // rather than overwriting intervening edits with a UI snapshot.
+        vm.edit(select = {
+            VisualPresetStore.touch(context, kind, p.id)
+            if (vm.selectedClip?.id == targetId) focusedEffect = p.id
+            vm.message = "Preset applied"
+            vm.selectedClip?.id
+        }) {
+            endGesture()
+            val latest = view().rows.flatMap { it.clips }.firstOrNull { it.id == targetId }
+                ?: throw IllegalArgumentException("That clip is gone.")
+            require(latest.kind in setOf("video","image")) { "Select a video or photo clip." }
+            val chain = JSONObject(latest.json).optJSONArray("videoEffects") ?: JSONArray()
+            val next = VisualPresets.apply(chain, preset, schema, if (kind == "filter") ids else emptySet())
+            if (next.toString() == chain.toString()) view() else this.apply(
+                JSONObject().put("op", "updateClip").put("clipId", targetId)
+                    .put("patch", JSONObject().put("videoEffects", next)).toString(), null,
+            )
+        }
+    }
+
+    naming?.let { snapshot ->
+        VisualPresetNameDialog("Save effect preset", snapshot.name, "Save", onDismiss = { naming = null }) { name ->
+            runCatching {
+                VisualPresetStore.save(context, snapshot.copy(name = VisualPresets.name(name)))
+                naming = null
+                adjusting = false
+                keptTab = false
+                ownQuery = ""
+                category = categories.indexOf("My presets").coerceAtLeast(0)
+                vm.message = "Preset saved"
+            }.exceptionOrNull()?.message
+        }
+    }
+    renaming?.let { preset ->
+        VisualPresetNameDialog("Rename preset", preset.name, "Save", onDismiss = { renaming = null }) { name ->
+            runCatching { VisualPresetStore.rename(context, preset.id, name); renaming = null }
+                .exceptionOrNull()?.message
+        }
+    }
+    deletingPreset?.let { preset ->
+        ConfirmDialog("Delete “${preset.name}”?", "Delete", destructive = true, onDismiss = { deletingPreset = null },
+            content = { Text("Clips already using this preset will not change.", style = Type.Small.copy(color = Palette.TextSecondary)) }) {
+            runCatching { VisualPresetStore.delete(context, preset.id) }
+                .onSuccess { deletingPreset = null; vm.message = "Preset deleted" }
+                .onFailure { vm.message = it.message ?: "Couldn't delete preset" }
+        }
     }
 
     LaunchedEffect(all, importedLook) {
@@ -306,7 +408,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     run {
         val chosen = all.firstOrNull { it.id == current }
         if (adjusting && onClip && clip != null && chosen != null && kind == "effect") {
-            EffectAdjust(vm, clip.id, chosen) { adjusting = false }
+            EffectAdjust(vm, clip.id, chosen, onBack = { adjusting = false }, onSavePreset = { saveCurrent(chosen) })
             return@run
         }
         if (kind == "filter") {
@@ -342,6 +444,18 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             }
         } else {
             Tabs(categories, if (query.isBlank()) category else -1) { category = it }
+        }
+        if (presetTab) {
+            VisualPresetShelf(personal, installed, query, onClip && clip?.kind in setOf("video", "image"),
+                modifier = Modifier.weight(1f),
+                onApply = ::applyPreset, onRename = { renaming = it }, onDelete = { deletingPreset = it })
+            return@run
+        }
+        if (categories.getOrNull(category) == "Recent" && !keptTab && query.isBlank() && shown.isEmpty()) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Text("Your recently selected looks will appear here", style = Type.Small)
+            }
+            return@run
         }
         if (keptTab && query.isBlank() && shown.isEmpty()) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -426,6 +540,16 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                 }
             }
         }
+        if (keepable && onClip && clip?.kind in setOf("video","image") && chosen != null &&
+            !chosen.id.startsWith("user.") && chosen.presetSchema().knobs.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.clickable { saveCurrent(chosen) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Glyph(LucideIcons.Bookmark, Palette.Accent, size = 16.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Save preset", style = Type.Body.copy(color = Palette.Accent))
+                }
+            }
+        }
         // strength: a layer's opacity, or the package's intensity on a clip
         if (current != null && kind != "audio") {
             val p = all.firstOrNull { it.id == current }
@@ -502,14 +626,18 @@ internal fun setKnob(vm: EditorViewModel, clipId: String, pkg: String, key: Stri
 
 /** A chosen effect's own settings on a clip, each on its slider, as the reference's Adjust shows them. */
 @Composable
-private fun ColumnScope.EffectAdjust(vm: EditorViewModel, clipId: String, p: PackageInfo, onBack: () -> Unit) {
+private fun ColumnScope.EffectAdjust(vm: EditorViewModel, clipId: String, p: PackageInfo, onBack: () -> Unit, onSavePreset: () -> Unit) {
     val chain = vm.clipJson(clipId)?.optJSONArray("videoEffects")
     val params = (0 until (chain?.length() ?: 0)).map { chain!!.getJSONObject(it) }
         .firstOrNull { it.optString("id") == p.id }?.optJSONObject("params") ?: JSONObject()
     Row(Modifier.fillMaxWidth().height(46.dp).clickable(onClick = onBack).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Glyph(LucideIcons.ChevronLeft, Palette.DockText, size = 20.dp, description = "Back")
         Spacer(Modifier.width(6.dp))
-        Text(p.name, style = Type.BodyStrong)
+        Text(p.name, style = Type.BodyStrong, modifier = Modifier.weight(1f))
+        if (p.presetSchema().knobs.isNotEmpty() && !p.id.startsWith("user.")) {
+            Text("Save preset", style = Type.Body.copy(color = Palette.Accent),
+                modifier = Modifier.clickable(onClick = onSavePreset).padding(horizontal = 8.dp, vertical = 10.dp))
+        }
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         adjustable(p).forEach { knob ->

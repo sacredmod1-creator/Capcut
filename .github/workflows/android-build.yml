@@ -33,6 +33,15 @@ jobs:
           python3 tests/ui/test_media_picker.py
       - name: Community template codec and local HTTP registry
         run: bash scripts/test-templates-host.sh
+      - name: Audio ducking planner and native-shaped volume envelope
+        run: |
+          bash scripts/test-ducking-host.sh
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 scripts/test-ducking-ffmpeg.py
+      - name: Named visual presets and discovery
+        run: bash scripts/test-visual-presets-host.sh
+      - name: Editable project backup tests
+        run: bash scripts/test-project-backup-host.sh
   android:
     needs: mcp-protocol
     runs-on: ubuntu-24.04
