@@ -169,6 +169,7 @@ fun TemplateHub(modifier:Modifier=Modifier,onUse:(TemplateRecipe)->Unit,embedded
                     Text("Host a community registry first. Enter its HTTPS address; public styles can be browsed without a token.",color=muted,fontSize=13.sp)
                     OutlinedTextField(value=server,onValueChange={server=it;loadedOrigin="";entries=emptyList();next=null},label={Text("HTTPS server origin")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp),enabled=!busy)
                     Row(verticalAlignment=Alignment.CenterVertically){Button(onClick={refresh()},enabled=!busy&&server.isNotBlank()){Text("Load public feed")};if(busy)CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp),strokeWidth=2.dp)}
+                    Text(if(loadedOrigin.isBlank())"Not connected" else "Connected to "+loadedOrigin,color=muted,fontSize=12.sp)
                     if(entries.isEmpty())Text("Offline featured and local styles remain available.",color=muted,fontSize=13.sp)
                 }
                 items(entries,key={it.id}){entry->RecipeCard(entry.recipe,"Public",{onUse(entry.recipe)},{details=entry.recipe;detailId=entry.id})}

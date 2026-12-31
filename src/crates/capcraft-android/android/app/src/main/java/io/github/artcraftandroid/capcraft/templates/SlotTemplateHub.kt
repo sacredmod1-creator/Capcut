@@ -238,8 +238,12 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
             item(span={GridItemSpan(maxLineSpan)}){
                 Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        Text("Discover",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f))
-                        TemplateOutline("Registry settings",::showConnection,enabled=!busy)
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                            Text("Discover",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))
+                            Text(if(loadedOrigin.isNotBlank())"Connected • ${community.size} loaded" else if(busy)"Connecting…" else "Not connected",
+                                style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=if(loadedOrigin.isNotBlank())MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TemplateOutline("Connection",::showConnection,enabled=!busy)
                     }
                     if(loadedOrigin.isNotBlank()||community.isNotEmpty()){
                         OutlinedTextField(search,{search=it.take(120)},label={Text("Search loaded templates")},
@@ -253,12 +257,12 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                         }
                     } else if(loadedOrigin.isBlank()){
                         TemplateState(
-                            "No community registry",
+                            "Community isn't connected yet",
                             "Connect to your community registry to discover real public templates. Your local templates still work offline.",
-                            "Set up registry",::showConnection
+                            "Connect",::showConnection
                         )
                     } else if(community.isEmpty()){
-                        TemplateState("No public templates yet","No creators have published templates yet. Create and share your own.","My templates"){tab=1;search=""}
+                        TemplateState("No public templates yet","This registry is connected, but no creators have published templates. Create and share your own.","My templates"){tab=1;search=""}
                     } else if(community.none{matches(it.second)}){
                         TemplateState("No matches in loaded templates","Try another title or creator, or load more templates below.","Clear search"){search=""}
                     }

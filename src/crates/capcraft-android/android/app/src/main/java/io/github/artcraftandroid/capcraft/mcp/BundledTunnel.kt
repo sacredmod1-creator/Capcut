@@ -67,7 +67,7 @@ class BundledTunnel(
                         val ok = probe(host, localUrl) && child.isAlive
                         lastProbe = elapsed
                         ready = ok
-                        if (ok) { everVerified = true; publish(Snapshot("Private URL ready", QuickTunnel.endpoint(host, localUrl))) }
+                        if (ok) { everVerified = true; publish(Snapshot("Connected • verified", QuickTunnel.endpoint(host, localUrl))) }
                         else publish(Snapshot("Waiting for Cloudflare…"))
                     }
                     Thread.sleep(if (ready) 1000 else 500)

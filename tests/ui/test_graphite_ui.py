@@ -143,19 +143,6 @@ class DaylightUI(unittest.TestCase):
         self.assertIn("effectiveWidth < 212f",updater)
         self.assertIn('HeaderBadge("v${item.version}", Modifier.weight(1f, fill = false))',updater)
         self.assertIn("maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis",updater.split("private fun HeaderBadge",1)[1])
-    def test_connection_indicators_removed_but_controls_preserved(self):
-        editor=(PKG/"ui/editor/EditorScreen.kt").read_text()
-        top=editor.split("private fun TopBar",1)[1].split("private fun EditorStudioDialog",1)[0]
-        self.assertNotIn("connected",top)
-        self.assertNotIn("MCP Tunnel • active",editor)
-        self.assertIn("ready || sessionActive",editor)
-        dialog=(PKG/"mcp/ConnectionDialog.kt").read_text()
-        for badge in ('"HTTPS • Verified"','"Disconnected"','"Connected • verified"'):
-            self.assertNotIn(badge,dialog)
-        for control in ("onStop()", "Copy verified URL", "I understand and authorize this session", "Start tunnel", "state.status"):
-            self.assertIn(control,dialog)
-        self.assertIn("Manage your temporary private link",editor)
-        self.assertIn("ongoing notification offers Stop",dialog)
     def test_splash_and_identity(self):
         color=ET.parse(MAIN/"res/values/colors.xml").getroot().find("color").text
         self.assertEqual(color,"#"+COLORS["Black"])

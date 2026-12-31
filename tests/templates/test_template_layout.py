@@ -43,11 +43,9 @@ class LayoutRegression(unittest.TestCase):
         for fg,bg in (("Ink","Background"),("Muted","Background"),("Muted","Tile"),("Accent","Background")):
             self.assertGreaterEqual(contrast(home[fg],home[bg]),4.5,(fg,bg))
     def test_empty_and_connected_modes_are_distinct(self):
-        for title in ("No community registry","No public templates yet","No matches in loaded templates","No saved templates","Loading creator templates…"):
+        for title in ("Community isn't connected yet","No public templates yet","No matches in loaded templates","No saved templates","Loading creator templates…"):
             self.assertIn(title,SRC)
         self.assertIn("if(connection)AlertDialog",SRC)
-        self.assertNotIn("Connected •",SRC)
-        self.assertIn('TemplateOutline("Registry settings",::showConnection,enabled=!busy)',SRC)
         self.assertNotIn("OutlinedTextField(server,",SRC)
         self.assertIn("Search loaded templates",SRC)
     def test_dialogs_scroll_and_keep_explicit_theme(self):
