@@ -1139,9 +1139,15 @@ private fun appVersion(context: android.content.Context): String =
 @Composable
 private fun SettingRow(label: String, value: String?, onClick: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
-        Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = ink(16f), modifier = Modifier.weight(1f))
-            if (!value.isNullOrEmpty()) Text(value, style = ink(15f, color = Home.Muted))
+            if (!value.isNullOrEmpty()) {
+                Spacer(Modifier.width(12.dp))
+                Text(value, style = ink(14f, color = Home.Muted),
+                    modifier = Modifier.weight(1.2f, fill = false), maxLines = 1,
+                    softWrap = false, overflow = TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            }
             if (onClick != null && value == null) Glyph(LucideIcons.ChevronRight, Home.Muted, size = 20.dp)
         }
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(1.dp).background(Home.Hairline))
@@ -1150,11 +1156,13 @@ private fun SettingRow(label: String, value: String?, onClick: (() -> Unit)?) {
 
 /** A page over the tabs, with a back chevron and a title. */
 @Composable
-private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+private fun Page(title: String, onBack: () -> Unit, actions: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     androidx.activity.compose.BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().background(Home.Background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.Center) {
-            Text(title, style = ink(17f, FontWeight.SemiBold))
+            Text(title, style = ink(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 52.dp),
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (actions != null) Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) { actions() }
             Box(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).size(44.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Glyph(LucideIcons.ChevronLeft, Home.Ink, size = 24.dp, description = "Back")
             }
@@ -1170,20 +1178,30 @@ private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 private fun AboutScreen(onBack: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
-    Page("About EmoCut", onBack) {
+    var showInfo by remember { mutableStateOf(false) }
+    Page("About EmoCut", onBack, actions = {
+        Box {
+            Box(Modifier.size(44.dp).clickable { showInfo = true }, contentAlignment = Alignment.Center) {
+                Glyph(LucideIcons.Ellipsis, Home.Muted, size = 20.dp, description = "About options")
+            }
+            androidx.compose.material3.DropdownMenu(expanded = showInfo, onDismissRequest = { showInfo = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text("Legal information") },
+                    onClick = { showInfo = false; onLicences() },
+                )
+            }
+        }
+    }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
             Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
             Text("EmoCut Studio", style = ink(26f, FontWeight.Bold))
             Spacer(Modifier.height(6.dp))
-            Text("Version $version", style = ink(13f, color = Home.Muted))
+            Text("Version $version", style = ink(13f, color = Home.Muted),
+                modifier = Modifier.fillMaxWidth(), maxLines = 1, softWrap = false,
+                overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(20.dp))
             Text("Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
-            Spacer(Modifier.height(36.dp))
-            // Keep required source and licence information accessible without cluttering Settings.
-            androidx.compose.material3.TextButton(onClick = onLicences) {
-                Text("Licenses & credits", style = ink(12f, color = Home.Muted))
-            }
         }
     }
 }
@@ -1228,7 +1246,7 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
     )
     var open by remember { mutableStateOf<String?>(null) }
-    Page(files.firstOrNull { it.first == open }?.second ?: "Licenses & credits", onBack = { if (open != null) open = null else onBack() }) {
+    Page(files.firstOrNull { it.first == open }?.second ?: "Legal information", onBack = { if (open != null) open = null else onBack() }) {
         val file = open
         if (file == null) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
