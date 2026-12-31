@@ -1436,6 +1436,46 @@ mod tests {
         assert_eq!(start_of(&editor, &behind[0]), 8.0, "and the lane closes");
     }
 
+    /// Smart quiet trim sends both edges as one non-ripple native command
+    /// batch: source alignment, unrelated tracks and undo must stay intact.
+    #[test]
+    fn quiet_audio_edges_trim_atomically_without_moving_other_clips() {
+        let (mut editor, _, main) = fixture();
+        let Command::AddMedia { mut item } = media("/narration.wav", 10.0, true) else {
+            unreachable!()
+        };
+        item.kind = MediaKind::Audio;
+        item.width = None;
+        item.height = None;
+        let audio = editor
+            .apply(Command::AddMedia { item })
+            .expect("adds audio")
+            .created_id
+            .expect("id");
+        let sound = editor.project().active().tracks[1].id.clone();
+        let ids = lane(&mut editor, &audio, &sound, &[2.0, 14.0]);
+        editor.apply(Command::SetClipSpeed {
+            clip_id: ids[0].clone(),
+            ripple: false,
+            speed: 2.0,
+        }).expect("sets speed");
+        let words = text_at(&mut editor, 4.0, 1.0);
+        let before = editor.project().clone();
+        editor.apply(Command::Batch { commands: vec![
+            trim(&ids[0], TrimEdge::Start, 0.85, false),
+            trim(&ids[0], TrimEdge::End, -0.85, false),
+        ] }).expect("quiet edges trim");
+        let clip = editor.project().active().clip(&ids[0]).expect("kept");
+        assert!((clip.start - 2.85).abs() < 0.00001);
+        assert!((clip.duration - 3.3).abs() < 0.00001);
+        assert!((clip.source_start - 1.7).abs() < 0.00001);
+        assert_eq!(start_of(&editor, &main), 0.0);
+        assert_eq!(start_of(&editor, &ids[1]), 14.0);
+        assert_eq!(start_of(&editor, &words), 4.0);
+        assert!(editor.undo(), "one undo restores both edges");
+        assert_eq!(editor.project(), &before);
+    }
+
     #[test]
     fn a_plain_head_trim_moves_the_head_and_nothing_else() {
         let (mut editor, media_id, first) = fixture();

@@ -765,8 +765,10 @@ private fun VolumePanel(vm: EditorViewModel) {
     // a sound's volume has its title below and only the noise switch, as the reference's has
     val sound = clip.kind == "audio"
     var ducking by remember(clip.id){mutableStateOf(false)}
+    var quietTrim by remember(clip.id){mutableStateOf(false)}
     if(ducking)DuckingDialog(vm){ducking=false}
-    PanelFrame("Volume", vm, height = if (sound) 248.dp else if (clip.audible) 280.dp else 170.dp, titleOnTop = !sound) {
+    if(quietTrim)QuietTrimDialog(vm,clip.id){quietTrim=false}
+    PanelFrame("Volume", vm, height = if (sound) 292.dp else if (clip.audible) 280.dp else 170.dp, titleOnTop = !sound) {
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
             Text("0", style = Type.Body.copy(color = Palette.TextSecondary), modifier = Modifier.padding(bottom = 6.dp))
@@ -790,6 +792,14 @@ private fun VolumePanel(vm: EditorViewModel) {
             Glyph(LucideIcons.Volume2,Palette.Accent,size=20.dp)
             Spacer(Modifier.width(10.dp))
             Text("Audio ducking",style=Type.BodyStrong.copy(color=Palette.Accent))
+            Spacer(Modifier.weight(1f))
+            Glyph(LucideIcons.ChevronRight,Palette.TextSecondary,size=16.dp)
+        }
+        if (sound) Row(Modifier.fillMaxWidth().clickable { quietTrim=true }.padding(horizontal=20.dp,vertical=10.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            Glyph(LucideIcons.Scissors,Palette.Accent,size=20.dp)
+            Spacer(Modifier.width(10.dp))
+            Text("Smart quiet trim",style=Type.BodyStrong.copy(color=Palette.Accent))
             Spacer(Modifier.weight(1f))
             Glyph(LucideIcons.ChevronRight,Palette.TextSecondary,size=16.dp)
         }

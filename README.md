@@ -32,18 +32,13 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new
+## What's new in beta.24
 
-- Clean, responsive About layout; compact version labels and optional in-app updates.
-- Automatic update checks without interrupting timeline editing; verified APK download and the standard Android installer.
-- Original motion flash icon, light home and dark native editor, creator-template gallery and AI Studio.
-- 587 native preset manifests (337 video effects, 120 filters, 81 transitions and 49 audio presets), plus 20 mask-based body looks.
-- 607 static effect covers and 348 animated previews. Covers and preview textures are loaded on demand.
-- Offline audio ducking: select separate voice and music clips, examine the measured level envelope, then apply undoable volume keys. [Limits and usage](docs/EMOCUT_AUDIO_DUCKING.md).
-- Named, reusable effect and filter presets with adjustable values, Recent, rename/delete and ranked search. [Preset guide](docs/VISUAL_PRESETS_BETA23.md).
-- Editable project backup and restore through Android’s document picker. Restore creates a new independent draft, with checksummed, portable media and timeline data. [Backup guide and format limits](docs/emocut-editable-backup.md).
+- **Smart Quiet Trim:** review real audio peaks, inspect pauses, and safely trim quiet audio edges in one undoable edit. [Workflow and limits](docs/EMOCUT_QUIET_TRIM.md).
+- **Composition guides:** preview social, feed, square, landscape and safe-area framing without altering exports. [Guide details](docs/EMOCUT_COMPOSITION_GUIDES.md).
+- **Official downloader:** mobile-friendly website source and validated signed-release API, ready for [Vercel deployment](website/README.md). Actual emulator screenshot proof is generated separately, not fabricated.
 
-The beta.20 update restored the compact About screen with a separate Legal information view. EmoCut-specific modification licensing and upstream/dependency notices are shown in separate tabs. Only a published, signed release is installable as an official update.
+Previous releases retain the editable project backup, audio ducking, named effect presets, original effect catalog and separate legal information. Only published, signed releases are official Android updates.
 
 ## Editing and creative tools
 
@@ -51,8 +46,8 @@ The beta.20 update restored the compact About screen with a separate Legal infor
 |---|---|
 | Timeline | Trim, split, move, duplicate, undo/redo, speed curves, keyframes, overlays and multiple tracks |
 | Project protection | Offline editable backup and independent restore, checksums, safe archive parsing and dependency validation |
-| Visuals | Video effects, filters, transitions, body looks, HSL, masks, image adjustments, animations and named custom presets |
-| Audio | Voiceover, audio extraction, sound effects, beat detection, beat-synced Smart Edit and measured music ducking |
+| Visuals | Video effects, filters, transitions, body looks, HSL, masks, image adjustments, animations, named custom presets and preview-only composition guides |
+| Audio | Voiceover, audio extraction, sound effects, beat detection, beat-synced Smart Edit, measured music ducking and Smart Quiet Trim |
 | Text | Titles, fonts, styles, caption tools, stickers and shapes |
 | Creator templates | Save reusable editing recipes with replaceable photo/video slots; import/export and community registry support |
 | Output | Video, GIF, photo, resolution, frame rate and conversion controls |
@@ -109,7 +104,7 @@ cd crates/capcraft-android/android
 ./gradlew :app:testDebugUnitTest :app:assembleDebug -Pcapcraft.abis=arm64-v8a --no-daemon
 ```
 
-GitHub Actions runs native Android build, MCP protocol, template, updater, UI, backup, audio ducking and named-preset checks. The [signed publication workflow](docs/STUDIO_UPDATE_PUBLICATION.md) validates the intended package, version and signing certificate before an update becomes public. CI compilation and host tests do not prove physical device performance or installation on every Android phone.
+GitHub Actions runs the native Android build, MCP protocol, template, updater, UI, backup, audio ducking, named-preset, Quiet Trim, guide geometry and website API tests. The [emulator proof workflow](docs/STUDIO_EMULATOR_SCREENSHOT_PROOF.md) captures actual Android x86_64 screenshots when successful. The [signed publication workflow](docs/STUDIO_UPDATE_PUBLICATION.md) validates the intended package, version and signing certificate before an update becomes public. CI compilation and host tests do not prove physical device performance or installation on every Android phone.
 
 ## Project credits and license
 

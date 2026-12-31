@@ -42,6 +42,12 @@ jobs:
         run: bash scripts/test-visual-presets-host.sh
       - name: Editable project backup tests
         run: bash scripts/test-project-backup-host.sh
+      - name: Smart quiet trim and composition guides
+        run: |
+          bash scripts/test-quiettrim-host.sh
+          bash scripts/test-guides-host.sh
+      - name: Official downloader security and API tests
+        run: npm --prefix website test
   android:
     needs: mcp-protocol
     runs-on: ubuntu-24.04
@@ -129,6 +135,8 @@ jobs:
           fi
       - name: Creator template native command and persistence test
         run: cd src && cargo +1.93.1 test -p concat-project creator_template_generated_json_is_native_and_survives_document_roundtrip --locked
+      - name: Native non-ripple quiet trim and undo test
+        run: cd src && cargo +1.93.1 test -p concat-project quiet_audio_edges_trim_atomically_without_moving_other_clips --locked
       - name: Compile and test full Android app
         run: |
           cd src
