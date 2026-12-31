@@ -42,6 +42,12 @@ fun main(){
     ok("native transform and fractional effect parameter retained",cmd.getJSONObject(0).getDouble("scale")==1.3&&cmd.getJSONObject(1).getJSONObject("patch").getJSONArray("videoEffects").getJSONObject(0).getJSONObject("params").getDouble("amount")==64.5)
     ok("authored key retained",cmd.getJSONObject(2).getDouble("at")==0.5&&cmd.getJSONObject(2).getDouble("value")==1.7)
     ok("authored transition retained",SlotTemplate.commands(native.getJSONArray("slots").getJSONObject(1),"other").getJSONObject(1).getJSONObject("patch").getJSONObject("transitionIn").getDouble("duration")==0.18)
+    val expanded = JSONObject(native.toString()).apply {
+        getJSONArray("slots").getJSONObject(0).getJSONArray("effects").getJSONObject(0).put("id","capcraft.berry")
+        getJSONArray("slots").getJSONObject(1).getJSONObject("transition").put("id","capcraft.blinds")
+    }
+    ok("regular native filter and transition now reusable",SlotTemplate.decode(expanded.toString()).toString()==expanded.toString())
+    rejects("v2 rejects adjust tool outside regular catalog"){SlotTemplate.decode(JSONObject(native.toString()).apply{getJSONArray("slots").getJSONObject(0).getJSONArray("effects").getJSONObject(0).put("id","concat.adjust")}.toString())}
     rejects("v2 rejects injected file path"){SlotTemplate.decode(JSONObject(native.toString()).put("path","/private").toString())}
     rejects("v2 rejects unsupported creator effect"){SlotTemplate.decode(JSONObject(native.toString()).apply{getJSONArray("slots").getJSONObject(0).getJSONArray("effects").getJSONObject(0).put("id","untrusted")}.toString())}
     rejects("v2 rejects malformed cover"){SlotTemplate.decode(JSONObject(native.toString()).put("cover","x").toString())}

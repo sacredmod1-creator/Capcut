@@ -1,4 +1,4 @@
-# Stable EmoCut Studio installation (0.0.8-beta.2)
+# Stable EmoCut Studio installation (beta.2 onward)
 
 Previous GitHub Actions debug builds used the same old application ID
 `io.github.artcraftandroid.capcraft.debug` but independent debug signing keys.
@@ -47,3 +47,8 @@ Never put the password itself in the command or source. Verify the package is
 dedicated Studio certificate before distributing. A re-sign of an old legacy
 package is not a migration or a valid update to an existing differently
 signed installation.
+
+The stable signed Studio certificate is pinned in the signer helper and the CI
+verification step (SHA-256 `9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d`).
+A different configured key is rejected; preserve the existing package ID and
+certificate across updates. The certificate fingerprint is public, not the key.

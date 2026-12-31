@@ -17,7 +17,48 @@ function integer(v,min,max){
     if(!Number.isSafeInteger(v)||v<min||v>max)throw Error("Invalid integer");
     return v;
 }
-const slotEffects=new Set([...EFFECTS,"capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan","capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent","capcraft.paper-fold","capcraft.neon-orbit"]);
+const slotEffects=new Set([...EFFECTS,
+    "capcraft.anamorphic-flare","capcraft.aurora-veil","capcraft.beat-punch","capcraft.berry","capcraft.blink","capcraft.blockbuster",
+    "capcraft.blue-hour","capcraft.blur-in","capcraft.blur-out","capcraft.bubbles","capcraft.city-lights","capcraft.close-down",
+    "capcraft.cold-future","capcraft.comic-ink","capcraft.confetti","capcraft.copper-dawn","capcraft.corner-flash","capcraft.crt",
+    "capcraft.crystal-bokeh","capcraft.desert","capcraft.directional-streak","capcraft.disco-lights","capcraft.dreamy","capcraft.dust-motes",
+    "capcraft.echo-fan","capcraft.embers","capcraft.etch-hatch","capcraft.facet-glass","capcraft.fade-in","capcraft.fade-out",
+    "capcraft.film-gate","capcraft.film-perf","capcraft.flash","capcraft.flash-in","capcraft.flash-out","capcraft.fluted-glass",
+    "capcraft.focus-band","capcraft.forest","capcraft.fresh-air","capcraft.glitch","capcraft.golden-noir","capcraft.hearts",
+    "capcraft.heat-haze","capcraft.holo-ribbon","capcraft.impact-jolt","capcraft.indie","capcraft.ink","capcraft.invert",
+    "capcraft.iris-in","capcraft.iris-out","capcraft.kaleidoscope","capcraft.latte","capcraft.lens-dew","capcraft.letterbox",
+    "capcraft.light-leak","capcraft.light-sweep","capcraft.mint-editorial","capcraft.mirror","capcraft.mist-drift","capcraft.moonlight",
+    "capcraft.neon-edges","capcraft.neon-night","capcraft.neon-orbit","capcraft.night-drive","capcraft.old-film","capcraft.open-up",
+    "capcraft.orbit-focus","capcraft.paper","capcraft.paper-fold","capcraft.pastel","capcraft.perspective-swing","capcraft.pixel-drop",
+    "capcraft.porcelain","capcraft.prism-scan","capcraft.pulse","capcraft.pulse-ring","capcraft.rain","capcraft.rainbow",
+    "capcraft.rolling-scan","capcraft.rose-confetti","capcraft.rose-matte","capcraft.seaside","capcraft.shadow-accent","capcraft.shake",
+    "capcraft.silver-rain","capcraft.snow","capcraft.soft-day","capcraft.soft-mono","capcraft.speed-rays","capcraft.split-screen",
+    "capcraft.spotlight","capcraft.spring-roll","capcraft.star-glints","capcraft.storm-bolt","capcraft.streetlamp","capcraft.summer-98",
+    "capcraft.sunset-glow","capcraft.swing","capcraft.thriller","capcraft.tile-reveal","capcraft.twinkle","capcraft.velvet",
+    "capcraft.vhs","capcraft.wave","capcraft.western","capcraft.zoom-away","capcraft.zoom-in","capcraft.zoom-out",
+    "capcraft.zoom-smear","concat.autumn","concat.bleach-bypass","concat.bloom-pulse","concat.bronze","concat.chromatic-aberration",
+    "concat.classic-chrome","concat.clean","concat.cloudless-sky","concat.contrast-pop","concat.cool","concat.cool-blue",
+    "concat.corona","concat.cyberpunk","concat.daydream","concat.delicious","concat.digicam","concat.dreamy",
+    "concat.fair","concat.falling-dust","concat.film","concat.film-grain","concat.fisheye","concat.fresh",
+    "concat.gaussian-blur","concat.glow","concat.golden-hour","concat.halation","concat.halftone","concat.high-contrast-mono",
+    "concat.ivory","concat.lagoon","concat.landscape-pop","concat.marquee","concat.matcha","concat.midnight",
+    "concat.milk","concat.mono","concat.moody","concat.motion-blur","concat.natural","concat.neon",
+    "concat.night","concat.noir","concat.peach","concat.pink-fuzz","concat.pixelate","concat.polaroid",
+    "concat.posterize","concat.rain","concat.retro-70s","concat.retro-cartoon","concat.rosy","concat.sage",
+    "concat.sci-fi","concat.silver","concat.soft-light","concat.spooky","concat.super-8","concat.teal-orange",
+    "concat.tropical","concat.umber","concat.vaporwave","concat.vhs","concat.vibrance","concat.vignette",
+    "concat.vintage","concat.vivid","concat.warm","concat.winter-cool","concat.zoom-blur",
+]);
+const slotTransitions=new Set([...TRANSITIONS,
+    "capcraft.blinds","capcraft.camera-shake","capcraft.diagonal-slice","capcraft.diamond","capcraft.doors","capcraft.fade-black",
+    "capcraft.fade-white","capcraft.flash-zoom","capcraft.heart","capcraft.mosaic-reveal","capcraft.page-peel","capcraft.prismatic-shift",
+    "capcraft.pull-in","capcraft.ripple","capcraft.roll","capcraft.shutter-slice","capcraft.soft-mix","capcraft.split",
+    "capcraft.squeeze","capcraft.star","capcraft.swing-cut","capcraft.water-drop-reveal","capcraft.wave-cut","concat.blur-dissolve",
+    "concat.clock-wipe","concat.cube","concat.dissolve","concat.fade-black","concat.fade-white","concat.film-burn",
+    "concat.glitch-transition","concat.glitch-warp","concat.iris","concat.light-leak-flash","concat.light-leak-transition","concat.linear-wipe",
+    "concat.push","concat.rgb-split-wipe","concat.shape-wipe","concat.slide","concat.spin","concat.swirl",
+    "concat.whip-pan","concat.zoom-blur-transition","concat.zoom-transition",
+]);
 const bounds=[[50000,8000000],[-3000000,3000000],[-3000000,3000000],[-180000000,180000000],[100000,10000000],[100000,10000000],[0,1000000]];
 const props=["scale","offsetX","offsetY","rotation","opacity"];
 function knobs(v){
@@ -42,7 +83,7 @@ function slotRecipe(t){
         s.transform.forEach((v,j)=>integer(v,...bounds[j]));
         if(!Array.isArray(s.effects)||s.effects.length>8)throw Error("Invalid effects");
         for(const e of s.effects){exact(e,["id","params","enabled"]);if(e.id==="none"||!slotEffects.has(e.id)||typeof e.enabled!=="boolean")throw Error("Unsupported effect");knobs(e.params);}
-        if(s.transition!==null){const e=s.transition;exact(e,["id","duration_us","params"]);if(i===0||e.id==="none"||!TRANSITIONS.has(e.id))throw Error("Invalid transition");integer(e.duration_us,1,Math.min(s.duration_us,t.slots[i-1].duration_us));knobs(e.params);}
+        if(s.transition!==null){const e=s.transition;exact(e,["id","duration_us","params"]);if(i===0||e.id==="none"||!slotTransitions.has(e.id))throw Error("Invalid transition");integer(e.duration_us,1,Math.min(s.duration_us,t.slots[i-1].duration_us));knobs(e.params);}
         if(!Array.isArray(s.keys)||s.keys.length>32)throw Error("Invalid keys");
         for(const k of s.keys){exact(k,["property","at","value","ease"]);const j=props.indexOf(k.property);if(j<0)throw Error("Invalid property");integer(k.at,0,1000000);integer(k.value,...bounds[j===4?6:j]);if(!Array.isArray(k.ease)||k.ease.length!==4)throw Error("Invalid ease");k.ease.forEach(v=>integer(v,0,1000000));}
     }

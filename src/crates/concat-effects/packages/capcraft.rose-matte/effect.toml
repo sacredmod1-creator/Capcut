@@ -1,0 +1,24 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.rose-matte"
+name = "Rose Matte"
+kind = "filter"
+category = "Portrait"
+order = 148
+version = 1
+intensity = "amount"
+description = "Soft pink shadow lift and reduced color saturation."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

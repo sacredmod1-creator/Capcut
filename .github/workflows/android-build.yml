@@ -119,7 +119,10 @@ jobs:
           unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
           unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          "$apksigner" verify --print-certs dist/EmoCut-Studio-ARM64.apk
+          "$apksigner" verify --print-certs dist/EmoCut-Studio-ARM64.apk | tee "$RUNNER_TEMP/studio-cert.txt"
+          if [ "${{ steps.studio-signing.outputs.artifact_name }}" = "EmoCut-Studio-ARM64-signed" ]; then
+            grep -Fi '9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d' "$RUNNER_TEMP/studio-cert.txt" || { echo "::error::Incorrect Studio signing identity; refusing update artifact."; exit 1; }
+          fi
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
           "$aapt" dump badging dist/EmoCut-Studio-ARM64.apk | grep -F "package: name='io.github.sacredmod1creator.emocut.studio.debug'"
           sha256sum dist/EmoCut-Studio-ARM64.apk > dist/SHA256SUMS

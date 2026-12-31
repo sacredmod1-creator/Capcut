@@ -1,0 +1,24 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.silver-rain"
+name = "Silver Rain"
+kind = "filter"
+category = "Mono"
+order = 147
+version = 1
+intensity = "amount"
+description = "Cool monochrome highlights, preserved textured midtones."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

@@ -17,3 +17,6 @@ P="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraf
 java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/tests.jar" "$P/TemplateRecipe.kt" "$P/SlotTemplate.kt" "$P/TemplateCommunity.kt" "$ROOT/tests/templates/TemplateTest.kt"
 java -cp "$D/tests.jar:$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar" io.github.artcraftandroid.capcraft.templates.TemplateTestKt
 python3 "$ROOT/tests/templates/test_registry.py"
+
+python3 "$ROOT/tests/templates/test_template_layout.py"
+python3 "$ROOT/scripts/sync-template-catalog.py" --check

@@ -1131,7 +1131,7 @@ private fun AboutScreen(onBack: () -> Unit, onLegal: () -> Unit) {
             Text("A mobile editor with an optional AI connection. Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
             Spacer(Modifier.height(20.dp))
             Text("Independent open-source editor. No warranty.", style = ink(12f, color = Home.Muted))
-            androidx.compose.material3.TextButton(onClick = onLegal) { Text("Open-source notices & source") }
+            androidx.compose.material3.TextButton(onClick = onLegal) { Text("Legal notices", color = Home.Muted) }
         }
     }
 }
@@ -1178,8 +1178,11 @@ private fun LicencesScreen(onBack: () -> Unit) {
         val file = open
         if (file == null) {
             Text("Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. No warranty. You may redistribute and modify under AGPL-3.0-or-later.", style = ink(13f, color = Home.Muted), modifier = Modifier.padding(20.dp))
-            SettingRow("Corresponding source code", null) {
-                runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE_URL))) }
+            // Keep the corresponding-source offer accessible and copyable, without a branded
+            // GitHub shortcut or external navigation button in the About interface.
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
             }
             files.forEach { (name, title) ->
                 SettingRow(title, null) { open = name }
