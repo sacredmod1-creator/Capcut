@@ -72,9 +72,20 @@ class ProofTests(unittest.TestCase):
         self.assertIn('"$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"',source)
         boot=source.split("name: Boot real Android emulator")[1]
         self.assertIn('export PATH="$ANDROID_HOME/platform-tools:$PATH"',boot)
-        self.assertLess(boot.index('adb version'),boot.index('adb wait-for-device'))
+        self.assertLess(boot.index('adb version'),boot.index('adb get-state'))
         self.assertIn('timeout 10 adb shell getprop sys.boot_completed',boot)
         self.assertIn('tail -100 "$PROOF_DIR/diagnostics/emulator.log"',boot)
+
+    def test_avd_creation_and_launch_share_explicit_registry(self):
+        source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        boot=source.split("name: Boot real Android emulator")[1]
+        self.assertIn('export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"',boot)
+        self.assertIn('--path "$ANDROID_AVD_HOME/EmoCutProof.avd"',boot)
+        self.assertLess(boot.index('create avd'),boot.index('-list-avds'))
+        self.assertLess(boot.index('grep -Fxq EmoCutProof'),boot.index('-avd EmoCutProof'))
+        self.assertLess(boot.index('kill -0 "$emulator_pid"'),boot.index('adb get-state'))
+        self.assertIn('deadline=$((SECONDS + 600))',boot)
+        self.assertEqual(source.count('create avd'),1)
 
     def test_workflow_uploads_only_proof_and_never_signing_secrets(self):
         source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()

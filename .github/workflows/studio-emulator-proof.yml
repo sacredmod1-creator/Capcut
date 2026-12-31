@@ -56,7 +56,6 @@ jobs:
           "$ANDROID_HOME/platform-tools/adb" version
           printf '%s\n' "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           "$ANDROID_HOME/emulator/emulator" -accel-check | tee "$PROOF_DIR/diagnostics/kvm-check.txt"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name EmoCutProof --package "system-images;android-35;google_apis;x86_64" --device pixel_6
       - uses: actions/setup-go@v6
         with:
           go-version: '1.27.5'
@@ -138,6 +137,14 @@ jobs:
           test -x "$ANDROID_HOME/platform-tools/adb"
           adb version
           adb start-server
+          # Keep the AVD registry and data independent of HOME or earlier action steps.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/emocut-proof-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name EmoCutProof --package "system-images;android-35;google_apis;x86_64" --device pixel_6 --path "$ANDROID_AVD_HOME/EmoCutProof.avd"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee "$PROOF_DIR/diagnostics/avd-list.txt"
+          grep -Fxq EmoCutProof "$PROOF_DIR/diagnostics/avd-list.txt" || { echo "::error::Emulator cannot find the newly created proof AVD"; exit 1; }
+          test -f "$ANDROID_AVD_HOME/EmoCutProof.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -avd EmoCutProof -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -memory 4096 >"$PROOF_DIR/diagnostics/emulator.log" 2>&1 &
           emulator_pid=$!
           cleanup() {
@@ -150,14 +157,19 @@ jobs:
             kill "$emulator_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
-          timeout 300 adb wait-for-device
+          # Poll transport and boot together; do not wait minutes after a crashed VM.
           booted=0
-          for n in $(seq 1 120); do
-            kill -0 "$emulator_pid" || { echo "::error::Emulator exited before Android boot finished"; exit 1; }
-            if [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; then booted=1; break; fi
+          deadline=$((SECONDS + 600))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            kill -0 "$emulator_pid" 2>/dev/null || { echo "::error::Emulator exited before Android boot finished"; exit 1; }
+            if [ "$(timeout 5 adb get-state 2>/dev/null | tr -d "\r" || true)" = "device" ] &&
+               [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)" = "1" ]; then
+              booted=1
+              break
+            fi
             sleep 5
           done
-          test "$booted" = "1" || { echo "::error::Android did not finish booting"; exit 1; }
+          test "$booted" = "1" || { echo "::error::Android did not finish booting within 600 seconds"; exit 1; }
           adb shell input keyevent 82
           adb shell wm size 1080x2400
           adb shell wm density 420
