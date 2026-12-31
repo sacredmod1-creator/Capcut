@@ -23,7 +23,7 @@ The previously verified, signed beta.24 artifact is bundled as pinned release me
 
 ## Verified screenshot proof
 
-Four verified Android x86 emulator screenshots from beta.24 are bundled (CI run 53035723314, synthetic test image, not physical-device performance proof). To add more **actual device screenshots**, put the authorized captures in `public/assets/screenshots/`, with lowercase/hyphen filenames ending in .png, .jpg, or .webp. Do not include personal project media without permission. Add version and an honest descriptive caption in `public/screenshots.json`:
+Six verified Android x86 emulator screenshots from beta.24 are bundled (CI runs 53035723314 and 53048055343, synthetic test image/audio, not physical-device performance proof). To add more **actual device screenshots**, put the authorized captures in `public/assets/screenshots/`, with lowercase/hyphen filenames ending in .png, .jpg, or .webp. Do not include personal project media without permission. Add version and an honest descriptive caption in `public/screenshots.json`:
 
 ```json
 [
