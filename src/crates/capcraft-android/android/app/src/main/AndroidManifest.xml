@@ -3,6 +3,8 @@
 
     <!-- downloading the speech and cutout models, only when the user asks for those features -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- User-confirmed, signature-verified in-app APK upgrades. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- voice-overs -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- the media picker's grid of the phone's videos and photos, and files other apps open with

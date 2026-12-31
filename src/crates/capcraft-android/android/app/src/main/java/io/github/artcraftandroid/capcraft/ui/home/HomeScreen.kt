@@ -199,6 +199,7 @@ fun HomeScreen(
     consumeShared: () -> Unit,
     open: (path: String, incoming: List<Uri>, then: String?) -> Unit,
 ) = CapCraftHomeTheme {
+    val checkUpdates = io.github.artcraftandroid.capcraft.update.rememberUpdatePrompt()
     val scope = rememberCoroutineScope()
     var projects by remember { mutableStateOf<List<ProjectSummary>?>(null) }
     var refresh by remember { mutableStateOf(0) }
@@ -364,7 +365,7 @@ fun HomeScreen(
                     )
                     3 -> io.github.artcraftandroid.capcraft.templates.CreatorTemplateHub(onUse = { templatePick = it }, onOpenCreator = { tab = 1 })
                     4 -> StudioTab(onShortcut = ::runShortcut, onProjects = { tab = 1 })
-                    else -> MeTab(onAbout = { about = true }, onNotices = { licences = true }, onCleared = { message = it })
+                    else -> MeTab(onAbout = { about = true }, onNotices = { licences = true }, onCleared = { message = it }, onUpdates = checkUpdates)
                 }
             }
             val picked = managing
@@ -1089,7 +1090,7 @@ private fun BottomBar(tab: Int, onTab: (Int) -> Unit) {
 
 /** The app's settings: one tall row a setting, its value or a chevron at the right. */
 @Composable
-private fun MeTab(onAbout: () -> Unit, onNotices: () -> Unit, onCleared: (String) -> Unit) {
+private fun MeTab(onAbout: () -> Unit, onNotices: () -> Unit, onCleared: (String) -> Unit, onUpdates: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val version = remember { appVersion(context) }
@@ -1106,6 +1107,7 @@ private fun MeTab(onAbout: () -> Unit, onNotices: () -> Unit, onCleared: (String
             SettingRow("Clear cache", cache?.let(::size) ?: "") { clearing = true }
             SettingRow("About EmoCut", null, onAbout)
             SettingRow("Version", version, null)
+            SettingRow("Check for updates", null, onUpdates)
             Spacer(Modifier.height(18.dp))
             Text("INFORMATION", style = ink(11f, FontWeight.SemiBold, Home.Muted), modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
             SettingRow("Third-party notices", null, onNotices)

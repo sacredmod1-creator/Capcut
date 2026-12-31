@@ -1,0 +1,13 @@
+# EmoCut Studio: independent beta.13 effect expansion
+
+Public reference: [CapCut effects overview](https://www.capcut.com/resource/capcut-effects-download) describes broad shake, distortion, glitch and lighting effects. This implementation is independent original WGSL; it uses no proprietary effect code, names sourced from a private catalog, bundled proprietary assets, or leaked database. It does not claim complete CapCut parity or body segmentation.
+
+Added 42 original native video effects (489 native manifests total: 267 video effects, 106 filters, 67 transitions, 49 audio). Every addition has independently adjustable amount, speed and depth. Existing IDs remain unchanged. Recent styles appear in New, full searchable catalog retains prior styles. Creator-slot allowlists synced: 350 regular video effects/filters and 67 transitions. MCP uses same native package catalog.
+
+The effects span motion/zoom (velocity tilt, spring zoom, pendulum, spiral), distortion and split (accordion, diamond, flexible frame, mirrored strips, twin portals), blur and lens (focus rack, cross-star diffusion, glass bricks), glitch and screen (packet freeze, RGB fault, signal matrix), lighting and neon (gold haze, sunset slats, hologram, laser, caustic), nature/sparkle/celebration (dust, grass, petals, bubbles, confetti), and film/comics/texture. All are offline single-pass picture shaders with bounded samples (at most 7 samples in these new kernels).
+
+Host GPU smoke test (wgpu 0.30 on Mesa llvmpipe) ran all 42 WGSL shaders with 210 RGBA16F fixture probes, 84 speed and depth response checks, alpha checks, zero amount identity and temporal visibility. Distinct frame output comparison tested 861 pairs (nearest mean pixel difference 2.3766 on 8-bit fixture). Reproducible metrics and test runner are included. A host software GPU is not a physical Android rendering/performance test.
+
+Static covers generated from actual native shaders: 505 cards (440 real shader renders, 49 audio and 16 body illustrations), 8 packed WebP pages totaling 1,370,140 bytes. Motion cards: 264 genuine animated previews (197 effects and all 67 transitions; 42 new effects), 22 WebP pages totaling 3,782,742 bytes. All animations validated for pixel motion after compression. Existing 70 static effects remain static; no generation failures. Motion only decodes on demand in the existing UI.
+
+Validation: 4/4 cover integration checks; 2/2 recent picker checks; motion atlas validation; local HTTP template workflow test; template allowlist consistency. No Android APK compilation, physical-device playback or export verification performed by this effects-only branch.

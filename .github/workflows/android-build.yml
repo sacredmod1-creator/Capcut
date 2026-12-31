@@ -22,6 +22,8 @@ jobs:
       - name: Loopback protocol and schema tests
         run: |
           bash scripts/test-mcp-host.sh
+          bash scripts/test-update-host.sh
+          python3 tests/updates/test_signed_delta.py
           python3 tests/mcp/check_body_looks.py
           python3 tests/effects/test_effect_covers.py
           python3 tests/effects/test_latest_styles.py

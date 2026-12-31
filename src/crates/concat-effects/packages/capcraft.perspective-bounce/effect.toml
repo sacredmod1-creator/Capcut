@@ -1,0 +1,44 @@
+format = 2
+# Original EmoCut effect implementation, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.perspective-bounce"
+name = "Perspective Bounce"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 195
+intensity = "amount"
+description = "Animated keystone distortion and subtle parallax."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 20
+max = 160
+default = 75
+step = 1
+unit = "%"
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 10
+max = 100
+default = 75
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"
