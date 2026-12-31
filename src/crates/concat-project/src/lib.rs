@@ -3991,7 +3991,7 @@ mod tests {
         // The native writer/reader carry the same clip data across reopen.
         let value = serde_json::to_value(clip).unwrap();
         let restored: crate::model::Clip = serde_json::from_value(value).unwrap();
-        assert_eq!(restored, *clip);
+        assert_eq!(&restored, clip.as_ref());
     }
 
     #[test]
