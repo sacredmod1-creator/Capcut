@@ -133,10 +133,10 @@ object HomePalette {
     val Round = Color(0xFFEAF2FD)
     val Accent = Color(0xFF075F86)
     val OnAccent = Color.White
-    val ActionFill = Color(0xFFC9E1FC)
+    val ActionFill = Color(0xFFC2D9FE)
     val ActionInk = Color(0xFF10243E)
-    val HeroTop = Color(0xFFD6E6FD)
-    val HeroMiddle = Color(0xFFE2E8FA)
+    val HeroTop = Color(0xFFCBDEFC)
+    val HeroMiddle = Color(0xFFD9E3FA)
     val HeroBottom = Color(0xFFF6F7FC)
     val HeroNav = Color(0xFFF1F5FD)
     val Danger = Color(0xFFB52838)

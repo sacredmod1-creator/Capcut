@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -522,14 +523,14 @@ private fun EditTab(
             HomeHero(onNewVideo, onSearch)
         }
         item(key = "tools") {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(HomePalette.HeroBottom, Home.Background))).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(HomePalette.HeroBottom, Home.Background))).padding(horizontal = 14.dp, vertical = 5.dp)) {
                 HOME_TOOLS.chunked(4).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { tool ->
                             HomeToolTile(tool, Modifier.weight(1f)) { onShortcut(tool) }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
@@ -582,26 +583,10 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
     // Two inexpensive static gradients, one bounded photo, no animated or overdrawn hero Canvas.
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
         listOf(HomePalette.HeroTop, HomePalette.HeroMiddle, HomePalette.HeroBottom)))) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Black), contentAlignment = Alignment.Center) {
-                Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(28.dp))
-            }
-            Spacer(Modifier.width(8.dp))
-            Text("EmoCut", style = ink(21f, FontWeight.Bold), modifier = Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(HomePalette.HeroNav).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
-                Glyph(LucideIcons.Search, Home.Ink, size = 21.dp, description = "Search projects")
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(.44f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                Text("MOTION STUDIO", style = ink(11f, FontWeight.SemiBold, HomePalette.Accent))
-                Text("Make it\nmove.", style = ink(27f, FontWeight.Bold))
-                Text("Create your next edit.", style = ink(13f, color = Home.Muted))
-            }
-            // Full-bleed right photo, with a short static blend at its left edge.
-            // The face remains outside the fade; no transparency across the centre.
-            Box(Modifier.weight(.56f).height(190.dp)) {
+        // The portrait and header share the same hero space, as in the reference.
+        // The model is decorative; actual navigation stays on top and the CTA below.
+        Box(Modifier.fillMaxWidth().height(198.dp)) {
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.52f).fillMaxHeight()) {
                 portrait?.let {
                     Image(remember(it) { it.asImageBitmap() }, contentDescription = null,
                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.Center)
@@ -611,10 +596,26 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
                         .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroBottom))))
                 }
             }
+            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(.48f).padding(start=14.dp, end=4.dp, bottom=16.dp),
+                verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text("MOTION STUDIO", style = ink(11f, FontWeight.SemiBold, HomePalette.Accent))
+                Text("Make it move.", style = ink(20f, FontWeight.Bold), maxLines = 2)
+            }
+            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Black), contentAlignment = Alignment.Center) {
+                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(28.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("EmoCut", style = ink(18f, FontWeight.Bold), modifier = Modifier.weight(1f))
+                Box(Modifier.size(40.dp).clip(CircleShape).background(HomePalette.HeroNav).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
+                    Glyph(LucideIcons.Search, Home.Ink, size = 21.dp, description = "Search projects")
+                }
+            }
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
-                .heightIn(min = 96.dp).clip(RoundedCornerShape(15.dp))
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
+                .heightIn(min = 100.dp).clip(RoundedCornerShape(15.dp))
                 .background(Brush.horizontalGradient(listOf(HomePalette.ActionFill, HomePalette.More)))
                 .clickable(onClick = onNewVideo).padding(18.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -630,12 +631,12 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
 
 @Composable
 private fun HomeToolTile(tool: Shortcut, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.heightIn(min = 88.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
+    Column(modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(Home.Card), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Home.Card), contentAlignment = Alignment.Center) {
             Glyph(tool.icon, Home.Ink, size = 22.dp)
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         Text(tool.label, style = ink(11.5f, FontWeight.Medium), maxLines = 3, overflow = TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp))
     }

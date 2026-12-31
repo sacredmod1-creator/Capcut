@@ -54,6 +54,8 @@ class DaylightUI(unittest.TestCase):
                        'else -> shortcut(s.id, s.videoOnly)','"alltools" -> allTools = true','AllToolsSheet(']:
             self.assertIn(marker,HOME)
         self.assertIn("HOME_TOOLS.chunked(4)",HOME)
+        self.assertIn("heightIn(min = 76.dp)",HOME)
+        self.assertIn("heightIn(min = 44.dp).padding(horizontal = 14.dp)",HOME)
         for tab in ("Edit","Templates","AI Studio","Projects","Me"):
             self.assertIn('Triple("'+tab+'"',HOME)
         self.assertIn("onMenu = { onMenu(p) }",HOME)
@@ -67,7 +69,7 @@ class DaylightUI(unittest.TestCase):
         for width in (320,360,400,600):
             cell=(width-28-3*8)/4
             self.assertGreaterEqual(cell,65)
-            photo=(width-28-8)*.56
+            photo=width*.52
             self.assertLess(photo,width)
     def test_actual_photo_credit_and_bounded_decode(self):
         import hashlib
@@ -76,9 +78,10 @@ class DaylightUI(unittest.TestCase):
         self.assertEqual(hashlib.sha256(photo.read_bytes()).hexdigest(),"cdb0f97240887b8b13244df3bb06fa7e993a81413c1f3a4c979d162c96f2c4b2")
         self.assertIn("withContext(Threads.thumbnails) { HeroPortrait.load(context) }",HOME)
         self.assertIn("MAX_SIDE = 720",HOME)
-        self.assertIn("Modifier.weight(.56f).height(190.dp)",HOME)
+        self.assertIn("Modifier.align(Alignment.CenterEnd).fillMaxWidth(.52f).fillMaxHeight()",HOME)
         self.assertIn("width(28.dp).fillMaxHeight()",HOME)
-        self.assertIn("heightIn(min = 96.dp)",HOME)
+        self.assertIn("Box(Modifier.fillMaxWidth().height(198.dp))",HOME)
+        self.assertIn("heightIn(min = 100.dp)",HOME)
         self.assertIn('HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit',HOME)
         credit=MAIN/"assets/licences/HOME_HERO_PHOTO_CREDITS.md"
         self.assertTrue(credit.is_file());self.assertIn("cottonbro studio",credit.read_text())
