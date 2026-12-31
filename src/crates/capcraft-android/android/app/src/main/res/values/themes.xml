@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.CapCraft" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0D0B15</item>
-        <item name="android:statusBarColor">#0D0B15</item>
-        <item name="android:navigationBarColor">#0D0B15</item>
+        <item name="android:windowBackground">@drawable/emocut_launch_window</item>
+        <item name="android:statusBarColor">@color/emocut_launch_background</item>
+        <item name="android:navigationBarColor">@color/emocut_launch_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

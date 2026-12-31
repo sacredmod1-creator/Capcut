@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.beat-color-stamp"
+name = "Beat Color Stamp"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 150
+intensity = "amount"
+description = "Brief posterized accent and selective colored highlight on each beat."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "bpm"
+label = "Tempo"
+type = "int"
+min = 40
+max = 180
+default = 108
+step = 1
+unit = "BPM"
+
+[[param]]
+key = "hue"
+label = "Hue"
+type = "int"
+min = 0
+max = 360
+default = 190
+step = 1
+unit = "deg"
+
+[[param]]
+key = "levels"
+label = "Tone levels"
+type = "int"
+min = 2
+max = 16
+default = 6
+step = 1
+unit = ""
+
+[wgsl]
+entry = "effect.wgsl"

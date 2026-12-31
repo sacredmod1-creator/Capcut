@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.anamorphic-focus"
+name = "Anamorphic Focus"
+version = 1
+kind = "effect"
+category = "Blur"
+order = 150
+intensity = "amount"
+description = "Bokeh-like elliptical depth blur outside an oval focus field, without AI tracking."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "size"
+label = "Size"
+type = "int"
+min = 5
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = 0
+max = 360
+default = 35
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

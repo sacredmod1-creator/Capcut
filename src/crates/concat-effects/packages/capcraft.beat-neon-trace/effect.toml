@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.beat-neon-trace"
+name = "Beat Neon Trace"
+kind = "transition"
+category = "Wipe"
+order = 94
+version = 1
+description = "A luminous cyan-pink contour draws the incoming clip diagonally through the old shot."
+
+[[param]]
+key = "detail"
+label = "Trace brightness"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

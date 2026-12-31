@@ -1,0 +1,24 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.cafe-amber"
+name = "Cafe Amber"
+kind = "filter"
+category = "Life"
+order = 170
+version = 1
+intensity = "amount"
+description = "Amber indoor lighting with smooth shadows and calm desaturated blues."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

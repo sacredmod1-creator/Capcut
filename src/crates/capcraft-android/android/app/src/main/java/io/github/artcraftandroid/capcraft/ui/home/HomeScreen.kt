@@ -553,7 +553,7 @@ private fun EditTab(
             HeroArt(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_launcher_foreground), null, Modifier.padding(start = 8.dp).size(42.dp))
+                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.padding(start = 8.dp).size(42.dp))
                     Text("EmoCut", style = ink(25f, FontWeight.Bold, Color.White))
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
@@ -1121,7 +1121,7 @@ private fun AboutScreen(onBack: () -> Unit, onLegal: () -> Unit) {
     Page("About EmoCut", onBack) {
         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
-            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_launcher_foreground), "EmoCut Flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF151022)))
+            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF100E20)))
             Text("EmoCut", style = ink(30f, FontWeight.Bold))
             Spacer(Modifier.height(6.dp))
             Text("Version $version", style = ink(13f, color = Home.Muted))

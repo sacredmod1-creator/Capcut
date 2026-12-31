@@ -26,8 +26,8 @@ repository Actions secrets using the project's existing signing configuration:
 - `EMOCUT_STUDIO_KEY_PASSWORD`
 
 When configured, CI selects the stable Studio signer for the debug app and
-uploads **EmoCut-Studio-ARM64-signed**. If absent, the workflow still verifies
-compilation but uploads **EmoCut-Studio-ARM64-CI-CANDIDATE** only. This candidate
+uploads **EmoCut-Studio-<version>-ARM64-Signed**. If absent, the workflow still verifies
+compilation but uploads **EmoCut-Studio-<version>-ARM64-CI-CANDIDATE-DO-NOT-INSTALL** only. The actual APK inside the archive also includes the version and CI-CANDIDATE-DO-NOT-INSTALL in its filename, alongside a warning text file. This candidate
 has a temporary CI signature and should be signed using the stable key before
 distribution. It is NOT the signed update for an already installed Studio app.
 The private signing material must never appear in public artifacts or the repo.
@@ -40,7 +40,7 @@ verify the new APK. Fetch apksig 9.2.1 from Google's Maven repository, verify
 its published digest, then run:
 ```sh
 java -cp apksig-9.2.1.jar scripts/SignStudioApk.java \
-  EmoCut-Studio-ARM64.apk EmoCut-Studio-signed.apk private.p12 password-file
+  EmoCut-Studio-0.0.8-beta.6-CI-CANDIDATE-DO-NOT-INSTALL.apk EmoCut-Studio-0.0.8-beta.6-Signed.apk private.p12 password-file
 ```
 Never put the password itself in the command or source. Verify the package is
 `io.github.sacredmod1creator.emocut.studio.debug` and the signer is the

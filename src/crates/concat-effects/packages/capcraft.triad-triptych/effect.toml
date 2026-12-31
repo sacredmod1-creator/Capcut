@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.triad-triptych"
+name = "Triad Triptych"
+version = 1
+kind = "effect"
+category = "Split"
+order = 150
+intensity = "amount"
+description = "Three color-tinted inset views from the same clip, animated lateral parallax."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "width"
+label = "Width"
+type = "int"
+min = 5
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "hue"
+label = "Hue"
+type = "int"
+min = 0
+max = 360
+default = 190
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

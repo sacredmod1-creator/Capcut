@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.overlap-envelope"
+name = "Overlap Envelope"
+kind = "transition"
+category = "Wipe"
+order = 99
+version = 1
+description = "Diagonal corner envelope panels overlap and slide away to reveal the second shot."
+
+[[param]]
+key = "detail"
+label = "Fold displacement"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

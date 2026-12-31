@@ -24,6 +24,8 @@ jobs:
           bash scripts/test-mcp-host.sh
           python3 tests/mcp/check_body_looks.py
           python3 tests/effects/test_effect_covers.py
+          python3 tests/effects/test_latest_styles.py
+          python3 tests/branding/test_brand_resources.py
       - name: Community template codec and local HTTP registry
         run: bash scripts/test-templates-host.sh
   android:
@@ -91,8 +93,12 @@ jobs:
           STUDIO_KEY_PASSWORD: ${{ secrets.EMOCUT_STUDIO_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          version="$(sed -n 's/^capcraft.version=//p' src/crates/capcraft-android/android/gradle.properties)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]] || { echo "::error::Invalid Studio version"; exit 1; }
           if [ -z "$STUDIO_KEYSTORE_BASE64" ]; then
-            echo "artifact_name=EmoCut-Studio-ARM64-CI-CANDIDATE" >> "$GITHUB_OUTPUT"
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            echo "artifact_name=EmoCut-Studio-${version}-ARM64-CI-CANDIDATE-DO-NOT-INSTALL" >> "$GITHUB_OUTPUT"
+            echo "apk_name=EmoCut-Studio-${version}-CI-CANDIDATE-DO-NOT-INSTALL.apk" >> "$GITHUB_OUTPUT"
             echo "::warning::No stable Studio signing key configured. CI candidate only. Do not distribute as a future app update."
           else
             [ -n "$STUDIO_KEYSTORE_PASSWORD" ] && [ -n "$STUDIO_KEY_ALIAS" ] && [ -n "$STUDIO_KEY_PASSWORD" ] || { echo "::error::Set the complete Studio signing secrets."; exit 1; }
@@ -103,7 +109,9 @@ jobs:
             echo "CAPCRAFT_KEYSTORE_PASSWORD=$STUDIO_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "CAPCRAFT_KEY_ALIAS=$STUDIO_KEY_ALIAS" >> "$GITHUB_ENV"
             echo "CAPCRAFT_KEY_PASSWORD=$STUDIO_KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "artifact_name=EmoCut-Studio-ARM64-signed" >> "$GITHUB_OUTPUT"
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+            echo "artifact_name=EmoCut-Studio-${version}-ARM64-Signed" >> "$GITHUB_OUTPUT"
+            echo "apk_name=EmoCut-Studio-${version}-Signed.apk" >> "$GITHUB_OUTPUT"
           fi
       - name: Creator template native command and persistence test
         run: cd src && cargo +1.93.1 test -p concat-project creator_template_generated_json_is_native_and_survives_document_roundtrip --locked
@@ -114,21 +122,30 @@ jobs:
           cd crates/capcraft-android/android
           ./gradlew :app:testDebugUnitTest :app:assembleDebug -Pcapcraft.abis=arm64-v8a --no-daemon
       - name: Verify and package debug APK
+        env:
+          STUDIO_APK_NAME: ${{ steps.studio-signing.outputs.apk_name }}
+          STUDIO_STABLE: ${{ steps.studio-signing.outputs.stable }}
         run: |
+          set -euo pipefail
           mkdir -p dist
-          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-Studio-ARM64.apk
-          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
-          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
-          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/effect_covers/index.json'
-          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/effect_covers/atlas_00.webp'
+          [[ "$STUDIO_APK_NAME" =~ ^EmoCut-Studio-[A-Za-z0-9.-]+\.apk$ ]] || exit 1
+          apk="dist/$STUDIO_APK_NAME"
+          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
+          unzip -l "$apk" | grep -F 'assets/licences/cloudflared-LICENSE.txt'
+          unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
+          unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          "$apksigner" verify --print-certs dist/EmoCut-Studio-ARM64.apk | tee "$RUNNER_TEMP/studio-cert.txt"
-          if [ "${{ steps.studio-signing.outputs.artifact_name }}" = "EmoCut-Studio-ARM64-signed" ]; then
+          "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/studio-cert.txt"
+          if [ "$STUDIO_STABLE" = "true" ]; then
             grep -Fi '9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d' "$RUNNER_TEMP/studio-cert.txt" || { echo "::error::Incorrect Studio signing identity; refusing update artifact."; exit 1; }
           fi
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
-          "$aapt" dump badging dist/EmoCut-Studio-ARM64.apk | grep -F "package: name='io.github.sacredmod1creator.emocut.studio.debug'"
-          sha256sum dist/EmoCut-Studio-ARM64.apk > dist/SHA256SUMS
+          "$aapt" dump badging "$apk" | grep -F "package: name='io.github.sacredmod1creator.emocut.studio.debug'"
+          if [ "$STUDIO_STABLE" != "true" ]; then
+            printf '%s\n' 'CI TEST CANDIDATE ONLY. DO NOT INSTALL OVER EMOCUT STUDIO.' 'Wait for the versioned Signed.apk verified with the stable Studio certificate.' > dist/DO-NOT-INSTALL.txt
+          fi
+          sha256sum "$apk" > dist/SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.studio-signing.outputs.artifact_name }}

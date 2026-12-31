@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.beat-tilt-slam"
+name = "Beat Tilt Slam"
+kind = "transition"
+category = "Camera"
+order = 93
+version = 1
+description = "A diagonal tilted outgoing frame slams into a straightened incoming shot."
+
+[[param]]
+key = "detail"
+label = "Tilt angle"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

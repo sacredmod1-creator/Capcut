@@ -7,8 +7,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -20,6 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
 import io.github.artcraftandroid.capcraft.engine.userMessage
 import io.github.artcraftandroid.capcraft.ui.CapCraftTheme
@@ -45,6 +55,9 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
         )
         super.onCreate(savedInstanceState)
+        // The API 29/30 starting window uses the launch drawable. The actual
+        // activity keeps a flat brand background, not a second logo under panels.
+        window.setBackgroundDrawableResource(R.color.emocut_launch_background)
         shared.value = sharedUris(intent)
         val app = application as CapCraftApplication
         setContent {
@@ -101,8 +114,16 @@ private fun App(shared: List<Uri>, consumeShared: () -> Unit) {
 
 @Composable
 private fun Loading() {
-    Box(Modifier.fillMaxSize().background(Palette.Black), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Palette.Accent)
+    Box(Modifier.fillMaxSize().background(Color(0xFF100E20)), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(R.drawable.ic_emocut_mark), contentDescription = "EmoCut motion flash", modifier = Modifier.size(108.dp))
+            Spacer(Modifier.height(12.dp))
+            Text("EmoCut Studio", style = Type.Title.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold))
+            Spacer(Modifier.height(6.dp))
+            Text("Make every moment move.", style = Type.Small)
+            Spacer(Modifier.height(28.dp))
+            CircularProgressIndicator(color = Palette.Mint, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+        }
     }
 }
 

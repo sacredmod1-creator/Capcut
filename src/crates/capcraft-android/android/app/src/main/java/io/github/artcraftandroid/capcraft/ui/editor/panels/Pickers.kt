@@ -164,7 +164,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             else -> true
         }
     }
-    val categories = remember(all, kind) { (if (kind == "effect") listOf("Featured", "All") else listOf("All")) + all.map { it.category }.distinct() }
+    val categories = remember(all, kind) { (when (kind) { "effect" -> listOf("New", "Featured", "All"); "filter" -> listOf("New", "All"); else -> listOf("All") }) + all.map { it.category }.distinct() }
     val featuredIds = remember(all) {
         listOf("capcraft.butterfly-drift","capcraft.comic-panel","capcraft.window-caustics","capcraft.instant-print",
             "capcraft.double-exposure","capcraft.moon-gobo","capcraft.prismatic-halo","capcraft.firefly-garden","capcraft.satin-diffusion","capcraft.folded-card",
@@ -188,8 +188,9 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
         vm.message = if (Favorites.toggle(context, kind, p.id)) "Added to favorites" else "Removed from favorites"
     }
     val shown = when {
-        query.isNotBlank() -> all.filter { it.name.contains(query.trim(), ignoreCase = true) }
+        query.isNotBlank() -> all.filter { it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true) || it.id.contains(query.trim(), ignoreCase = true) }
         keptTab -> all.filter { it.id in kept }
+        categories.getOrNull(category) == "New" -> all.filter { it.id in LatestStyleIds.ids }
         categories.getOrNull(category) == "Featured" -> featuredIds.mapNotNull { id -> all.firstOrNull { it.id == id } }.distinctBy { it.id }
         categories.getOrNull(category) == "All" -> all
         else -> all.filter { it.category == categories.getOrNull(category) }

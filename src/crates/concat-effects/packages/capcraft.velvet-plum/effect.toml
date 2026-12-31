@@ -1,0 +1,24 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.velvet-plum"
+name = "Velvet Plum"
+kind = "filter"
+category = "Cinema"
+order = 177
+version = 1
+intensity = "amount"
+description = "Dreamy plum midtones with cool violet shadow lift and restrained saturation."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

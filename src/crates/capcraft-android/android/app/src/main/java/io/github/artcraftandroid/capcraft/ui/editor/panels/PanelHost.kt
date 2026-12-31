@@ -1024,7 +1024,7 @@ private fun TransitionPanel(vm: EditorViewModel, clipId: String) {
     var query by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     val categories = remember(packages) {
-        listOf("All") + packages.map { it.category }.distinct().sortedBy { TRANSITION_ORDER.indexOf(it).let { i -> if (i < 0) 99 else i } }
+        listOf("New", "All") + packages.map { it.category }.distinct().sortedBy { TRANSITION_ORDER.indexOf(it).let { i -> if (i < 0) 99 else i } }
     }
     // the bookmark ahead of the tabs: the transitions kept by a long press
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -1032,9 +1032,10 @@ private fun TransitionPanel(vm: EditorViewModel, clipId: String) {
     val kept = remember(Favorites.version.intValue) { Favorites.of(context, "transition") }
     val shown = remember(packages, query, tab, categories, keptTab, kept) {
         when {
-            query.isNotBlank() -> packages.filter { it.name.contains(query.trim(), ignoreCase = true) }
+            query.isNotBlank() -> packages.filter { it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true) || it.id.contains(query.trim(), ignoreCase = true) }
             keptTab -> packages.filter { it.id in kept }
-            tab == 0 -> packages
+            categories.getOrNull(tab) == "New" -> packages.filter { it.id in LatestStyleIds.ids }
+            categories.getOrNull(tab) == "All" -> packages
             else -> packages.filter { it.category == categories.getOrNull(tab) }
         }
     }

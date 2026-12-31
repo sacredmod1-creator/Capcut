@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.focus-pull-cut"
+name = "Focus Pull Cut"
+kind = "transition"
+category = "Blend"
+order = 98
+version = 1
+description = "A radial focus pull sends the old image softly outward and resolves the next image inward."
+
+[[param]]
+key = "detail"
+label = "Radial spread"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

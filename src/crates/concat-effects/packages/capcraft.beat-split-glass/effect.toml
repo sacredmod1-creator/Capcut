@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.beat-split-glass"
+name = "Beat Split Glass"
+kind = "transition"
+category = "Distort"
+order = 91
+version = 1
+description = "Broken glass shards stagger and slide apart to uncover the next frame."
+
+[[param]]
+key = "detail"
+label = "Shard count"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

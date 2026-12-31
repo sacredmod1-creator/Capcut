@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.exposure-negative-cut"
+name = "Exposure Negative Cut"
+kind = "transition"
+category = "Distort"
+order = 100
+version = 1
+description = "A brief photographic negative develops across the shot and fades to natural color."
+
+[[param]]
+key = "detail"
+label = "Negative mix"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

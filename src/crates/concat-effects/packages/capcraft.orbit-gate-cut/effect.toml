@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.orbit-gate-cut"
+name = "Orbit Gate Cut"
+kind = "transition"
+category = "Wipe"
+order = 97
+version = 1
+description = "A rotating crescent opens from the frame perimeter to reveal the next shot."
+
+[[param]]
+key = "detail"
+label = "Orbit speed"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"
