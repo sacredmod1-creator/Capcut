@@ -183,7 +183,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     val density = androidx.compose.ui.platform.LocalDensity.current
     Box(Modifier.fillMaxSize().background(Palette.EditorTop)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TopBar(vm = vm, connected = aiBridge?.active == true, onClose = ::leave, onExport = ::export, onAi = {
+            TopBar(vm = vm, onClose = ::leave, onExport = ::export, onAi = {
                 if (aiBridge?.active == false) aiBridge = null
                 studioDialog = true
             })
@@ -214,7 +214,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
         PanelHost(vm)
 
         if (studioDialog) EditorStudioDialog(
-            connected = aiBridge?.active == true,
+            sessionActive = aiBridge?.active == true,
             ready = vm.session != null && vm.busy == null && !exporting,
             onAuto = { studioDialog = false; vm.stop(); autoEdit = true },
             onTemplates = { studioDialog = false; vm.stop(); templateDialog = true },
@@ -260,7 +260,7 @@ object EditorMetrics {
 }
 
 @Composable
-private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit, onExport: () -> Unit, onAi: () -> Unit) {
+private fun TopBar(vm: EditorViewModel, onClose: () -> Unit, onExport: () -> Unit, onAi: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(Palette.Chrome)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val compact = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.25f
@@ -277,14 +277,13 @@ private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit,
             Row(
                 Modifier.height(36.dp).clip(RoundedCornerShape(11.dp))
                     .background(Palette.StudioGradient)
-                    .border(1.dp, if (connected) Palette.Mint.copy(alpha = .8f) else Palette.Accent.copy(alpha = .32f), RoundedCornerShape(11.dp))
+                    .border(1.dp, Palette.Accent.copy(alpha = .32f), RoundedCornerShape(11.dp))
                     .clickable(onClick = onAi).padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Glyph(LucideIcons.Sparkles, if (connected) Palette.Mint else Palette.Accent, size = 16.dp, description = "AI Studio")
+                Glyph(LucideIcons.Sparkles, Palette.Accent, size = 16.dp, description = "AI Studio")
                 Text(if (compact) "AI" else "AI Studio", style = Type.Small.copy(color = Palette.Text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp), maxLines = 1)
-                if (connected) Box(Modifier.size(6.dp).clip(RoundedCornerShape(4.dp)).background(Palette.Mint))
             }
             Spacer(Modifier.weight(1f))
             val t = vm.timeline
@@ -316,7 +315,7 @@ private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit,
 /** All editing workflows remain in one place, so no crowded primary toolbar. */
 @Composable
 private fun EditorStudioDialog(
-    connected: Boolean, ready: Boolean,
+    sessionActive: Boolean, ready: Boolean,
     onAuto: () -> Unit, onTemplates: () -> Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -336,9 +335,8 @@ private fun EditorStudioDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StudioAction("Smart Edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
                 StudioAction("Templates", "Save your timeline as replaceable media slots", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
-                StudioAction(if (connected) "MCP Tunnel • active" else "MCP Tunnel",
-                    if (connected) "Manage your temporary private link" else "Use a verified temporary HTTPS tunnel",
-                    LucideIcons.Link2, Palette.Mint, ready || connected, onRemote)
+                StudioAction("MCP Tunnel", "Manage your temporary private link",
+                    LucideIcons.Link2, Palette.Mint, ready || sessionActive, onRemote)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },

@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,7 +49,6 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
     val remote = state.url?.takeIf { active }
     val starting = active && remote == null && (state.status.startsWith("Starting") || state.status.startsWith("Verifying") || state.status.startsWith("Waiting"))
     val notStarted = state.status=="Not started"
-    val tint=when { remote!=null -> Palette.Mint; starting -> Palette.Gold; active && notStarted -> Palette.Accent; active -> Palette.Rose; else -> Palette.TextSecondary }
     AlertDialog(
         onDismissRequest=onDismiss,
         title={
@@ -63,15 +61,19 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
         },
         text={
             Column(Modifier.fillMaxWidth().heightIn(max=535.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.Card).border(1.dp,tint.copy(alpha=.38f),RoundedCornerShape(14.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                // Keep only progress/errors when they require attention. A verified URL and the
+                // Stop action already indicate access, without a separate connected status badge.
+                if(starting){
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        if(starting) CircularProgressIndicator(Modifier.size(17.dp),color=tint,strokeWidth=2.dp)
-                        else Box(Modifier.size(9.dp).clip(RoundedCornerShape(10.dp)).background(tint))
-                        Text(when{remote!=null -> "HTTPS • Verified";starting -> "Connecting";active&&notStarted -> "Local only";active -> "Tunnel unavailable";else -> "Disconnected"},style=Type.BodyStrong.copy(color=tint))
+                        CircularProgressIndicator(Modifier.size(17.dp),color=Palette.Gold,strokeWidth=2.dp)
+                        Text(state.status,style=Type.Small.copy(color=Palette.Gold))
                     }
-                    Text(if(bridge!=null)state.status else "No outside access",style=Type.Small)
-                    Text("This project only • 30-minute remote session",style=Type.Tiny)
+                } else if(active&&!notStarted&&remote==null){
+                    Text(state.status,style=Type.Small.copy(color=Palette.Rose))
+                } else if(bridge!=null&&!active){
+                    Text("Session ended. Tap Stop, then start again if needed.",style=Type.Small.copy(color=Palette.Gold))
                 }
+                Text("This project only • 30-minute remote session",style=Type.Tiny)
                 if(remote!=null) {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         Text("Private MCP URL",style=Type.BodyStrong)
@@ -95,7 +97,7 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Switch(checked=keepAlive,onCheckedChange=onKeepAlive)
                             Spacer(Modifier.width(8.dp))
-                            Text("Keep connected while switching apps. An ongoing notification offers Stop.",style=Type.Small)
+                            Text("Keep the session open while switching apps. An ongoing notification offers Stop.",style=Type.Small)
                         }
                         if(!ready)Text("Open a project and wait for the editor to be ready.",style=Type.Small.copy(color=Palette.Gold))
                         OutlinedButton(onClick={onStart(false)},enabled=ready&&agreed,modifier=Modifier.fillMaxWidth()){Text("Start local only")}

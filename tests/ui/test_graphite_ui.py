@@ -107,19 +107,24 @@ class DaylightUI(unittest.TestCase):
         self.assertNotIn("No warranty",about)
         self.assertNotIn("Independent open-source",about)
         self.assertNotIn("Legal notices",about)
-        self.assertNotIn("onLegal",about)
+        self.assertNotIn("onLicences",about)
         self.assertNotIn('SettingRow("Third-party notices", null, onNotices)',HOME)
         self.assertNotIn('Text("Licenses & credits"',about)
         self.assertIn('description = "About options"',about)
         self.assertIn('Text("Legal information")',about)
-        self.assertIn('showInfo = false; onLicences()',about)
-        self.assertIn('onLicences = { licences = true }',HOME)
-        self.assertIn('if (licences) LicencesScreen',HOME)
+        self.assertIn('showInfo = false; onLegalInfo()',about)
+        self.assertIn('onLegalInfo = { legalInfo = true }',HOME)
+        self.assertIn('if (legalInfo) LegalInformation',HOME)
         self.assertIn("Corresponding source (AGPL)",HOME)
         self.assertIn("Based on CapCraft and Concat.",HOME)
-        self.assertIn("No warranty.",HOME.split("private fun LicencesScreen",1)[1])
+        self.assertIn("No warranty.",HOME.split("private fun LegalInformation",1)[1])
         self.assertIn('context.assets.open("licences/$file").bufferedReader().use',HOME)
         self.assertIn("AGPL-3.0-or-later",HOME)
+        legal=HOME.split("private fun LegalInformation",1)[1].split("// ── Sheets",1)[0]
+        self.assertNotIn("SettingRow(",legal)
+        self.assertNotIn("var open by",legal)
+        self.assertIn("LazyColumn",legal)
+        self.assertIn("chunked(24)",legal)
         for name in ("LICENSE","NOTICE","THIRD_PARTY_NOTICES.md"):
             self.assertTrue((ROOT/name).is_file())
         gradle=(APP/"build.gradle.kts").read_text()
@@ -138,6 +143,19 @@ class DaylightUI(unittest.TestCase):
         self.assertIn("effectiveWidth < 212f",updater)
         self.assertIn('HeaderBadge("v${item.version}", Modifier.weight(1f, fill = false))',updater)
         self.assertIn("maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis",updater.split("private fun HeaderBadge",1)[1])
+    def test_connection_indicators_removed_but_controls_preserved(self):
+        editor=(PKG/"ui/editor/EditorScreen.kt").read_text()
+        top=editor.split("private fun TopBar",1)[1].split("private fun EditorStudioDialog",1)[0]
+        self.assertNotIn("connected",top)
+        self.assertNotIn("MCP Tunnel • active",editor)
+        self.assertIn("ready || sessionActive",editor)
+        dialog=(PKG/"mcp/ConnectionDialog.kt").read_text()
+        for badge in ('"HTTPS • Verified"','"Disconnected"','"Connected • verified"'):
+            self.assertNotIn(badge,dialog)
+        for control in ("onStop()", "Copy verified URL", "I understand and authorize this session", "Start tunnel", "state.status"):
+            self.assertIn(control,dialog)
+        self.assertIn("Manage your temporary private link",editor)
+        self.assertIn("ongoing notification offers Stop",dialog)
     def test_splash_and_identity(self):
         color=ET.parse(MAIN/"res/values/colors.xml").getroot().find("color").text
         self.assertEqual(color,"#"+COLORS["Black"])
