@@ -40,7 +40,7 @@ Permanent package: `org.emocut.motion`. The stable signing identity is retained 
 - 535 native preset manifests (297 video effects, 114 filters, 75 transitions and 49 audio presets), plus 20 mask-based body looks.
 - 555 static effect covers and 302 animated previews. Covers and preview textures are loaded on demand.
 
-The beta.19 source removes the About overflow menu; required notices remain readable as part of About. Only a published, signed release is installable as an official update.
+The beta.20 source restores the compact About screen with a separate Legal information view. EmoCut-specific modification licensing and upstream/dependency notices are shown in separate tabs. Only a published, signed release is installable as an official update.
 
 ## Editing and creative tools
 
@@ -104,4 +104,4 @@ GitHub Actions runs native Android build, MCP protocol, template, updater and UI
 
 ## Project credits and license
 
-EmoCut Studio builds on the work of [CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and [Concat](https://github.com/jub0t/concat). Distributed under [AGPL-3.0-or-later](LICENSE), with [notices](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md). EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.
+EmoCut Studio builds on the work of [CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and [Concat](https://github.com/jub0t/concat). Distributed under [AGPL-3.0-or-later](LICENSE), with a separate [EmoCut Studio contribution license statement](EMOCUT_LICENSE.md), [upstream notices](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md). EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.
