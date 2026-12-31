@@ -303,8 +303,12 @@ fun Preview(vm: EditorViewModel, modifier: Modifier) {
         val boxH = with(density) { maxHeight.toPx() }
         val aspect = t.width.toFloat() / t.height.toFloat().coerceAtLeast(1f)
         val (shownW, shownH) = if (boxW / boxH > aspect) (boxH * aspect) to boxH else boxW to (boxW / aspect)
-        // the frame the engine draws: the shown size, at most 1080 on its short side
-        val cap = min(1f, 1080f / min(shownW, shownH).coerceAtLeast(1f))
+        // Keep playback responsive; still preview returns to the display resolution.
+        // Export uses its own dimensions and is unaffected.
+        val context = LocalContext.current
+        val lowMemory = remember(context) { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true }
+        val edge = if (vm.playing) { if (lowMemory) 720f else 960f } else 1920f
+        val cap = min(1f, edge / maxOf(shownW, shownH).coerceAtLeast(1f))
         val frameW = ((shownW * cap).roundToInt() / 2 * 2).coerceAtLeast(2)
         val frameH = ((shownH * cap).roundToInt() / 2 * 2).coerceAtLeast(2)
         val image = rememberFrames(vm, frameW, frameH)
@@ -355,7 +359,7 @@ private class ScrubMeter {
     fun rest(width: Int, height: Int) {
         if (frames == 0) return
         val span = (last - first).coerceAtLeast(1L)
-        android.util.Log.d("CapCraft", "scrub %d frames, %.1f fps, %.1f ms a frame at %dx%d".format(frames, frames * 1e9 / span, busy / 1e6 / frames, width, height))
+        android.util.Log.d("EmoCut", "scrub %d frames, %.1f fps, %.1f ms a frame at %dx%d".format(frames, frames * 1e9 / span, busy / 1e6 / frames, width, height))
         frames = 0
         busy = 0L
     }
@@ -393,10 +397,10 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
             fun frameAt(us: Long) = us * num / (den * 1_000_000L)
             fun timeOf(frame: Long) = (4 * frame + 1) * den * 1_000_000L / (4 * num)
             suspend fun make(frame: Long): Bitmap? {
-                val pic = withContext(Threads.preview) {
-                    runCatching { s.frame(timeOf(frame), width.toUInt(), height.toUInt(), Motion.PLAYING) }.getOrNull()
+                val reuse = buffers.take()
+                val b = withContext(Threads.preview) {
+                    runCatching { s.frame(timeOf(frame), width.toUInt(), height.toUInt(), Motion.PLAYING).intoBitmap(reuse) }.getOrNull()
                 } ?: return null
-                val b = pic.intoBitmap(buffers.take()) ?: return null
                 buffers.put(b)
                 return b
             }
@@ -421,7 +425,7 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
                     frames++
                     val now = System.nanoTime()
                     if (now - since >= 2_000_000_000L) {
-                        android.util.Log.d("CapCraft", "preview %.1f fps at %dx%d, %d frames skipped".format(frames * 1e9 / (now - since), width, height, skipped))
+                        android.util.Log.d("EmoCut", "preview %.1f fps at %dx%d, %d frames skipped".format(frames * 1e9 / (now - since), width, height, skipped))
                         frames = 0
                         skipped = 0
                         since = now
@@ -433,11 +437,11 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
         } else {
             suspend fun show(at: Long, motion: Motion) {
                 val started = System.nanoTime()
-                val pic = withContext(Threads.preview) {
-                    runCatching { s.frame(at, width.toUInt(), height.toUInt(), motion) }.getOrNull()
+                val reuse = buffers.take()
+                val b = withContext(Threads.preview) {
+                    runCatching { s.frame(at, width.toUInt(), height.toUInt(), motion).intoBitmap(reuse) }.getOrNull()
                 } ?: return
                 if (motion == Motion.SCRUBBING) meter.add(started)
-                val b = pic.intoBitmap(buffers.take()) ?: return
                 buffers.put(b)
                 vm.lastFrame = b
                 image = b.asImageBitmap()

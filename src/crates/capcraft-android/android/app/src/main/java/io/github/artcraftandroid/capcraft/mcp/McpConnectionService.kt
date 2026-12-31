@@ -30,7 +30,7 @@ class McpConnectionService: Service() {
         val stop=PendingIntent.getService(this,1,Intent(this,McpConnectionService::class.java).setAction(STOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification:Notification=NotificationCompat.Builder(this,CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("CapCraft AI Connection")
+            .setContentTitle("EmoCut AI Connection")
             .setContentText("An authorized assistant can edit the open project.")
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel,"Stop connection",stop)

@@ -79,12 +79,12 @@ jobs:
       - name: Verify and package debug APK
         run: |
           mkdir -p dist
-          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/CapCraft-MCP-ARM64-debug.apk
+          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-MCP-ARM64-debug.apk
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          "$apksigner" verify --print-certs dist/CapCraft-MCP-ARM64-debug.apk
-          sha256sum dist/CapCraft-MCP-ARM64-debug.apk > dist/SHA256SUMS
+          "$apksigner" verify --print-certs dist/EmoCut-MCP-ARM64-debug.apk
+          sha256sum dist/EmoCut-MCP-ARM64-debug.apk > dist/SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: CapCraft-MCP-ARM64-debug
+          name: EmoCut-MCP-ARM64-debug
           path: dist
           if-no-files-found: error

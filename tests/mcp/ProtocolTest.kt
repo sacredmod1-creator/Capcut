@@ -40,6 +40,17 @@ fun main(){
     fun result(r:Reply)=JSONObject(r.body).getJSONObject("result")
     try{
         assertTrue(req(rpc("initialize")).http==200,"MCP initialize")
+        assertTrue(result(req(rpc("initialize"))).getJSONObject("serverInfo").getString("name")=="EmoCut Native MCP","EmoCut branding")
+        assertTrue(result(req(rpc("initialize"))).getString("instructions").contains("AGPL"),"Remote corresponding source offer")
+        val legit="https://example-random-tunnel.trycloudflare.com"
+        assertTrue(QuickTunnel.endpoint(legit,server.url)==legit+path,"Quick Tunnel retains private capability")
+        assertTrue(QuickTunnel.endpoint(legit+"/",server.url)==legit+path,"Quick Tunnel accepts trailing slash")
+        listOf("http://example.trycloudflare.com","https://example.trycloudflare.com.evil.test","https://example.trycloudflare.com@evil.test","https://example.trycloudflare.com:443","https://example.trycloudflare.com/mcp","https://example.trycloudflare.com?x=1","https://example.trycloudflare.com#x","https://evil.test").forEach {
+            assertTrue(QuickTunnel.endpoint(it,server.url)==null,"Reject invalid public origin")
+        }
+        assertTrue(QuickTunnel.endpoint(legit,"http://127.0.0.1:8765/mcp")==null,"Reject local path without capability")
+        assertTrue(QuickTunnel.command(8765)=="cloudflared tunnel --url http://127.0.0.1:8765 --protocol http2","Exact loopback-only tunnel command")
+
         assertTrue(result(req(rpc("initialize"))).getString("protocolVersion")=="2025-03-26","Protocol version")
         assertTrue(req("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}").http==202,"Initialized notification")
         val listed=result(req(rpc("tools/list"))).getJSONArray("tools")

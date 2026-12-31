@@ -14,5 +14,5 @@ get org/jetbrains annotations 26.0.2
 (cd "$D"; sha256sum -c "$ROOT/tests/mcp/maven-sha256.txt")
 CP=$(printf '%s:' "$D"/*.jar); CP=${CP%:}
 P="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraftandroid/capcraft/mcp"
-java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/mcp-tests.jar" "$P/LocalMcpServer.kt" "$P/McpTools.kt" "$ROOT/tests/mcp/ProtocolTest.kt"
+java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/mcp-tests.jar" "$P/LocalMcpServer.kt" "$P/McpTools.kt" "$P/QuickTunnel.kt" "$ROOT/tests/mcp/ProtocolTest.kt"
 java -cp "$D/mcp-tests.jar:$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar" io.github.artcraftandroid.capcraft.mcp.ProtocolTestKt

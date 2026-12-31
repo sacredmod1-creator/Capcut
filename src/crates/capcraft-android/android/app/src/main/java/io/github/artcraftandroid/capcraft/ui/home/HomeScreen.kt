@@ -130,15 +130,15 @@ private val LightHome = HomeColors(
     Ink = Color(0xFF161823),
     OnInk = Color.White,
     Muted = Color(0xFF8A8B91),
-    Hairline = Color(0xFFECECEE),
-    Tile = Color(0xFFF1F1F3),
+    Hairline = Color(0xFFE6DDF4),
+    Tile = Color(0xFFF4EFFB),
     Card = Color(0xC7FFFFFF),
     Sheet = Color.White,
-    Field = Color(0xFFF1F2F4),
+    Field = Color(0xFFF1EAF9),
     Grabber = Color(0xFFDADADD),
     Ring = Color(0xFFC4C4C8),
     More = Color(0xFFC6D1DB),
-    Wash = listOf(Color(0xFFA6D3F2), Color(0xFFDDE3E8)),
+    Wash = listOf(Color(0xFFDCC9FF), Color(0xFFF4E9F7)),
     Round = Color(0xFFEFF2F5),
 )
 
@@ -151,14 +151,14 @@ private val DarkHome = HomeColors(
     Muted = Color(0xFF9A9BA1),
     Hairline = Palette.Divider,
     Tile = Palette.Card,
-    Card = Color(0xC71A1A1A),
+    Card = Color(0xD9211835),
     Sheet = Palette.Panel,
     Field = Palette.CardPressed,
     Grabber = Palette.DockBack,
     Ring = Color(0xFF5C5C60),
     More = Palette.CardPressed,
-    Wash = listOf(Color(0xFF15293A), Color(0xFF0B0B0D)),
-    Round = Color(0xFF262A30),
+    Wash = listOf(Color(0xFF30204F), Color(0xFF110D1E)),
+    Round = Color(0xFF392B52),
 )
 
 private val Home: HomeColors
@@ -545,6 +545,8 @@ private fun EditTab(
             HeroArt(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_launcher_foreground), null, Modifier.padding(start = 8.dp).size(42.dp))
+                    Text("EmoCut", style = ink(25f, FontWeight.Bold, Color.White))
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
                         Glyph(LucideIcons.Search, Color.White, size = 24.dp, description = "Search projects")
@@ -664,7 +666,7 @@ private fun ToolsSheet(title: String, tools: List<Triple<String, String, String>
 }
 
 /**
- * The picture at the top of Edit, our own: a cyan-to-violet wash with a few tilted frames, as of
+ * The picture at the top of Edit, our own: a midnight-violet-to-rose wash with a few tilted frames, as of
  * clips on a timeline, fading to the page's colour at the bottom.
  */
 @Composable
@@ -673,7 +675,7 @@ private fun HeroArt(modifier: Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.linearGradient(listOf(Color(0xFF27B9D9), Color(0xFF5C9CF0), Color(0xFF8B7CF2)), Offset.Zero, Offset(w, h * 0.8f)))
+        drawRect(Brush.linearGradient(listOf(Color(0xFF291846), Color(0xFF6745A6), Color(0xFFAA5891)), Offset.Zero, Offset(w, h * 0.8f)))
         drawCircle(Brush.radialGradient(listOf(Color(0x66FFFFFF), Color.Transparent), Offset(w * 0.85f, h * 0.12f), w * 0.5f), w * 0.5f, Offset(w * 0.85f, h * 0.12f))
         drawCircle(Brush.radialGradient(listOf(Color(0x40FFE4F2), Color.Transparent), Offset(w * 0.1f, h * 0.45f), w * 0.45f), w * 0.45f, Offset(w * 0.1f, h * 0.45f))
         // a strip of frames running up the picture
@@ -1043,15 +1045,15 @@ private fun MeTab(onLicences: () -> Unit, onAbout: () -> Unit, onCleared: (Strin
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             SettingRow("AI Connection", null) { aiHelp = true }
             SettingRow("Clear cache", cache?.let(::size) ?: "") { clearing = true }
-            SettingRow("Licences", null, onLicences)
-            SettingRow("About CapCraft", null, onAbout)
+            SettingRow("Legal & open-source notices", null, onLicences)
+            SettingRow("About EmoCut", null, onAbout)
             SettingRow("Version", version, null)
         }
     }
     if (aiHelp) androidx.compose.material3.AlertDialog(
         onDismissRequest = { aiHelp = false },
         title = { Text("AI Connection") },
-        text = { Text("Open the project you want to share, then tap AI in the editor toolbar. Start connects only that project; Stop revokes the private link.") },
+        text = { Text("Open a project, tap AI, enable background connection, then Start. Use the temporary Cloudflare setup in the connection panel. Stop revokes your private URL.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { aiHelp = false }) { Text("OK") } },
     )
     if (clearing) {
@@ -1101,42 +1103,26 @@ private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> U
     }
 }
 
-/** Where the app's source lives. */
-private const val SOURCE_URL = "https://github.com/artcraft-android/capcraft-android"
+/** Corresponding source remains accessible in Legal, as required by AGPL. */
+private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
-/** What CapCraft is, who made the engine under it, and that it is nobody else's app. */
 @Composable
 private fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
-    Page("About CapCraft", onBack) {
+    Page("About EmoCut", onBack) {
         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
-            Text("CapCraft", style = ink(26f, FontWeight.Bold))
+            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_launcher_foreground), "EmoCut Flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF151022)))
+            Text("EmoCut", style = ink(30f, FontWeight.Bold))
             Spacer(Modifier.height(6.dp))
             Text("Version $version", style = ink(13f, color = Home.Muted))
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "A free video editor that keeps your work on your phone. Built on Concat's engine; free " +
-                    "software under the GNU Affero General Public License, version 3 or later.",
-                style = ink(13f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "Not affiliated with or endorsed by ByteDance or CapCut.",
-                style = ink(13f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-            )
-            Spacer(Modifier.height(28.dp))
-            // the source, as the licence asks of every copy handed on
-            Text("Source code", style = ink(13f, color = Home.Muted))
-            Spacer(Modifier.height(4.dp))
-            Text(
-                SOURCE_URL.removePrefix("https://"),
-                style = ink(14f, FontWeight.SemiBold).copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
-                modifier = Modifier.clickable {
-                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE_URL))) }
-                }.padding(8.dp),
-            )
+            Spacer(Modifier.height(20.dp))
+            Text("Create. Cut. Make it move.", style = ink(18f, FontWeight.SemiBold))
+            Spacer(Modifier.height(12.dp))
+            Text("A mobile editor with an optional AI connection. Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+            Spacer(Modifier.height(20.dp))
+            Text("Independent editor. Open-source credits and source are in Settings → Legal & open-source notices.", style = ink(12f, color = Home.Muted))
         }
     }
 }
@@ -1177,9 +1163,13 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "LICENSE-material-symbols.txt" to "Material Symbols",
     )
     var open by remember { mutableStateOf<String?>(null) }
-    Page(files.firstOrNull { it.first == open }?.second ?: "Licences", onBack = { if (open != null) open = null else onBack() }) {
+    Page(files.firstOrNull { it.first == open }?.second ?: "Legal & open-source notices", onBack = { if (open != null) open = null else onBack() }) {
         val file = open
         if (file == null) {
+            Text("Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. No warranty. You may redistribute and modify under AGPL-3.0-or-later.", style = ink(13f, color = Home.Muted), modifier = Modifier.padding(20.dp))
+            SettingRow("Corresponding source code", null) {
+                runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE_URL))) }
+            }
             files.forEach { (name, title) ->
                 SettingRow(title, null) { open = name }
             }

@@ -1,3 +1,7 @@
+# EmoCut: modification notice
+
+EmoCut is a modified distribution of CapCraft and Concat. Original copyright and license notices below remain applicable. The new flash icon is original. No warranty is provided. Corresponding source is available from the EmoCut distribution repository.
+
 # CapCraft for Android: notices
 
 CapCraft is free software: you can redistribute it and/or modify it under the terms of the GNU
