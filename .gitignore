@@ -1,12 +1,6 @@
-*~
-/target
-/target-*/
-/dist
-/src/target
-/src/vendor
-.DS_Store
-.claude/
-local.properties
 .gradle/
-.kotlin/
-build/
+**/build/
+.idea/
+local.properties
+*.jks
+*.keystore

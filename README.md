@@ -1,107 +1,39 @@
-<p align="center">
-  <img src="docs/images/emocut-studio-512.png" alt="EmoCut Studio motion flash icon" width="120">
-</p>
+# EmoCut Engine 0.1.0
 
-<h1 align="center">EmoCut Studio</h1>
-<p align="center"><strong>Make every moment move.</strong><br>
-Native Android video editing, motion effects, creator templates and assisted editing.</p>
+A separate, independently written Android video editor prototype. App ID `org.emocut.engine`, version 0.1.0; it does not install over the existing EmoCut app. Original Java/XML and original vector icon. No CapCraft, Concat, proprietary editor assets, bundled media service, or third-party Android runtime dependencies.
 
-<p align="center">
-  <a href="https://github.com/sacredmod1-creator/Capcut/releases/latest"><img src="https://img.shields.io/badge/Download-Signed%20APK-087B98?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest signed APK"></a>
-  <a href="https://github.com/sacredmod1-creator/Capcut/actions/workflows/android-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/sacredmod1-creator/Capcut/android-build.yml?branch=main&style=for-the-badge&label=Android%20build" alt="Android build status"></a>
-</p>
+## What works in the source
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
-  <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
-  <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Status-Beta-087b98" alt="Beta">
-</p>
+- Local projects with private asset copies, a versioned atomic timeline document, reopen from project list, and persisted clip order/in-out times.
+- Android system document picker for photos and videos, no broad storage permissions; selected files are copied into app-private storage. Up to 50 clips, 512 MiB per imported file.
+- Video preview using the device decoder and original audio, and bounded photo preview. Preview a clip or attempt sequential playback of the timeline.
+- Trim in/out, reorder, or remove a clip. Removing references does not erase the private source copy. Photo clips have a 3-second default duration and can be trimmed shorter.
+- Real MP4 export using Android MediaExtractor and MediaMuxer, with selected AAC audio samples preserved. Export is a **sample remux**, not a rendering pipeline. It does not download any music or audio.
 
-<p align="center">
-  <img src="docs/images/emocut-interface-preview.webp" width="100%" alt="Source-based illustration of EmoCut daylight home, AI Studio and dark timeline editor">
-  <br><sub>Source-based UI illustration using the bundled, licensed home photograph. Not an Android device screenshot.</sub>
-</p>
+## Export restrictions
 
-## Download and update
+Only video-only timelines consisting of matching H.264/AVC streams with matching width, height, color metadata, rotation and codec configuration, and either all without audio or all with compatible AAC audio, are supported. It refuses image-containing timelines, incompatible codecs, mixed audio presence, multiple audio/video tracks, encrypted or partial encoded samples, and nonmonotonic sample timestamps rather than outputting an incomplete edit. Trim starts snap **forward** to a video keyframe; if none remains within the trim, export fails with an explanation. Audio is trimmed against the actual snapped video start. Output duration can differ slightly from the chosen timeline because of keyframe/sample boundaries. Source samples are not recoded or normalized. This early exporter is not a CapCut replacement.
 
-1. Open [Latest release](https://github.com/sacredmod1-creator/Capcut/releases/latest).
-2. Download the versioned **EmoCut-Studio-…-Signed.apk** for ARM64 Android 10 or later.
-3. Open the APK and confirm installation in Android. Existing installations of the permanent package can be updated in place.
-4. Future versions are offered automatically when EmoCut opens or returns to the foreground. You can also select **Me → Check for updates**.
+No transitions, compositing, overlays, generated music, AI editing, captions, speed curves, photo-to-video export, arbitrary codec conversion, stabilization, or background removal yet. No cloud upload, network permission or external accounts. Imported files are retained until app data is removed; there is not yet a project/media deletion or recovery UI. Interrupted SAF output copies may leave a partial document at the selected destination.
 
-Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
+## Build
 
-## What's new
-
-- Clean, responsive About layout; compact version labels and optional in-app updates.
-- Automatic update checks without interrupting timeline editing; verified APK download and the standard Android installer.
-- Original motion flash icon, light home and dark native editor, creator-template gallery and AI Studio.
-- 535 native preset manifests (297 video effects, 114 filters, 75 transitions and 49 audio presets), plus 20 mask-based body looks.
-- 555 static effect covers and 302 animated previews. Covers and preview textures are loaded on demand.
-
-The beta.19 source removes the About overflow menu; required notices remain readable as part of About. Only a published, signed release is installable as an official update.
-
-## Editing and creative tools
-
-| Area | Features |
-|---|---|
-| Timeline | Trim, split, move, duplicate, undo/redo, speed curves, keyframes, overlays and multiple tracks |
-| Visuals | Video effects, filters, transitions, body looks, HSL, masks, image adjustments and animations |
-| Audio | Voiceover, audio extraction, sound effects, beat detection and beat-synced Smart Edit |
-| Text | Titles, fonts, styles, caption tools, stickers and shapes |
-| Creator templates | Save reusable editing recipes with replaceable photo/video slots; import/export and community registry support |
-| Output | Video, GIF, photo, resolution, frame rate and conversion controls |
-
-<p align="center">
-  <img src="docs/images/emocut-effect-library.webp" width="100%" alt="Selected effect covers extracted from EmoCut's shipped native preview atlases">
-  <br><sub>Actual bundled preview cover samples, not third-party effect artwork.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/images/emocut-filter-transition-render.webp" width="100%" alt="Original filters and transitions rendered on host test fixtures">
-  <br><sub>Selected native shader filter and transition outputs on synthetic test clips. Host renderer validation, not phone performance.</sub>
-</p>
-
-Explore the [effects catalogue and verification notes](docs/EMOCUT_EFFECTS_BETA15.md). The app implements its own original presets rather than reproducing another editor's proprietary assets. Body effects use subject masks; these are not facial-landmark tracking. HDR-style tools provide artistic tone effects rather than true HDR conversion.
-
-## AI Studio and MCP
-
-Smart Edit analyzes user-supplied audio to propose cuts, transitions, motion and beat timing without inventing beats. Existing manual framing and project content are preserved when applying supported plans. For external AI editing:
-
-1. Open a project.
-2. Tap **AI Studio → MCP Tunnel**.
-3. Review the project-scoped access warning, authorize the session and tap **Start tunnel**.
-4. Copy the verified private HTTPS URL into a trusted assistant's MCP configuration.
-
-The temporary Cloudflare tunnel is built into the ARM64 app; Termux is not required. Keep the URL private, and tap **Stop** when finished. Sessions are limited in duration and the project remains under the user's control.
-
-- [Smart Edit documentation](docs/EMOCUT_AUTO_EDIT.md)
-- [MCP setup](docs/EMOCUT_SETUP.md)
-- [Creator slot templates](docs/CREATOR_SLOT_TEMPLATES.md)
-- [Community registry deployment](docs/COMMUNITY_CLOUDFLARE.md) — server implementation is available; an operator must deploy/configure the registry before a shared public feed works.
-
-## Build from source
-
-Native Rust engine, Kotlin + Jetpack Compose, Android NDK 29.0.14206865, SDK 37, JDK 21, Rust 1.93.1, cargo-ndk 4.1.2 and Go 1.27.5. Retain the bundled notices because the build packages them into the APK.
-
-On a configured Linux development machine:
+With JDK 17, Gradle 8.9, Android SDK 35 (build tools 35.0.0):
 
 ```sh
-export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
-cd src
-rustup target add aarch64-linux-android
-cargo install cargo-ndk --version 4.1.2 --locked
-scripts/ffmpeg-mobile.sh aarch64-linux-android
-scripts/sherpa-mobile.sh aarch64-linux-android
-bash scripts/cloudflared-android.sh arm64-v8a
-eval "$(scripts/mobile-env.sh aarch64-linux-android)"
-cd crates/capcraft-android/android
-./gradlew :app:testDebugUnitTest :app:assembleDebug -Pcapcraft.abis=arm64-v8a --no-daemon
+bash scripts/test-host.sh
+gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
-GitHub Actions runs native Android build, MCP protocol, template, updater and UI checks. The [signed publication workflow](docs/STUDIO_UPDATE_PUBLICATION.md) validates the intended package, version and signing certificate before an update becomes public. CI compilation and host tests do not prove physical device performance or installation on every Android phone.
+GitHub Actions builds both debug APKs and uploads the artifacts. The native-engine branch runs separate build and headless Android smoke workflows. The independent branch must not replace the main EmoCut Studio branch; do not merge it into main. Debug certificate is not a production release identity; retain one private release key for future upgrades. Never commit signing keys.
 
-## Project credits and license
+## Tests
 
-EmoCut Studio builds on the work of [CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and [Concat](https://github.com/jub0t/concat). Distributed under [AGPL-3.0-or-later](LICENSE), with [notices](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md). EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.
+- Host timeline tests use only the JDK and real file IO: duration, trim, immutable order, path validation, atomic persistence/replacement, corrupt document rejection, and invalid values.
+- The Android instrumentation test imports a synthetic H.264 + silent AAC technical fixture and exercises the same actual remux method used by the app. It checks audio/video tracks, monotonic timestamps, concatenation of two trimmed clips, and explicit photo refusal.
+- Run on a connected Android device/emulator with `gradle :app:connectedDebugAndroidTest`. CI is configured to exercise the same test on a headless Android emulator. A physical phone test is still required; do not treat successful host tests or APK assembly as evidence of device playback/export.
+- UI smoke checklist: create project → import a compatible local clip → play → trim → add another compatible clip → reorder → return to Projects and reopen → export to Downloads → verify audio using a player. Also import a photo and check export reports unsupported photo rather than silently omitting it.
+
+## Future architecture
+
+Keep this project independent. A future original decoder/compositor/encoder path is needed for arbitrary video combinations, photos, transitions, layered media, effects and audio mixing. Add native integration tests and device memory/FPS measurements before claiming parity or production readiness.
