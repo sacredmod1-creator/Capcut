@@ -32,6 +32,7 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
     private val staging=File(vm.getApplication<Application>().cacheDir,"mcp-$projectId").apply{mkdirs()}
     private data class Upload(val id:String,val file:File,val name:String,val total:Long,val sha:String,var size:Long=0)
     private val uploads=mutableMapOf<String,Upload>()
+    private var autoEditPlan: AutoEditPlanner.Plan?=null
     private class ExportJob(val id:String,val file:File) {
         @Volatile var progress=0f
         @Volatile var status="running"
@@ -116,7 +117,8 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                         val clip=c();val raw=JSONObject(clip.json)
                         val safe=j("scale" to raw.opt("scale"),"offsetX" to raw.opt("offsetX"),"offsetY" to raw.opt("offsetY"),"rotation" to raw.opt("rotation"),"opacity" to raw.opt("opacity"),"volume" to raw.opt("volume"),"text" to raw.optJSONObject("text")?.optString("content"))
                         val chain=raw.optJSONArray("videoEffects")?:JSONArray()
-                        safe.put("videoEffects",JSONArray((0 until chain.length()).mapNotNull{chain.optJSONObject(it)?.let{e->j("id" to e.optString("id"))}}))
+                        safe.put("videoEffects",McpVisualTools.safeEffects(chain))
+                        if(v.rows.any{row->row.kind==RowKind.MAIN&&row.clips.any{it.id==clip.id}}) safe.put("background",McpVisualTools.safeBackground(s.clipBackground(clip.id)))
                         response(clip(clip).put("properties",safe).put("revision",v.revision.toString()))
                     }
                     "media_list"->response(j("media" to JSONArray(media(s).map(::publicMedia)),"revision" to v.revision.toString()))
@@ -187,6 +189,11 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                         if(batch.length()==0)problem("No properties to update")
                         edited(s.applyBatch(batch.toString()))
                     }
+                    "background_set"->{
+                        val clip=c()
+                        if(!v.rows.any{it.kind==RowKind.MAIN&&it.clips.any{item->item.id==clip.id}})problem("Background applies to main picture clips only")
+                        edited(s.setClipBackground(clip.id,McpVisualTools.background(a)))
+                    }
                     "clip_split"->{val clip=c();if(time()<=clip.startUs||time()>=clip.startUs+clip.durationUs)problem("Split must be inside clip");edited(s.split(listOf(clip.id),time()))}
                     "clip_trim"->edited(s.trim(c().id,a.getString("edge")=="head",a.getLong("delta_us")))
                     "clip_speed"->edited(apply("setClipSpeed",c().id,j("speed" to a.getDouble("speed"))))
@@ -235,6 +242,11 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                         if(!found)next.put(j("id" to id,"params" to actual))
                         edited(patch(clip.id,j("videoEffects" to next)))
                     }
+                    "layer_effect_remove"->{
+                        val clip=c()
+                        val chain=JSONObject(clip.json).optJSONArray("videoEffects")?:JSONArray()
+                        edited(patch(clip.id,j("videoEffects" to McpVisualTools.removeOne(chain,a.getString("effect_id")))))
+                    }
                     "transition_add"->{
                         val clip=c();val id=a.getString("effect_id");lookup("transition",id)
                         edited(patch(clip.id,j("transitionIn" to j("id" to id,"duration" to a.getLong("duration_us")/1e6))))
@@ -245,6 +257,19 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                         if(end<=start||end-start>600_000_000L)problem("Choose audio up to ten minutes")
                         val hits=detectBeats(clip.path,vm.path,start,end,a.optBoolean("dense",false))
                         response(j("source_us" to JSONArray(hits),"timeline_us" to JSONArray(hits.map{clip.startUs+((it-start)/clip.speed).toLong()})))
+                    }
+                    "auto_edit_plan"->{
+                        if(exporting?.status=="running")problem("Wait for the export to finish")
+                        val p=NativeAutoEdit.plan(s,v,vm.path,a.getString("style"),a.optString("audio_clip_id").ifBlank{null},a.optBoolean("retime_images",true),a.optBoolean("strong_punch",false))
+                        autoEditPlan=p
+                        response(p.json().put("project_id",projectId))
+                    }
+                    "auto_edit_apply"->{
+                        val p=autoEditPlan?:problem("Create and review an Auto Edit plan first")
+                        checkAlive()
+                        val next=NativeAutoEdit.apply(s,p,a.getString("plan_id"))
+                        autoEditPlan=null
+                        edited(next,j("plan_id" to p.id,"operation_count" to p.commands.length(),"style" to p.style.wire).put("timeline",view(next)))
                     }
                     "undo"->{if(!v.canUndo)problem("Nothing to undo");edited(s.undo())}
                     "redo"->{if(!v.canRedo)problem("Nothing to redo");edited(s.redo())}

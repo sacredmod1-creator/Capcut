@@ -1,0 +1,157 @@
+{
+  "test": "host actual WGSL shaders",
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "effect": "capcraft.anamorphic-flare",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.6188,
+      "temporal_change_8bit": 1.2062,
+      "parameter_response_8bit": {
+        "x": 4.4311,
+        "y": 7.5541,
+        "warmth": 2.7798
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.crystal-bokeh",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.626,
+      "temporal_change_8bit": 1.8221,
+      "parameter_response_8bit": {
+        "speed": 4.1486,
+        "size": 4.9348,
+        "warmth": 1.993
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.speed-rays",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.0866,
+      "temporal_change_8bit": 1.9116,
+      "parameter_response_8bit": {
+        "bpm": 2.0902,
+        "phase": 0.8004,
+        "density": 4.7799
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.pulse-ring",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 6.4301,
+      "temporal_change_8bit": 11.5939,
+      "parameter_response_8bit": {
+        "bpm": 12.5057,
+        "phase": 7.1648,
+        "width": 9.7514
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.focus-band",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 4.0344,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "center": 4.5621,
+        "width": 5.3269,
+        "angle": 3.4715
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.fluted-glass",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 11.4284,
+      "temporal_change_8bit": 12.4103,
+      "parameter_response_8bit": {
+        "columns": 13.8754,
+        "speed": 16.5651,
+        "angle": 16.7185
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.film-gate",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 11.1039,
+      "temporal_change_8bit": 7.9494,
+      "parameter_response_8bit": {
+        "border": 19.6925,
+        "speed": 7.3444,
+        "warmth": 0.5664
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.aurora-veil",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 7.6402,
+      "temporal_change_8bit": 1.8876,
+      "parameter_response_8bit": {
+        "speed": 5.3538,
+        "height": 11.4116,
+        "tint": 4.1903
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.echo-fan",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 5.1013,
+      "temporal_change_8bit": 4.2447,
+      "parameter_response_8bit": {
+        "bpm": 7.5366,
+        "phase": 2.25,
+        "angle": 3.4928
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    },
+    {
+      "effect": "capcraft.lens-dew",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 0.7465,
+      "temporal_change_8bit": 1.0881,
+      "parameter_response_8bit": {
+        "speed": 1.5317,
+        "size": 1.3294,
+        "density": 1.9831
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 4
+    }
+  ]
+}

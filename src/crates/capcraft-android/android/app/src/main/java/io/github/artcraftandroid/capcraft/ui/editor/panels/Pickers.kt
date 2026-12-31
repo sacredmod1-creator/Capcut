@@ -164,7 +164,14 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             else -> true
         }
     }
-    val categories = remember(all) { listOf("All") + all.map { it.category }.distinct() }
+    val categories = remember(all, kind) { (if (kind == "effect") listOf("Featured", "All") else listOf("All")) + all.map { it.category }.distinct() }
+    val featuredIds = remember(all) {
+        listOf("capcraft.beat-punch","capcraft.perspective-swing","capcraft.storm-bolt","capcraft.embers",
+            "capcraft.pulse-ring","capcraft.anamorphic-flare","capcraft.echo-fan","capcraft.speed-rays",
+            "capcraft.crystal-bokeh","capcraft.aurora-veil","capcraft.fluted-glass","capcraft.focus-band",
+            "capcraft.film-gate","capcraft.lens-dew","capcraft.directional-streak","capcraft.mist-drift","capcraft.flash","concat.zoom-blur") +
+            all.filter { it.id.startsWith("emocut.") }.map { it.id }
+    }
     var category by remember { mutableIntStateOf(0) }
     // the bookmark at the head of the shelf: what was kept by a long press
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -177,24 +184,37 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     val shown = when {
         query.isNotBlank() -> all.filter { it.name.contains(query.trim(), ignoreCase = true) }
         keptTab -> all.filter { it.id in kept }
-        category == 0 -> all
+        categories.getOrNull(category) == "Featured" -> featuredIds.mapNotNull { id -> all.firstOrNull { it.id == id } }.distinctBy { it.id }
+        categories.getOrNull(category) == "All" -> all
         else -> all.filter { it.category == categories.getOrNull(category) }
     }
     val clip = vm.selectedClip
     val layerSelected = clip?.kind == "layer"
     val onClip = target == Panel.Target.Clip && clip != null && !layerSelected
     val ids = remember(all) { all.map { it.id }.toSet() }
-    // what is applied now
+    // The selected clip's effect chain remains editable as a stack. Filters retain their
+    // original single-look semantics. All other effects and their parameters are preserved.
+    val appliedChain = remember(clip?.id, vm.timeline?.revision, kind) {
+        clip?.let { vm.clipJson(it.id)?.optJSONArray(if (kind == "audio") "filters" else "videoEffects") } ?: JSONArray()
+    }
+    val appliedIds = remember(appliedChain, ids) { EffectStack.applied(appliedChain, ids) }
+    var focusedEffect by remember(clip?.id, kind) { mutableStateOf<String?>(null) }
+    val stackMode = kind == "effect" && onClip
     val current: String? = when {
         clip == null -> null
         layerSelected -> clip.effectId
-        else -> {
-            val json = vm.clipJson(clip.id)
-            val chain = json?.optJSONArray(if (kind == "audio") "filters" else "videoEffects")
-            (0 until (chain?.length() ?: 0)).map { chain!!.getJSONObject(it).optString("id") }.firstOrNull { it in ids }
-        }
+        stackMode -> focusedEffect?.takeIf { it in appliedIds } ?: appliedIds.lastOrNull()
+        else -> appliedIds.firstOrNull()
     }
-    var intensity by remember(clip?.id) { mutableFloatStateOf(100f) }
+    val parameter = all.firstOrNull { it.id == current }?.let { p -> p.params.firstOrNull { it.key == p.intensity } }
+    val configuredIntensity = remember(appliedChain, current, parameter) {
+        val param = parameter
+        val value = (0 until appliedChain.length()).mapNotNull { appliedChain.optJSONObject(it) }
+            .firstOrNull { it.optString("id") == current }?.optJSONObject("params")
+            ?.optDouble(param?.key ?: "", param?.default ?: 100.0) ?: (param?.default ?: 100.0)
+        if (param != null && param.max > param.min) ((value - param.min) / (param.max - param.min) * 100.0).toFloat().coerceIn(0f,100f) else 100f
+    }
+    var intensity by remember(clip?.id, current, configuredIntensity) { mutableFloatStateOf(configuredIntensity) }
     // a look of the user's own: a .cube table from the phone, then shown under Imported and put on
     var importedLook by remember { mutableStateOf<String?>(null) }
     val importLook = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -209,13 +229,32 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             val key = if (kind == "audio") "filters" else "videoEffects"
             val json = vm.clipJson(clip.id)
             val chain = json?.optJSONArray(key) ?: JSONArray()
-            val next = JSONArray()
-            for (i in 0 until chain.length()) {
-                val link = chain.getJSONObject(i)
-                if (link.optString("id") !in ids) next.put(link)
+            val next = if (stackMode) {
+                if (p == null) {
+                    val selected = current ?: return
+                    focusedEffect = null
+                    EffectStack.remove(chain, selected)
+                } else {
+                    try {
+                        val added = EffectStack.retainOrAdd(chain, p.id)
+                        focusedEffect = p.id
+                        added
+                    } catch (e: IllegalArgumentException) {
+                        vm.message = e.message ?: "Unable to add another effect"
+                        return
+                    }
+                }
+            } else {
+                JSONArray().apply {
+                    for (i in 0 until chain.length()) {
+                        val link = chain.getJSONObject(i)
+                        if (link.optString("id") !in ids) put(link)
+                    }
+                    if (p != null) put(JSONObject().put("id", p.id).put("params", JSONObject()))
+                }
             }
-            if (p != null) next.put(JSONObject().put("id", p.id).put("params", JSONObject()))
-            vm.patch(clip.id, JSONObject().put(key, next))
+            // Selecting an already-applied effect just focuses its existing controls.
+            if (next.toString() != chain.toString()) vm.patch(clip.id, JSONObject().put(key, next))
         } else if (layerSelected && clip != null) {
             if (p == null) {
                 vm.edit { delete(listOf(clip.id)) }
@@ -303,6 +342,23 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             }
             return@run
         }
+        if (stackMode && appliedIds.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text("Applied effects · ${appliedIds.size}", style = Type.Small.copy(color = Palette.Text, fontWeight = FontWeight.SemiBold))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+                    items(appliedIds, key = { it }) { id ->
+                        Row(Modifier.clip(RoundedCornerShape(10.dp)).background(if (id == current) Palette.StudioGradient else Brush.horizontalGradient(listOf(Palette.Card, Palette.Card)))
+                            .border(1.dp, if (id == current) Palette.Accent else Palette.Divider, RoundedCornerShape(10.dp))
+                            .clickable { focusedEffect = id; adjusting = false }.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(all.firstOrNull { it.id == id }?.name ?: id, style = Type.Small.copy(color = Palette.Text))
+                            Spacer(Modifier.width(6.dp))
+                            if (id == current) Glyph(LucideIcons.SlidersHorizontal, Palette.Accent, size = 14.dp)
+                        }
+                    }
+                }
+            }
+        }
         val none = if (query.isBlank() && !keptTab) 1 else 0
         ChoiceGrid(shown.size + none, Modifier.weight(1f)) { i ->
             if (i < none) {
@@ -311,7 +367,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                         Glyph(LucideIcons.CircleSlash, Palette.TextSecondary, size = 26.dp)
                     }
                 } else {
-                    GridTile("None", current == null, onClick = { apply(null) }) {
+                    GridTile(if (stackMode) "Remove selected" else "None", current == null, onClick = { apply(null) }) {
                         Glyph(LucideIcons.CircleSlash, Palette.TextSecondary, size = 26.dp)
                     }
                 }
@@ -329,7 +385,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                 val adjustable = kind == "effect" && onClip && current == p.id && adjustable(p).isNotEmpty()
                 GridTile(
                     p.name,
-                    current == p.id,
+                    if (stackMode) p.id in appliedIds else current == p.id,
                     onClick = { if (adjustable) adjusting = true else apply(p) },
                     onLongClick = if (keepable) ({ keep(p) }) else null,
                 ) {

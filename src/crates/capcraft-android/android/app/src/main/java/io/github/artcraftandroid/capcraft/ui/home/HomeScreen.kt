@@ -226,7 +226,7 @@ fun HomeScreen(
     var message by remember { mutableStateOf<String?>(null) }
     var licences by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
-    /** 0 Edit, 1 Projects, 2 Me. */
+    /** 0 Edit, 1 Projects, 2 Me, 3 Templates. */
     var tab by remember { mutableIntStateOf(0) }
     var searching by remember { mutableStateOf(false) }
     /** Projects ticked in Select; null when not selecting. */
@@ -317,6 +317,7 @@ fun HomeScreen(
         pick(if (videoOnly) io.github.artcraftandroid.capcraft.ui.common.MediaKinds.VIDEO else io.github.artcraftandroid.capcraft.ui.common.MediaKinds.BOTH)
     }
 
+    var templatePick by remember { mutableStateOf<io.github.artcraftandroid.capcraft.templates.TemplateRecipe?>(null) }
     var audioTools by remember { mutableStateOf(false) }
     var photoTools by remember { mutableStateOf(false) }
     // Shoot and record: the phone's camera records into our cache, and what it records starts a project
@@ -396,6 +397,7 @@ fun HomeScreen(
                         onShowTrash = { showingTrash = it; managing = null },
                         onTrashMenu = { trashMenu = it },
                     )
+                    3 -> io.github.artcraftandroid.capcraft.templates.TemplateHub(onUse = { templatePick = it })
                     else -> MeTab(onAbout = { about = true }, onCleared = { message = it })
                 }
             }
@@ -415,6 +417,29 @@ fun HomeScreen(
             }
         }
 
+        templatePick?.let { recipe ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { templatePick = null },
+                title = { Text("Use " + recipe.title) },
+                text = {
+                    Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
+                        Text("Pick your own media or an existing project. Media, timing and unrelated edits stay.")
+                        androidx.compose.material3.TextButton(onClick = {
+                            templatePick = null
+                            tool = io.github.artcraftandroid.capcraft.templates.TemplateCodec.argument(recipe)
+                            newVideo()
+                        }) { Text("+ New project") }
+                        projects.orEmpty().forEach { project ->
+                            androidx.compose.material3.TextButton(onClick = {
+                                templatePick = null
+                                edit(project.path, emptyList(), io.github.artcraftandroid.capcraft.templates.TemplateCodec.argument(recipe))
+                            }) { Text(project.name) }
+                        }
+                    }
+                },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { templatePick = null }) { Text("Cancel") } },
+            )
+        }
         if (audioTools) {
             ToolsSheet("Audio tools", AUDIO_TOOLS, onClose = { audioTools = false }) { id ->
                 audioTools = false
@@ -552,12 +577,12 @@ private fun EditTab(
                         Glyph(LucideIcons.Search, Color.White, size = 24.dp, description = "Search projects")
                     }
                 }
-                Spacer(Modifier.height(176.dp))
+                Spacer(Modifier.height(28.dp))
                 Column(Modifier.padding(horizontal = 16.dp).clickable(onClick = onNewVideo)) {
-                    Text("Ready when you are", style = ink(14f, color = Color.White.copy(alpha = 0.92f)))
+                    Text("THE EDITING STUDIO", style = ink(14f, color = Color.White.copy(alpha = 0.92f)))
                     Spacer(Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Make your next video", style = ink(21f, FontWeight.Bold, Color.White))
+                        Text("Make your next video shine", style = ink(21f, FontWeight.Bold, Color.White))
                         Spacer(Modifier.width(6.dp))
                         Box(Modifier.size(18.dp).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
                             Glyph(LucideIcons.ChevronRight, Color.White, size = 14.dp)
@@ -565,7 +590,7 @@ private fun EditTab(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth().height(112.dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().height(94.dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CreateCard("New video", Modifier.weight(1.7f), onNewVideo) {
                         Glyph(LucideIcons.Plus, Home.OnInk, size = 18.dp)
                     }
@@ -998,6 +1023,7 @@ private fun BottomBar(tab: Int, latest: ProjectSummary?, onTab: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth().height(58.dp)) {
             listOf(
                 Triple("Edit", LucideIcons.Scissors, 0),
+                Triple("Templates", LucideIcons.LayoutTemplate, 3),
                 Triple("Projects", LucideIcons.Folder, 1),
                 Triple("Me", LucideIcons.UserRound, 2),
             ).forEach { (label, icon, i) ->

@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.pulse-ring"
+name = "Pulse Ring"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 110
+intensity = "amount"
+description = "One expanding refracting light ring per beat at the selected tempo, for a short impact without overall strobing."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[[param]]
+key = "bpm"
+label = "Tempo"
+type = "int"
+min = 60
+max = 180
+default = 128
+step = 1
+unit = "BPM"
+
+[[param]]
+key = "phase"
+label = "Phase"
+type = "int"
+min = 0
+max = 100
+default = 0
+step = 1
+unit = "%"
+
+[[param]]
+key = "width"
+label = "Ring width"
+type = "int"
+min = 0
+max = 100
+default = 48
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

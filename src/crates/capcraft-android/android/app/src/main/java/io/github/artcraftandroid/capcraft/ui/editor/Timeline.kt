@@ -606,7 +606,7 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                 layout.transitionButtons(vm.selected).forEach { (r, next) ->
                     if (r.right < 0 || r.left > size.width) return@forEach
                     val has = next.transitionId.isNotEmpty()
-                    drawRoundRect(Color.White, r.topLeft, r.size, CornerRadius(4 * dp))
+                    drawRoundRect(if (has) Palette.Accent else Palette.CardPressed, r.topLeft, r.size, CornerRadius(5 * dp))
                     if (has) {
                         // a transition: two wedges, one from each side, meeting in the middle
                         val hw = 4.5f * dp
@@ -616,9 +616,9 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                             moveTo(c.x - hw, c.y - hh); lineTo(c.x, c.y); lineTo(c.x - hw, c.y + hh); close()
                             moveTo(c.x + hw, c.y - hh); lineTo(c.x, c.y); lineTo(c.x + hw, c.y + hh); close()
                         }
-                        drawPath(bow, Color(0xFF333333), style = Stroke(1.6f * dp, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                        drawPath(bow, Palette.OnAccent, style = Stroke(1.6f * dp, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                     } else {
-                        drawRect(Color(0xFF1C1C1C), Offset(r.center.x - 1 * dp, r.center.y - 4.5f * dp), Size(2 * dp, 9 * dp))
+                        drawRect(Palette.DockText, Offset(r.center.x - 1 * dp, r.center.y - 4.5f * dp), Size(2 * dp, 9 * dp))
                     }
                 }
                 drawLeadingTiles(vm, layout, measurer, volumeOn, volumeOff, pencilIcon)
@@ -663,14 +663,15 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                 }
                 // the add button stays at the right
                 val a = layout.addButton
-                drawRoundRect(Color.White, a.topLeft, a.size, CornerRadius(6 * dp))
+                drawRoundRect(Palette.Accent, a.topLeft, a.size, CornerRadius(8 * dp))
                 translate(a.left + 7 * dp, a.top + 7 * dp) {
-                    with(plus) { draw(Size(a.width - 14 * dp, a.height - 14 * dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color.Black)) }
+                    with(plus) { draw(Size(a.width - 14 * dp, a.height - 14 * dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Palette.OnAccent)) }
                 }
             }
             // the playhead, fixed at the centre
             val cx = size.width / 2
-            drawLine(Color.White, Offset(cx, layout.rulerH + 5 * dp), Offset(cx, size.height), strokeWidth = 2 * dp)
+            drawLine(Palette.Accent, Offset(cx, layout.rulerH + 5 * dp), Offset(cx, size.height), strokeWidth = 1.8f * dp)
+            drawRoundRect(Palette.Accent, Offset(cx - 5f * dp, layout.rulerH + 3f * dp), Size(10f * dp, 6f * dp), CornerRadius(2f * dp))
         }
     }
 }

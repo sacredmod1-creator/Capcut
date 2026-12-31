@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,7 +163,7 @@ fun Dock(vm: EditorViewModel) {
     val showBack = choosing || selected != null || level is DockLevel.Group
     val raised = choosing || selected != null || level is DockLevel.Group
     Column(Modifier.fillMaxWidth().background(if (raised) Palette.DockSelected else Palette.Timeline)) {
-        if (!raised) Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.DockSelected))
+        if (!raised) Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.Divider))
         Row(
             Modifier.fillMaxWidth().height(EditorMetrics.DockHeight - if (raised) 0.dp else 1.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +173,7 @@ fun Dock(vm: EditorViewModel) {
                     Modifier
                         .padding(start = 10.dp, end = 2.dp)
                         .size(32.dp, 58.dp)
-                        .clip(RoundedCornerShape(5.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(Palette.DockBack)
                         .clickable {
                             when {
@@ -230,15 +231,23 @@ private fun ToolItem(tool: Tool, width: androidx.compose.ui.unit.Dp = 60.dp) {
             .width(width)
             .fillMaxHeight()
             .clickable(enabled = tool.enabled, onClick = tool.action)
-            .padding(top = 13.dp),
+            .padding(top = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val tint = if (tool.enabled) Palette.DockText else Palette.Disabled
-        Glyph(tool.icon, tint, size = 23.dp)
-        Spacer(Modifier.height(6.dp))
+        val color = when (tool.id) {
+            "audio", "sounds", "extracted", "record", "texttoaudio" -> Palette.Mint
+            "effects", "soundfx" -> Palette.Accent
+            "filters", "adjust" -> Palette.Rose
+            "text", "captions", "autocaptions", "stickers" -> Palette.Gold
+            else -> Palette.DockText
+        }
+        val tint = if (tool.enabled) color else Palette.Disabled
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(tint.copy(alpha = if (tool.enabled) .12f else .04f)),
+            contentAlignment = Alignment.Center) { Glyph(tool.icon, tint, size = 21.dp) }
+        Spacer(Modifier.height(3.dp))
         Text(
             tool.label,
-            style = Type.DockLabel.copy(color = tint, textAlign = TextAlign.Center),
+            style = Type.DockLabel.copy(color = if (tool.enabled) Palette.DockText else Palette.Disabled, textAlign = TextAlign.Center),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 2.dp),

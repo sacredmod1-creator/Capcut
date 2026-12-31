@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.aurora-veil"
+name = "Aurora Veil"
+version = 1
+kind = "effect"
+category = "Light"
+order = 114
+intensity = "amount"
+description = "Flowing translucent aurora-like light ribbons in the upper or lower picture, adjustable tint and coverage."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 0
+max = 100
+default = 40
+step = 1
+unit = "%"
+
+[[param]]
+key = "height"
+label = "Coverage"
+type = "int"
+min = 10
+max = 100
+default = 58
+step = 1
+unit = "%"
+
+[[param]]
+key = "tint"
+label = "Tint"
+type = "int"
+min = 0
+max = 100
+default = 45
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

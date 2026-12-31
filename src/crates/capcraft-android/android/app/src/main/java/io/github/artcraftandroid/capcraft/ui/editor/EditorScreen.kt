@@ -7,6 +7,9 @@ import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +28,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.drawText
@@ -44,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -72,6 +78,8 @@ import io.github.artcraftandroid.capcraft.ui.export.ExportScreen
 import io.github.artcraftandroid.capcraft.mcp.McpEditorBridge
 import io.github.artcraftandroid.capcraft.mcp.ConnectionDialog
 import io.github.artcraftandroid.capcraft.mcp.McpConnectionService
+import io.github.artcraftandroid.capcraft.templates.TemplateLaunchEffect
+import io.github.artcraftandroid.capcraft.templates.TemplateEditorDialog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -88,11 +96,15 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
     var aiDialog by remember { mutableStateOf(false) }
+    var studioDialog by remember { mutableStateOf(false) }
+    var autoEdit by remember { mutableStateOf(false) }
+    var templateDialog by remember { mutableStateOf(false) }
     var aiBridge by remember(path) { mutableStateOf<McpEditorBridge?>(null) }
     var aiKeepAlive by remember(path) { mutableStateOf(true) }
     fun stopAi() { aiBridge?.close(); aiBridge = null; McpConnectionService.stop(app) }
     androidx.compose.runtime.DisposableEffect(path) { onDispose { stopAi() } }
-    LaunchedEffect(Unit) { vm.open(incoming, then) }
+    LaunchedEffect(Unit) { vm.open(incoming, then?.takeUnless { it.startsWith("emocut-template:") }) }
+    TemplateLaunchEffect(vm, then)
     // the picker marks what this project holds already
     androidx.compose.runtime.DisposableEffect(path) {
         io.github.artcraftandroid.capcraft.ui.common.MediaPick.project = path
@@ -142,6 +154,9 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     BackHandler {
         when {
             aiDialog -> aiDialog = false
+            studioDialog -> studioDialog = false
+            autoEdit -> autoEdit = false
+            templateDialog -> templateDialog = false
             exporting -> exporting = false
             vm.editingCover -> vm.editingCover = false
             vm.fullscreen -> vm.fullscreen = false
@@ -168,7 +183,10 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     val density = androidx.compose.ui.platform.LocalDensity.current
     Box(Modifier.fillMaxSize().background(Palette.EditorTop)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TopBar(vm = vm, onClose = ::leave, onExport = ::export, onAi = { if (aiBridge?.active == false) aiBridge = null; aiDialog = true })
+            TopBar(vm = vm, connected = aiBridge?.active == true, onClose = ::leave, onExport = ::export, onAi = {
+                if (aiBridge?.active == false) aiBridge = null
+                studioDialog = true
+            })
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 // the preview and the timeline share what the bars leave, about 60:40
                 val free = maxHeight - EditorMetrics.PlayBarHeight
@@ -194,6 +212,17 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
             Box(Modifier.fillMaxWidth().background(Palette.Timeline).navigationBarsPadding()) { Dock(vm) }
         }
         PanelHost(vm)
+
+        if (studioDialog) EditorStudioDialog(
+            connected = aiBridge?.active == true,
+            ready = vm.session != null && vm.busy == null && !exporting,
+            onAuto = { studioDialog = false; vm.stop(); autoEdit = true },
+            onTemplates = { studioDialog = false; vm.stop(); templateDialog = true },
+            onRemote = { studioDialog = false; aiDialog = true },
+            onDismiss = { studioDialog = false }
+        )
+        if (autoEdit) AutoEditDialog(vm) { autoEdit = false }
+        if (templateDialog) TemplateEditorDialog(vm, onDismiss = { templateDialog = false })
         if (aiDialog) ConnectionDialog(
             bridge = aiBridge, ready = vm.session != null && vm.busy == null && !exporting,
             keepAlive = aiKeepAlive, onKeepAlive = { aiKeepAlive = it },
@@ -224,59 +253,112 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
 
 /** Sizes shared by the editor's parts. */
 object EditorMetrics {
-    val TopBarHeight = 50.dp
+    val TopBarHeight = 54.dp
     val PlayBarHeight = 40.dp
     val TimelineHeight = 236.dp
     val DockHeight = 70.dp
 }
 
 @Composable
-private fun TopBar(vm: EditorViewModel, onClose: () -> Unit, onExport: () -> Unit, onAi: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().height(EditorMetrics.TopBarHeight).padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.padding(start = 6.dp).size(44.dp, 50.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-            Glyph(LucideIcons.X, Palette.DockText, size = 26.dp, description = "Close")
-        }
-        // finding a tool by its name, beside the close button as the reference has it
-        Box(Modifier.size(44.dp, 50.dp).clickable { vm.stop(); vm.toolSearch = true }, contentAlignment = Alignment.Center) {
-            Glyph(LucideIcons.Search, Palette.DockText, size = 24.dp, description = "Find a tool")
-        }
-        Box(Modifier.size(44.dp, 50.dp).clickable(onClick = onAi), contentAlignment = Alignment.Center) {
-            Text("AI", style = Type.BodyStrong.copy(color = Palette.Accent, fontSize = 14.sp))
-        }
-        Spacer(Modifier.weight(1f))
-        val t = vm.timeline
-        val short = t?.let { min(it.width.toInt(), it.height.toInt()) } ?: 1080
+private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit, onExport: () -> Unit, onAi: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Palette.Chrome)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val compact = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.25f
         Row(
-            Modifier
-                .height(32.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Palette.Chip)
-                .clickable { vm.panel = null; vm.exportSheet = true }
-                .padding(start = 12.dp, end = 8.dp),
+            Modifier.fillMaxWidth().height(EditorMetrics.TopBarHeight - 1.dp).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                if (vm.exportGif) "GIF" else resolutionLabel(vm.exportResolution ?: short),
-                style = Type.BodyStrong.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-            )
-            Glyph(MaterialIcons.ArrowDropDown, Palette.Text, size = 20.dp)
+            Box(Modifier.size(38.dp, 48.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                Glyph(LucideIcons.X, Palette.DockText, size = 23.dp, description = "Close")
+            }
+            Box(Modifier.size(38.dp, 48.dp).clickable { vm.stop(); vm.toolSearch = true }, contentAlignment = Alignment.Center) {
+                Glyph(LucideIcons.Search, Palette.DockText, size = 21.dp, description = "Find a tool")
+            }
+            Row(
+                Modifier.height(36.dp).clip(RoundedCornerShape(11.dp))
+                    .background(Palette.StudioGradient)
+                    .border(1.dp, if (connected) Palette.Mint.copy(alpha = .8f) else Palette.Accent.copy(alpha = .32f), RoundedCornerShape(11.dp))
+                    .clickable(onClick = onAi).padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Glyph(LucideIcons.Sparkles, if (connected) Palette.Mint else Palette.Accent, size = 16.dp, description = "AI Studio")
+                Text(if (compact) "AI" else "AI Studio", style = Type.Small.copy(color = Palette.Text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp), maxLines = 1)
+                if (connected) Box(Modifier.size(6.dp).clip(RoundedCornerShape(4.dp)).background(Palette.Mint))
+            }
+            Spacer(Modifier.weight(1f))
+            val t = vm.timeline
+            val short = t?.let { min(it.width.toInt(), it.height.toInt()) } ?: 1080
+            Row(
+                Modifier.height(34.dp).clip(RoundedCornerShape(10.dp))
+                    .background(Palette.Chip).clickable { vm.panel = null; vm.exportSheet = true }
+                    .padding(start = 9.dp, end = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(if (vm.exportGif) "GIF" else resolutionLabel(vm.exportResolution ?: short),
+                    style = Type.BodyStrong.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
+                Glyph(MaterialIcons.ArrowDropDown, Palette.TextSecondary, size = 16.dp)
+            }
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.height(36.dp).width(if (compact) 61.dp else 66.dp).clip(RoundedCornerShape(11.dp))
+                    .background(Palette.ActionGradient).clickable(onClick = onExport),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Export", style = Type.BodyStrong.copy(color = Palette.OnAccent, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            }
         }
-        Spacer(Modifier.width(9.dp))
-        Box(
-            Modifier
-                .height(32.dp)
-                .width(65.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Palette.Accent)
-                .clickable(onClick = onExport),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("Export", style = Type.BodyStrong.copy(color = Palette.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Medium))
         }
-        Spacer(Modifier.width(16.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.Divider))
+    }
+}
+
+/** All editing workflows remain in one place, so no crowded primary toolbar. */
+@Composable
+private fun EditorStudioDialog(
+    connected: Boolean, ready: Boolean,
+    onAuto: () -> Unit, onTemplates: () -> Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Palette.ActionGradient), contentAlignment = Alignment.Center) {
+                    Glyph(LucideIcons.Sparkles, Palette.OnAccent, size = 24.dp)
+                }
+                Column {
+                    Text("AI Studio", style = Type.Title.copy(fontSize = 21.sp))
+                    Text("Make your next cut", style = Type.Small)
+                }
+            }
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                StudioAction("Smart edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
+                StudioAction("Templates", "Choose or share a reusable edit style", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
+                StudioAction(if (connected) "AI connection • active" else "Connect your assistant",
+                    if (connected) "Manage your temporary private link" else "Use a verified temporary HTTPS tunnel",
+                    LucideIcons.Link2, Palette.Mint, ready || connected, onRemote)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun StudioAction(title: String, subtitle: String, icon: ImageVector, tint: Color, enabled: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.Card)
+        .border(1.dp, Palette.Divider, RoundedCornerShape(16.dp)).clickable(enabled = enabled, onClick = onClick).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = if (enabled) .16f else .06f)), contentAlignment = Alignment.Center) {
+            Glyph(icon, if (enabled) tint else Palette.Disabled, size = 24.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Type.BodyStrong.copy(color = if (enabled) Palette.Text else Palette.Disabled, fontWeight = FontWeight.SemiBold))
+            Spacer(Modifier.height(3.dp))
+            Text(subtitle, style = Type.Small)
+        }
+        Glyph(LucideIcons.ChevronRight, if (enabled) tint else Palette.Disabled, size = 18.dp)
     }
 }
 
@@ -485,7 +567,9 @@ private fun PlayBar(vm: EditorViewModel) {
             }
         }
         Box(Modifier.size(44.dp).clickable { vm.togglePlay() }, contentAlignment = Alignment.Center) {
-            Glyph(if (vm.playing) LucideIcons.Pause else LucideIcons.Play, Palette.DockText, size = 28.dp, description = if (vm.playing) "Pause" else "Play")
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(18.dp)).background(Palette.Accent), contentAlignment = Alignment.Center) {
+                Glyph(if (vm.playing) LucideIcons.Pause else LucideIcons.Play, Palette.OnAccent, size = 22.dp, description = if (vm.playing) "Pause" else "Play")
+            }
         }
         Row(Modifier.weight(1f), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             val canUndo = t?.canUndo == true

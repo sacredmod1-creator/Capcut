@@ -85,6 +85,41 @@ fn looks(kind: &str) -> Option<(Vec<Value>, Vec<Value>)> {
             ],
             vec![json!({"id": "capcraft.comic-ink", "params": {"amount": 90, "levels": 4}})],
         ),
+        // Original, subject-separated looks using the new GPU packages. The person
+        // stays sharp on the cutout lane, with a soft outline where appropriate.
+        "emberglow" => (
+            vec![
+                json!({"id": "concat.adjust", "params": {"exposure": -0.7}}),
+                json!({"id": "capcraft.embers", "params": {"amount": 72, "speed": 47, "size": 42}}),
+            ],
+            vec![json!({"id": "capcraft.outline", "params": {"width": 14, "strength": 78, "hue": 24}})],
+        ),
+        "velvetlight" => (
+            vec![
+                json!({"id": "capcraft.anamorphic-flare", "params": {"amount": 48, "x": 78, "y": 28, "warmth": 75}}),
+                json!({"id": "concat.gaussian-blur", "params": {"radius": 5}}),
+            ],
+            vec![json!({"id": "capcraft.outline", "params": {"width": 5, "strength": 50, "hue": 38}})],
+        ),
+        "auroraperson" => (
+            vec![json!({"id": "capcraft.aurora-veil", "params": {"amount": 62, "speed": 36, "height": 65, "tint": 48}})],
+            vec![json!({"id": "capcraft.outline", "params": {"width": 10, "strength": 74, "hue": 166}})],
+        ),
+        "velocityhero" => (
+            vec![
+                json!({"id": "concat.adjust", "params": {"exposure": -0.4}}),
+                json!({"id": "capcraft.speed-rays", "params": {"amount": 72, "bpm": 128, "phase": 0, "density": 66}}),
+            ],
+            vec![json!({"id": "capcraft.outline", "params": {"width": 7, "strength": 80, "hue": 45}})],
+        ),
+        "prismglass" => (
+            vec![json!({"id": "capcraft.fluted-glass", "params": {"amount": 63, "columns": 18, "speed": 25, "angle": 0}})],
+            vec![json!({"id": "capcraft.outline", "params": {"width": 8, "strength": 67, "hue": 290}})],
+        ),
+        "focusstory" => (
+            vec![json!({"id": "capcraft.focus-band", "params": {"amount": 64, "center": 50, "width": 25, "angle": 0}})],
+            Vec::new(),
+        ),
         _ => return None,
     })
 }
@@ -295,6 +330,7 @@ mod tests {
     fn every_effect_has_a_look_for_the_background() {
         for kind in [
             "blur", "pop", "spot", "neon", "aura", "lines", "dream", "trippy", "glitch", "comic",
+            "emberglow", "velvetlight", "auroraperson", "velocityhero", "prismglass", "focusstory",
         ] {
             let (under, _) = looks(kind).expect("a look");
             assert!(!under.is_empty(), "{kind}");

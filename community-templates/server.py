@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""EmoCut Community: media-free, authenticated style template registry."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import argparse, collections, hashlib, hmac, json, os, secrets, sqlite3, threading, time, uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit, parse_qs
+
+LIMIT=12288
+EFFECTS={"none","capcraft.beat-punch","capcraft.perspective-swing","capcraft.embers","capcraft.directional-streak","concat.vignette","capcraft.pulse-ring","capcraft.speed-rays","capcraft.anamorphic-flare","capcraft.crystal-bokeh","capcraft.aurora-veil","capcraft.echo-fan"}
+TRANSITIONS={"none","capcraft.flash-zoom","concat.blur-dissolve","concat.light-leak-flash","concat.fade-black","concat.zoom-transition","concat.dissolve"}
+CATEGORIES={"Beat","Cinematic","Motion"}
+def exact(obj, keys):
+    if type(obj) is not dict or set(obj)!=set(keys): raise ValueError("Unexpected fields")
+def label(value,limit):
+    if type(value) is not str or not value.strip() or len(value.encode("utf-16-le"))//2>limit or any(ord(c)<32 or ord(c)==127 or 0x202a<=ord(c)<=0x202e or 0x2066<=ord(c)<=0x2069 for c in value): raise ValueError("Invalid text")
+    return value.strip()
+def integer(v,low,high):
+    if type(v) is not int or not low<=v<=high: raise ValueError("Invalid number")
+def validate(t):
+    exact(t,["schema","title","author","description","category","shots"])
+    integer(t["schema"],1,1)
+    for k,n in [("title",64),("author",48),("description",240)]: t[k]=label(t[k],n)
+    if t["category"] not in CATEGORIES: raise ValueError("Invalid category")
+    if type(t["shots"]) is not list or not 1<=len(t["shots"])<=8: raise ValueError("Use 1-8 shots")
+    for s in t["shots"]:
+        exact(s,["effect","strength","bpm","transition","transition_ms"])
+        if s["effect"] not in EFFECTS or s["transition"] not in TRANSITIONS: raise ValueError("Unsupported preset")
+        integer(s["strength"],10,100);integer(s["bpm"],60,180);integer(s["transition_ms"],100,500)
+    return t
+def strict_json(data):
+    def pairs(items):
+        d={}
+        for k,v in items:
+            if k in d: raise ValueError("Duplicate field")
+            d[k]=v
+        return d
+    return json.loads(data,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Invalid JSON")))
+class Registry(ThreadingHTTPServer):
+    daemon_threads=True
+    def __init__(self, addr, database, token, admin, open_signup=False):
+        self.db=database;self.token=token;self.admin=admin;self.open_signup=open_signup
+        self.lock=threading.Lock();self.recent=collections.OrderedDict()
+        with sqlite3.connect(self.db) as c:
+            c.executescript("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS templates(id TEXT PRIMARY KEY,created INTEGER NOT NULL,recipe TEXT NOT NULL); CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY,template TEXT NOT NULL,reason TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS publishers(id TEXT PRIMARY KEY,digest TEXT UNIQUE NOT NULL,created INTEGER NOT NULL);")
+        super().__init__(addr,Handler)
+    def limit(self,ip,kind,maximum):
+        now=time.monotonic();key=(ip,kind)
+        with self.lock:
+            q=self.recent.setdefault(key,collections.deque());self.recent.move_to_end(key)
+            while q and q[0]<now-60:q.popleft()
+            if len(q)>=maximum:return False
+            q.append(now)
+            while len(self.recent)>4096:self.recent.popitem(last=False)
+            return True
+class Handler(BaseHTTPRequestHandler):
+    server_version="EmoCutCommunity/1"
+    def log_message(self,*args): pass # no bearer tokens, body, aliases or IP in app logs
+    def response(self,status,obj):
+        data=json.dumps(obj,ensure_ascii=False,separators=(",",":")).encode()
+        self.send_response(status);self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(data)
+    def fail(self,status,msg):self.response(status,{"error":msg})
+    def publisher(self):
+        supplied=self.headers.get("Authorization","")
+        if not supplied.startswith("Bearer ") or not 31<=len(supplied)<=519:return None
+        if self.server.token and hmac.compare_digest(supplied.encode(),("Bearer "+self.server.token).encode()):return "invite"
+        digest=hashlib.sha256(supplied[7:].encode()).hexdigest()
+        with sqlite3.connect(self.server.db) as c:
+            row=c.execute("SELECT id FROM publishers WHERE digest=?",(digest,)).fetchone()
+        return row[0] if row else None
+    def auth(self,admin=False):
+        if not admin:return self.publisher() is not None
+        return bool(self.server.admin and hmac.compare_digest(self.headers.get("Authorization","").encode(),("Bearer "+self.server.admin).encode()))
+    def body(self):
+        if self.headers.get("Content-Type","").split(";")[0]!="application/json":raise ValueError("Expected JSON")
+        n=int(self.headers.get("Content-Length","0"))
+        if not 0<n<=LIMIT:raise ValueError("Body too large or empty")
+        self.connection.settimeout(10)
+        return strict_json(self.rfile.read(n).decode("utf-8"))
+    def do_GET(self):
+        if not self.server.limit(self.client_address[0],"read",120):return self.fail(429,"Rate limit")
+        p=urlsplit(self.path)
+        if p.path=="/health":return self.response(200,{"status":"ok","schema":1,"open_signup":self.server.open_signup})
+        if p.path=="/v1/templates":
+            q=parse_qs(p.query)
+            if set(q)-{"category","limit","offset"} or any(len(x)!=1 for x in q.values()):return self.fail(400,"Invalid query")
+            cat=q.get("category",[""])[0]
+            if cat and cat not in CATEGORIES:return self.fail(400,"Invalid category")
+            try: limit=int(q.get("limit",["30"])[0]);offset=int(q.get("offset",["0"])[0])
+            except ValueError:return self.fail(400,"Invalid pagination")
+            if not 1<=limit<=50 or not 0<=offset<=10000:return self.fail(400,"Invalid pagination")
+            with sqlite3.connect(self.server.db) as c:
+                rows=c.execute("SELECT id,created,recipe FROM templates ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(limit+1,offset)).fetchall() if not cat else c.execute("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.category')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(cat,limit+1,offset)).fetchall()
+            return self.response(200,{"templates":[{"id":i,"created":created,"recipe":json.loads(recipe)} for i,created,recipe in rows[:limit]],"next_offset":offset+limit if len(rows)>limit else None})
+        if p.path=="/v1/admin/reports":
+            if not self.auth(True):return self.fail(403,"Admin token required")
+            with sqlite3.connect(self.server.db) as c: rows=c.execute("SELECT id,template,reason,created FROM reports ORDER BY id DESC LIMIT 100").fetchall()
+            return self.response(200,{"reports":[dict(zip(("id","template","reason","created"),r)) for r in rows]})
+        return self.fail(404,"Not found")
+    def do_POST(self):
+        p=urlsplit(self.path).path
+        if p=="/v1/publishers":
+            if not self.server.open_signup:return self.fail(403,"Open publisher signup disabled")
+            if not self.server.limit(self.client_address[0],"signup",4):return self.fail(429,"Rate limit")
+            try: exact(self.body(),[])
+            except (ValueError,TypeError,UnicodeError):return self.fail(400,"Invalid registration")
+            token=secrets.token_urlsafe(32);digest=hashlib.sha256(token.encode()).hexdigest();i=uuid.uuid4().hex
+            with sqlite3.connect(self.server.db) as c:
+                if c.execute("SELECT count(*) FROM publishers").fetchone()[0]>=10000:return self.fail(507,"Publisher registry full")
+                c.execute("INSERT INTO publishers VALUES(?,?,?)",(i,digest,int(time.time())))
+            return self.response(201,{"publisher_id":i,"token":token})
+        if p=="/v1/templates":
+            publisher=self.publisher()
+            if publisher is None:return self.fail(403,"Publisher credential required")
+            if not self.server.limit(self.client_address[0],"publish",12) or not self.server.limit(publisher,"publisher",12):return self.fail(429,"Rate limit")
+            try: t=validate(self.body())
+            except (ValueError,TypeError,KeyError,UnicodeError,OverflowError):return self.fail(400,"Invalid template")
+            i=uuid.uuid4().hex;created=int(time.time())
+            with sqlite3.connect(self.server.db) as c:
+                if c.execute("SELECT count(*) FROM templates").fetchone()[0]>=10000:return self.fail(507,"Registry is full")
+                c.execute("INSERT INTO templates VALUES(?,?,?)",(i,created,json.dumps(t,ensure_ascii=False,separators=(",",":"))))
+            return self.response(201,{"id":i,"created":created,"recipe":t})
+        if p=="/v1/reports":
+            if not self.server.limit(self.client_address[0],"report",6):return self.fail(429,"Rate limit")
+            try:
+                t=self.body();exact(t,["id","reason"]);i=label(t["id"],32);reason=label(t["reason"],240)
+                with sqlite3.connect(self.server.db) as c:
+                    if not c.execute("SELECT 1 FROM templates WHERE id=?",(i,)).fetchone():return self.fail(404,"Template not found")
+                    if c.execute("SELECT count(*) FROM reports").fetchone()[0]>=10000:return self.fail(507,"Reports full")
+                    c.execute("INSERT INTO reports(template,reason,created) VALUES(?,?,?)",(i,reason,int(time.time())))
+                return self.response(201,{"status":"reported"})
+            except (ValueError,TypeError,UnicodeError):return self.fail(400,"Invalid report")
+        return self.fail(404,"Not found")
+    def do_DELETE(self):
+        p=urlsplit(self.path).path
+        if not p.startswith(("/v1/templates/","/v1/admin/publishers/")):return self.fail(404,"Not found")
+        if not self.auth(True):return self.fail(403,"Admin token required")
+        if p.startswith("/v1/admin/publishers/"):
+            with sqlite3.connect(self.server.db) as c:
+                n=c.execute("DELETE FROM publishers WHERE id=?",(p.rsplit("/",1)[-1],)).rowcount
+            return self.response(200,{"revoked":True}) if n else self.fail(404,"Publisher not found")
+        i=p.rsplit("/",1)[-1]
+        with sqlite3.connect(self.server.db) as c:
+            n=c.execute("DELETE FROM templates WHERE id=?",(i,)).rowcount
+            if n:c.execute("DELETE FROM reports WHERE template=?",(i,))
+        return self.response(200,{"deleted":True}) if n else self.fail(404,"Template not found")
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--bind",default="127.0.0.1");p.add_argument("--port",type=int,default=8787);p.add_argument("--db",default="templates.sqlite3");a=p.parse_args()
+    token=os.environ.get("EMOCUT_PUBLISH_TOKEN","");admin=os.environ.get("EMOCUT_ADMIN_TOKEN","")
+    if len(token)<24 or len(admin)<24 or token==admin:raise SystemExit("Set distinct publishing/admin tokens (24+ characters)")
+    Registry((a.bind,a.port),a.db,token,admin,os.environ.get("EMOCUT_OPEN_SIGNUP")=="1").serve_forever()
+if __name__=="__main__":main()

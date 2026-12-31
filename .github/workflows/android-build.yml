@@ -20,7 +20,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Loopback protocol and schema tests
-        run: bash scripts/test-mcp-host.sh
+        run: |
+          bash scripts/test-mcp-host.sh
+          python3 tests/mcp/check_body_looks.py
+      - name: Community template codec and local HTTP registry
+        run: bash scripts/test-templates-host.sh
   android:
     needs: mcp-protocol
     runs-on: ubuntu-24.04

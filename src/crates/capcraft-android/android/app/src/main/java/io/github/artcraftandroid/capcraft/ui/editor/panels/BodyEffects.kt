@@ -55,6 +55,12 @@ private val LOOKS = listOf(
     BodyLook("trippy", "Trippy"),
     BodyLook("glitch", "Glitch"),
     BodyLook("comic", "Comic"),
+    BodyLook("emberglow", "Ember glow"),
+    BodyLook("velvetlight", "Velvet light"),
+    BodyLook("auroraperson", "Aurora hero"),
+    BodyLook("velocityhero", "Velocity hero"),
+    BodyLook("prismglass", "Prism glass"),
+    BodyLook("focusstory", "Focus story"),
 )
 
 /**
@@ -144,6 +150,9 @@ fun BodyEffectsPanel(vm: EditorViewModel) {
                                 "neon" -> Palette.Accent
                                 "aura" -> androidx.compose.ui.graphics.Color(0xFFFFC94D)
                                 "lines" -> androidx.compose.ui.graphics.Color(0xFFFF4DFF)
+                                "emberglow", "velvetlight", "velocityhero" -> Palette.Gold
+                                "auroraperson" -> Palette.Mint
+                                "prismglass" -> Palette.Rose
                                 else -> androidx.compose.ui.graphics.Color.White
                             },
                             size = 28.dp,
@@ -167,6 +176,8 @@ private fun tileShade(kind: String): ColorFilter? = when (kind) {
     // the channels turned round, as the colours cycle
     "trippy" -> ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
     "glitch" -> ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(1.2f, 0f, 0f, 0f, 0f, 0f, 0.7f, 0f, 0f, 0f, 0f, 0f, 1.3f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
+    "emberglow", "velvetlight", "velocityhero" -> ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(1f,0f,0f,0f,18f,0f,0.65f,0f,0f,0f,0f,0f,0.45f,0f,0f,0f,0f,0f,1f,0f)))
+    "auroraperson", "prismglass", "focusstory" -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.45f) })
     "comic" -> ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(1.5f, 0f, 0f, 0f, -50f, 0f, 1.5f, 0f, 0f, -50f, 0f, 0f, 1.5f, 0f, -50f, 0f, 0f, 0f, 1f, 0f)))
     else -> null
 }

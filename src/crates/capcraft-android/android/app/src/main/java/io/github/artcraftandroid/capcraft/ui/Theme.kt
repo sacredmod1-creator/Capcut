@@ -4,28 +4,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /** EmoCut's midnight-violet editor palette. */
 object Palette {
-    val Black = Color(0xFF0D0B15)
+    val Black = Color(0xFF0C0B12)
     /** The editor's chrome: top bar, timeline and dock. */
-    val Chrome = Color(0xFF14111F)
+    val Chrome = Color(0xFF12111B)
     /** Panels and sheets over the editor. */
-    val Panel = Color(0xFF201A31)
+    val Panel = Color(0xFF201B2E)
     /** Cards and raised rows. */
-    val Card = Color(0xFF2B233E)
+    val Card = Color(0xFF292338)
     val CardPressed = Color(0xFF382D4B)
     val Divider = Color(0xFF352B48)
     val Accent = Color(0xFFC3A2FF)
+    val Rose = Color(0xFFF19BC9)
+    val Mint = Color(0xFF61E2C9)
+    val Gold = Color(0xFFFFDFA3)
+    val ActionGradient = Brush.horizontalGradient(listOf(Accent, Rose))
+    val StudioGradient = Brush.horizontalGradient(listOf(Color(0xFF3B2D61), Color(0xFF553563)))
     /** Words on the accent: the Export button's dark ink. */
     val OnAccent = Color(0xFF190D35)
     /** The editor's top part: top bar, preview surround and play bar. */
-    val EditorTop = Color(0xFF191426)
+    val EditorTop = Color(0xFF16131F)
     /** The timeline and the bottom bar under it. */
-    val Timeline = Color(0xFF211A32)
+    val Timeline = Color(0xFF1B1726)
     /** The bottom bar while a clip is selected, and the panels. */
     val DockSelected = Color(0xFF2D2441)
     /** The back button of a bottom bar level. */
@@ -71,6 +77,11 @@ fun CapCraftTheme(content: @Composable () -> Unit) {
         colorScheme = darkColorScheme(
             primary = Palette.Accent,
             onPrimary = Palette.OnAccent,
+            secondary = Palette.Mint,
+            tertiary = Palette.Rose,
+            surfaceVariant = Palette.Card,
+            onSurfaceVariant = Palette.TextSecondary,
+            outline = Palette.Divider,
             background = Palette.Black,
             surface = Palette.Panel,
             onSurface = Palette.Text,

@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.lens-dew"
+name = "Lens Dew"
+version = 1
+kind = "effect"
+category = "Nature"
+order = 116
+intensity = "amount"
+description = "Drifting refracting lens droplets with tiny specular highlights and shaded edges."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 55
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 0
+max = 100
+default = 40
+step = 1
+unit = "%"
+
+[[param]]
+key = "size"
+label = "Drop size"
+type = "int"
+min = 0
+max = 100
+default = 54
+step = 1
+unit = "%"
+
+[[param]]
+key = "density"
+label = "Density"
+type = "int"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"
