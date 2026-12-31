@@ -95,7 +95,7 @@ jobs:
           adb install "$test_apk"
           adb shell am start -W -n org.emocut.engine/.MainActivity | tee /tmp/native-engine-launch.txt
           grep -F "Status: ok" /tmp/native-engine-launch.txt
-          adb shell am instrument -w org.emocut.engine.test/org.emocut.engine.RemuxSmokeInstrumentation | tee /tmp/native-engine-remux.txt
+          adb shell am instrument -w -r org.emocut.engine.test/org.emocut.engine.RemuxSmokeInstrumentation | tee /tmp/native-engine-remux.txt
           grep -F "PASS actual Android MP4 remux" /tmp/native-engine-remux.txt
           grep -F "INSTRUMENTATION_CODE: -1" /tmp/native-engine-remux.txt
       - name: Show emulator diagnostics on failure
