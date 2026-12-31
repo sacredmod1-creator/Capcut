@@ -76,8 +76,15 @@ jobs:
       - name: Install cargo-ndk and the Android NDK
         run: |
           cargo install cargo-ndk --version 4.1.2 --locked
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "ndk;$NDK_VERSION" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >>"$GITHUB_ENV"
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build bundled Cloudflare daemon
+        run: bash src/scripts/cloudflared-android.sh arm64-v8a
 
       # restored and saved as two steps, so the FFmpeg build is kept the moment it finishes,
       # whatever happens to the Rust build after it

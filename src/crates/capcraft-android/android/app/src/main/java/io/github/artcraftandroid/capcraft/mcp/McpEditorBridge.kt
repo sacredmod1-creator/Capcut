@@ -41,9 +41,13 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
     val url:String get()=server.url
     val port:Int get()=server.port
     val active:Boolean get()=server.active
+    private val tunnel = BundledTunnel(url, { spawnCloudflare(vm.getApplication<Application>(), port, File(staging, "tunnel")) })
+    fun startTunnel() { if (active) tunnel.start() }
+    val tunnelState: BundledTunnel.Snapshot get() = tunnel.snapshot
     override fun close() {
         if(!alive.getAndSet(false))return
         server.close()
+        tunnel.close()
         val job=exporting
         if(job?.status=="running")runCatching{cancelExport()}
         // Never block the UI or delete a file while its native encoder is writing.

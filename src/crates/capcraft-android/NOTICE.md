@@ -29,3 +29,10 @@ CapCraft is not affiliated with, endorsed by or connected to ByteDance or CapCut
 Models downloaded on first use (speech recognition, voices, background removal, picture enhancement) come with the
 licences listed in `THIRD_PARTY_NOTICES.md`. Isolate voice downloads GTCRN (Xiaobin Rong and contributors, MIT), as
 converted and published by the sherpa-onnx project.
+
+## Bundled Cloudflare daemon
+
+EmoCut 0.0.7-beta packages cloudflared v2026.12.2 (Cloudflare, Inc., Apache-2.0),
+compiled for Android from verified upstream source. The modifications disable optional Sentry
+reporting and add a parent-process and session-duration guard. The app ships the Cloudflare
+license and build-generated dependency notices. See docs/EMOCUT_SETUP.md for source provenance.

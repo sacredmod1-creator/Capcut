@@ -1053,7 +1053,7 @@ private fun MeTab(onLicences: () -> Unit, onAbout: () -> Unit, onCleared: (Strin
     if (aiHelp) androidx.compose.material3.AlertDialog(
         onDismissRequest = { aiHelp = false },
         title = { Text("AI Connection") },
-        text = { Text("Open a project, tap AI, enable background connection, then Start. Use the temporary Cloudflare setup in the connection panel. Stop revokes your private URL.") },
+        text = { Text("Open a project, tap AI, enable background connection, then Start. Tap Start temporary tunnel; EmoCut runs Cloudflare directly. Stop revokes your private URL.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { aiHelp = false }) { Text("OK") } },
     )
     if (clearing) {
@@ -1161,6 +1161,8 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "THIRD_PARTY_NOTICES.md" to "Engine third-party notices",
         "LICENSE-lucide.txt" to "Lucide icons",
         "LICENSE-material-symbols.txt" to "Material Symbols",
+        "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
+        "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
     )
     var open by remember { mutableStateOf<String?>(null) }
     Page(files.firstOrNull { it.first == open }?.second ?: "Legal & open-source notices", onBack = { if (open != null) open = null else onBack() }) {

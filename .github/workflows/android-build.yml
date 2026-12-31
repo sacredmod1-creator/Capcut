@@ -50,6 +50,13 @@ jobs:
           (set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null)
           "$sdkmanager" "platforms;android-37.0" "ndk;$NDK_VERSION" "platform-tools"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build bundled Cloudflare daemon
+        run: bash src/scripts/cloudflared-android.sh arm64-v8a
+
       - uses: actions/cache/restore@v5
         id: ffmpeg
         with:
@@ -80,6 +87,8 @@ jobs:
         run: |
           mkdir -p dist
           cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-MCP-ARM64-debug.apk
+          unzip -l dist/EmoCut-MCP-ARM64-debug.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
+          unzip -l dist/EmoCut-MCP-ARM64-debug.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           "$apksigner" verify --print-certs dist/EmoCut-MCP-ARM64-debug.apk
           sha256sum dist/EmoCut-MCP-ARM64-debug.apk > dist/SHA256SUMS

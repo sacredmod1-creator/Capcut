@@ -40,6 +40,32 @@ fun main(){
     fun result(r:Reply)=JSONObject(r.body).getJSONObject("result")
     try{
         assertTrue(req(rpc("initialize")).http==200,"MCP initialize")
+        val chunkBody = rpc("initialize")
+        val chunk = chunkBody.length.toString(16)+"\r\n"+chunkBody+"\r\n0\r\n\r\n"
+        val ch = "POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked"
+        assertTrue(raw(ch,chunk)==200,"Proxy chunked JSON accepted")
+        assertTrue(raw(ch+"\r\nContent-Length: 2",chunk)==400,"Ambiguous transfer framing rejected")
+        assertTrue(raw(ch,"c0001\r\n")==413,"Oversized chunk rejected before allocation")
+        assertTrue(raw(ch,"2;bad=x\r\n{}\r\n0\r\n\r\n")==400,"Unexpected chunk extensions rejected")
+        assertTrue(BundledTunnel.findOrigin("| https://good-test.trycloudflare.com |")=="https://good-test.trycloudflare.com","Daemon startup URL parsed")
+        assertTrue(BundledTunnel.findOrigin("https://good-test.trycloudflare.com.evil.test")==null,"Lookalike daemon hostname rejected")
+        var probeCount = 0
+        var testChild: Process? = null
+        val tunnel = BundledTunnel(server.url, { ProcessBuilder("sh","-c","printf '| https://good-test.trycloudflare.com |\\n'; exec sleep 20").redirectErrorStream(true).start().also { testChild=it } }, { host, local ->
+            probeCount++
+            host.startsWith("https://good-test.") && local==server.url
+        }, timeoutMs=3000,lifetimeMs=5000)
+        tunnel.start()
+        repeat(40) { if(tunnel.snapshot.url==null)Thread.sleep(100) }
+        assertTrue(tunnel.snapshot.url=="https://good-test.trycloudflare.com"+path && probeCount>0,"URL exposed only after verified probe")
+        tunnel.close()
+        assertTrue(tunnel.snapshot.url==null && tunnel.snapshot.status=="Stopped","Stop removes remote capability")
+        assertTrue(testChild?.waitFor(2,java.util.concurrent.TimeUnit.SECONDS)==true,"Stop terminates daemon process")
+        val bad = BundledTunnel(server.url,{ ProcessBuilder("sh","-c","printf '| https://bad-test.trycloudflare.com |\\n'; exec sleep 20").start() }, { _,_ -> false },timeoutMs=1000,lifetimeMs=5000)
+        bad.start();Thread.sleep(1800)
+        assertTrue(bad.snapshot.url==null && bad.snapshot.status.contains("did not connect"),"Failed probe never exposes a link")
+        bad.close()
+
         assertTrue(result(req(rpc("initialize"))).getJSONObject("serverInfo").getString("name")=="EmoCut Native MCP","EmoCut branding")
         assertTrue(result(req(rpc("initialize"))).getString("instructions").contains("AGPL"),"Remote corresponding source offer")
         val legit="https://example-random-tunnel.trycloudflare.com"

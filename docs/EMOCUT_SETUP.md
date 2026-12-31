@@ -1,55 +1,20 @@
-# EmoCut 0.0.6-beta — original design and temporary AI connection
+# EmoCut 0.0.7-beta — one-tap temporary AI connection
 
-EmoCut is an independent modified distribution of CapCraft/Concat, not the official CapCut app.
-The new flash icon, splash theme, midnight-violet editor and light/dark home palette replace the
-old visible brand. The native Android namespace, project storage layout, renderer and package ID
-are deliberately unchanged. Keep the original AGPL and third-party notices, accessible in
-Settings → Legal & open-source notices, with the corresponding source button. No warranty.
-The UI no longer advertises an upstream GitHub URL in About.
+EmoCut is an independent modified CapCraft/Concat distribution with original Flash icon, midnight-violet UI, and six original GPU effects. Legally required notices are in Settings → Legal & open-source notices. No warranty.
 
-## Smoother preview (not an export resolution limit)
+## Use the built-in temporary tunnel (no Termux)
 
-During playback, the preview's longest edge is capped at 960 px, or 720 px on Android low-RAM
-devices. Paused preview returns to up to 1920 px. Pixel copying moves off the UI dispatch thread.
-These changes reduce playback pixel workload at high resolutions, not a verified FPS claim.
-Export dimensions and media remain unchanged. Compare a 1080p project at the same timeline position
-on a real ARM64 device before/after, including preview responsiveness, pause detail, and exported MP4.
+1. Open the project you want to share. Tap **AI**.
+2. Read the temporary sharing notice. Enable **Keep connection while switching apps** if needed, then tap **Start temporary tunnel**.
+3. EmoCut starts the packaged Cloudflare daemon and requests a temporary Quick Tunnel. It waits for the generated HTTPS origin and verifies the MCP initialize through that URL.
+4. When **Connected • verified** appears, tap **Copy MCP URL**. Send only the full private URL to a trusted assistant.
+5. Press **Stop** in EmoCut or the notification. Closing the project also stops access. A daemon has a maximum 30-minute session; the private URL is never saved to disk. Start a fresh session if disconnected.
 
-## Temporary Cloudflare connection, no account required
+Quick Tunnels are free best-effort development connections, not permanent production endpoints; they may rate-limit or fail on some networks. Cloudflare relays project traffic and terminates HTTPS. The private 256-bit MCP capability limits access to the chosen active project; do not publish it. A tunnel is never opened automatically at launch. Local-only mode remains available. Cloudflare Quick Tunnels do not support SSE; EmoCut uses bounded JSON POST, including proxy chunked bodies.
+Reference: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
 
-Cloudflare Quick Tunnels are temporary, best-effort, unsuitable for always-on production and do
-not support SSE. EmoCut uses JSON POST requests and a random 256-bit path capability, scoped to one
-open project. Never share the complete URL publicly. Cloudflare terminates HTTPS and relays traffic;
-only start after deciding the project may be accessed through that service. Stop revokes the URL;
-close the Termux process too. No tunnel is started silently or automatically.
+## Build
 
-1. Open an EmoCut project; select **AI**, enable **Keep connection while switching apps**, then **Start**.
-2. On the same Android phone, open Termux. Use a current, security-patched cloudflared. If the
-   Termux package is available and current, use `pkg install cloudflared` and `cloudflared --version`.
-   If the Google Play Termux repository lacks the package or has a stale version, use your existing
-   Debian PRoot (do not reinstall Termux or Debian). In that Debian root shell, follow the official
-   Cloudflare signed apt repository instructions:
-   ```sh
-   curl -4 -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o /usr/share/keyrings/cloudflare-main.gpg
-   printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > /etc/apt/sources.list.d/cloudflared.list
-   apt -o Acquire::ForceIPv4=true update
-   apt -o Acquire::ForceIPv4=true install cloudflared
-   cloudflared --version
-   ```
-   Official docs: https://pkg.cloudflare.com/ and https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
-3. Run the exact command copied from EmoCut:
-   ```sh
-   cloudflared tunnel --url http://127.0.0.1:8765 --protocol http2
-   ```
-   Keep that process running. If a pre-existing cloudflared configuration blocks Quick Tunnels,
-   do not delete your config; consult the official Quick Tunnel limitations.
-4. Copy only the random `https://...trycloudflare.com` origin shown by Cloudflare, return to
-   the EmoCut connection dialog, paste it, and tap **Verify connection**. This sends a single
-   read-only MCP initialize request to the validated HTTPS origin without following redirects.
-5. Tap **Copy verified MCP URL**, then send that full private URL to your trusted assistant
-   in a private conversation. The assistant must verify discovery before editing.
-6. Finish by pressing **Stop** in EmoCut (or its ongoing notification), then Ctrl+C in Termux.
-   New sessions require a new private capability and temporary host.
-
-This release includes the guided setup and verification, not a bundled cloudflared executable.
-No live tunnel is claimed until the phone has started the process and the handshake succeeds.
+CI installs Go 1.27.5 and Android NDK r29, downloads the pinned Cloudflare cloudflared v2026.12.2 source archive (SHA256 e3d378cd68010c3f911b9ca33b3b3ea434de21ad5b0863ed5ceecaa311247a4a), patches it to disable optional Sentry reporting and stop after parent death or 30 minutes, cross-compiles Android PIE using NDK, checks 16 KiB alignment and packages it in the native library directory. Cloudflare and dependency notices ship in the app. No runtime executable download, shell command input, or Termux is required. The app uses package-installed executable files to avoid Android writable-code execution restrictions.
+Before a local Gradle build, set ANDROID_NDK_HOME and run `bash src/scripts/cloudflared-android.sh arm64-v8a`; build other configured ABIs individually. CI currently ships ARM64.
+The CI APK verification requires presence of the daemon and license. Physical-device launch, connectivity, and timeline MP4 tests are separate; do not claim they are passed from host tests alone.

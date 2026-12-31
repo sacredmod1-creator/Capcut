@@ -106,11 +106,36 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
             if (!running.get() || !MessageDigest.isEqual(req[1].toByteArray(),path.toByteArray())) { respond(out,404); return }
             if (headers["origin"] != null) { respond(out,403); return }
             if (req[0] != "POST") { respond(out,405,allow="POST"); return }
-            if (headers["transfer-encoding"] != null || headers["content-type"]?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) != "application/json") { respond(out,400); return }
-            val n = headers["content-length"]?.toIntOrNull()
-            if (n == null || n < 1) { respond(out,400); return }
-            if (n > 786432) { respond(out,413); return }
-            val request = try { JSONObject(String(exact(input,n),StandardCharsets.UTF_8)) } catch (_: Exception) { respond(out,400,error(null,-32700,"Parse error")); return }
+            if (headers["content-type"]?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) != "application/json") { respond(out,400); return }
+            val transfer = headers["transfer-encoding"]?.lowercase(Locale.ROOT)
+            val length = headers["content-length"]
+            val bytes = when {
+                transfer == "chunked" && length == null -> {
+                    val buffer = java.io.ByteArrayOutputStream()
+                    var count = 0
+                    while (true) {
+                        val size = line(input, 16)
+                        if (!size.matches(Regex("[0-9a-fA-F]{1,8}")) || ++count > 4096) { respond(out,400); return }
+                        val n = size.toLongOrNull(16) ?: run { respond(out,400); return }
+                        if (n > 786432L - buffer.size()) { respond(out,413); return }
+                        if (n == 0L) {
+                            if (line(input, 2).isNotEmpty()) { respond(out,400); return }
+                            break
+                        }
+                        buffer.write(exact(input,n.toInt()))
+                        if (line(input, 2).isNotEmpty()) { respond(out,400); return }
+                    }
+                    buffer.toByteArray()
+                }
+                transfer == null -> {
+                    val n = length?.toIntOrNull()
+                    if (n == null || n < 1) { respond(out,400); return }
+                    if (n > 786432) { respond(out,413); return }
+                    exact(input,n)
+                }
+                else -> { respond(out,400); return }
+            }
+            val request = try { JSONObject(String(bytes,StandardCharsets.UTF_8)) } catch (_: Exception) { respond(out,400,error(null,-32700,"Parse error")); return }
             val id = request.opt("id")
             if (request.optString("jsonrpc") != "2.0" || !request.has("method") || request.opt("method") !is String || (id != null && id != JSONObject.NULL && id !is String && id !is Number)) { respond(out,400,error(null,-32600,"Invalid request")); return }
             val method = request.getString("method")

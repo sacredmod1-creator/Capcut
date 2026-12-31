@@ -292,9 +292,15 @@ android {
         includeInApk = false
         includeInBundle = false
     }
+    // cloudflared is a PIE executable shipped by the package installer, never downloaded
+    // or executed from writable application data.
+    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/emocut-cloudflared/jniLibs"))
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/emocut-cloudflared/assets"))
     packaging {
-        // the native libraries stay uncompressed and page-aligned, so they load in place
-        jniLibs { useLegacyPackaging = false }
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols.add("**/libemocut_tunnel.so")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -357,6 +363,16 @@ androidComponents {
         variant.sources.java?.addGeneratedSourceDirectory(materialIcons, MaterialIconsTask::outputDir)
         variant.sources.jniLibs?.addGeneratedSourceDirectory(cargoBuild, CargoNdkBuild::outputDir)
         variant.sources.java?.addGeneratedSourceDirectory(bindgen, UniffiBindgen::outputDir)
+    }
+}
+
+// CI builds the verified native executable before Gradle; packaging verification
+// checks its presence in the signed APK rather than reporting a stub.
+if (gradle.startParameter.taskNames.any { it.contains("assemble", ignoreCase = true) || it.contains("bundle", ignoreCase = true) }) {
+    for (abi in rustAbis) {
+        require(layout.buildDirectory.file("generated/emocut-cloudflared/jniLibs/$abi/libemocut_tunnel.so").get().asFile.isFile) {
+            "Build the bundled daemon for $abi with src/scripts/cloudflared-android.sh before Gradle"
+        }
     }
 }
 

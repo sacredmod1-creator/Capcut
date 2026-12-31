@@ -38,6 +38,7 @@ class McpConnectionService: Service() {
         startForeground(NOTIFICATION,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         return START_NOT_STICKY
     }
+    override fun onTimeout(startId: Int, fgsType: Int) { bridge?.close(); bridge = null; stopSelf() }
     override fun onDestroy(){val old=owned;old?.close();if(bridge===old)bridge=null;owned=null;super.onDestroy()}
     companion object {
         private const val CHANNEL="capcraft_ai_connection"

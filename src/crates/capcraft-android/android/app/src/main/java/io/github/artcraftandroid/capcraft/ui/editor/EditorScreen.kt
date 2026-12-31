@@ -89,7 +89,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     var exporting by remember { mutableStateOf(false) }
     var aiDialog by remember { mutableStateOf(false) }
     var aiBridge by remember(path) { mutableStateOf<McpEditorBridge?>(null) }
-    var aiKeepAlive by remember(path) { mutableStateOf(false) }
+    var aiKeepAlive by remember(path) { mutableStateOf(true) }
     fun stopAi() { aiBridge?.close(); aiBridge = null; McpConnectionService.stop(app) }
     androidx.compose.runtime.DisposableEffect(path) { onDispose { stopAi() } }
     LaunchedEffect(Unit) { vm.open(incoming, then) }
@@ -197,13 +197,14 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
         if (aiDialog) ConnectionDialog(
             bridge = aiBridge, ready = vm.session != null && vm.busy == null && !exporting,
             keepAlive = aiKeepAlive, onKeepAlive = { aiKeepAlive = it },
-            onStart = {
+            onStart = { remote ->
                 runCatching { McpEditorBridge(vm) }.onSuccess { bridge ->
                     aiBridge = bridge
                     if (aiKeepAlive && !McpConnectionService.keepAlive(app, bridge)) {
                         aiKeepAlive = false
                         vm.message = "Background connection unavailable; keep the editor open"
                     }
+                    if (remote) bridge.startTunnel()
                 }.onFailure { vm.message = "AI connection could not start (port 8765 may be in use)" }
             },
             onStop = ::stopAi, onDismiss = { aiDialog = false },
