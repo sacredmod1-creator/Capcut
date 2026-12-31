@@ -48,9 +48,9 @@ jobs:
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           (set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null)
-          "$sdkmanager" "platforms;android-36" "ndk;$NDK_VERSION" "platform-tools"
+          "$sdkmanager" "platforms;android-37.0" "ndk;$NDK_VERSION" "platform-tools"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-      - uses: actions/cache@v5
+      - uses: actions/cache/restore@v5
         id: ffmpeg
         with:
           path: src/vendor/ffmpeg/aarch64-linux-android
@@ -58,6 +58,12 @@ jobs:
       - name: Build FFmpeg
         if: steps.ffmpeg.outputs.cache-hit != 'true'
         run: src/scripts/ffmpeg-mobile.sh aarch64-linux-android
+      - name: Save FFmpeg cache immediately
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: src/vendor/ffmpeg/aarch64-linux-android
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
       - name: Fetch speech runtime
         run: src/scripts/sherpa-mobile.sh aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
