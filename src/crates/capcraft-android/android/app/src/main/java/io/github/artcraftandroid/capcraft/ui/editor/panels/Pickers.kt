@@ -190,7 +190,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     val shown = when {
         query.isNotBlank() -> all.filter { it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true) || it.id.contains(query.trim(), ignoreCase = true) }
         keptTab -> all.filter { it.id in kept }
-        categories.getOrNull(category) == "New" -> all.filter { it.id in LatestStyleIds.ids }
+        categories.getOrNull(category) == "New" -> all.filter { it.id in LatestStyleIds.ids }.sortedBy { LatestStyleIds.rank[it.id] ?: Int.MAX_VALUE }
         categories.getOrNull(category) == "Featured" -> featuredIds.mapNotNull { id -> all.firstOrNull { it.id == id } }.distinctBy { it.id }
         categories.getOrNull(category) == "All" -> all
         else -> all.filter { it.category == categories.getOrNull(category) }

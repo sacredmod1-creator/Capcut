@@ -1034,7 +1034,7 @@ private fun TransitionPanel(vm: EditorViewModel, clipId: String) {
         when {
             query.isNotBlank() -> packages.filter { it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true) || it.id.contains(query.trim(), ignoreCase = true) }
             keptTab -> packages.filter { it.id in kept }
-            categories.getOrNull(tab) == "New" -> packages.filter { it.id in LatestStyleIds.ids }
+            categories.getOrNull(tab) == "New" -> packages.filter { it.id in LatestStyleIds.ids }.sortedBy { LatestStyleIds.rank[it.id] ?: Int.MAX_VALUE }
             categories.getOrNull(tab) == "All" -> packages
             else -> packages.filter { it.category == categories.getOrNull(tab) }
         }

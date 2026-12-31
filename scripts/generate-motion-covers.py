@@ -26,7 +26,8 @@ def main():
     for mf in sorted((root/G.PACKAGES).glob('*/effect.toml')):
         cfg=tomllib.loads(mf.read_text());e=cfg['effect'];kind=e['kind'];id=e['id']
         if kind not in ('effect','transition'):continue
-        key=hashlib.sha256(signature+mf.read_bytes()+b''.join(f.read_bytes() for f in sorted(mf.parent.glob('*.wgsl')))).hexdigest()
+        fixture=(Path(G.photo_cover_source.__file__).read_bytes()+(root/G.photo_cover_source.PHOTO).read_bytes()) if G.photo_cover_source.selected(root,id) else b""
+        key=hashlib.sha256(signature+fixture+mf.read_bytes()+b''.join(f.read_bytes() for f in sorted(mf.parent.glob('*.wgsl')))).hexdigest()
         cache=a.cache/key if a.cache else None
         if cache and cache.with_suffix('.json').exists():
             m=json.loads(cache.with_suffix('.json').read_text())
@@ -35,7 +36,9 @@ def main():
                 if m['mode']=='moving':moving.append((id,e['name'],kind,Image.open(cache.with_suffix('.png')).convert('RGB')))
                 continue
         try:
-            card=cfg.get('card',{});base=G.source(0,e.get('category')=='Text',card.get('screen'));other=G.source(1)
+            card=cfg.get('card',{})
+            if G.photo_cover_source.selected(root,id):base=G.photo_cover_source.photo(root,S,0);other=G.photo_cover_source.photo(root,S,1)
+            else:base=G.source(0,e.get('category')=='Text',card.get('screen'));other=G.source(1)
             if kind=='transition':times=np.linspace(0,1,N).tolist()
             else:
                 # One-second sequence for animated looping/intro effects.

@@ -37,10 +37,10 @@ Permanent package: `org.emocut.motion`. The stable signing identity is retained 
 - Clean, responsive About layout; compact version labels and optional in-app updates.
 - Automatic update checks without interrupting timeline editing; verified APK download and the standard Android installer.
 - Original motion flash icon, light home and dark native editor, creator-template gallery and AI Studio.
-- 535 native preset manifests (297 video effects, 114 filters, 75 transitions and 49 audio presets), plus 20 mask-based body looks.
-- 555 static effect covers and 302 animated previews. Covers and preview textures are loaded on demand.
+- 567 native preset manifests (321 video effects, 118 filters, 79 transitions and 49 audio presets), plus 20 mask-based body looks.
+- 587 static effect covers and 330 animated previews. Covers and preview textures are loaded on demand.
 
-The beta.20 source restores the compact About screen with a separate Legal information view. EmoCut-specific modification licensing and upstream/dependency notices are shown in separate tabs. Only a published, signed release is installable as an official update.
+The beta.20 update restored the compact About screen with a separate Legal information view. EmoCut-specific modification licensing and upstream/dependency notices are shown in separate tabs. Only a published, signed release is installable as an official update.
 
 ## Editing and creative tools
 
@@ -63,7 +63,12 @@ The beta.20 source restores the compact About screen with a separate Legal infor
   <br><sub>Selected native shader filter and transition outputs on synthetic test clips. Host renderer validation, not phone performance.</sub>
 </p>
 
-Explore the [effects catalogue and verification notes](docs/EMOCUT_EFFECTS_BETA15.md). The app implements its own original presets rather than reproducing another editor's proprietary assets. Body effects use subject masks; these are not facial-landmark tracking. HDR-style tools provide artistic tone effects rather than true HDR conversion.
+<p align="center">
+  <img src="docs/images/emocut-beta21-portrait-covers.webp" width="100%" alt="New effects rendered on a licensed portrait by the actual native shaders">
+  <br><sub>Selected new portrait effect covers rendered by EmoCut's native shader engine.</sub>
+</p>
+
+Explore the [effects catalogue and verification notes](docs/EMOCUT_EFFECTS_BETA21.md). The app implements its own original presets rather than reproducing another editor's proprietary assets. Body effects use subject masks; these are not facial-landmark tracking. HDR-style tools provide artistic tone effects rather than true HDR conversion.
 
 ## AI Studio and MCP
 

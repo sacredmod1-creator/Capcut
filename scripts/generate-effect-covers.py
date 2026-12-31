@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import wgpu
 from wgpu.utils import get_default_device
+import photo_cover_source
 ROOT=Path(__file__).resolve().parents[1]
 PACKAGES=Path("src/crates/concat-effects/packages")
 ANDROID=Path("src/crates/capcraft-android/android/app/src/main")
@@ -229,14 +230,17 @@ def main():
     signature=hashlib.sha256(Path(__file__).read_bytes()+(root/"src/crates/concat-effects/src/shader.rs").read_bytes()).digest()
     for mf in sorted((root/PACKAGES).glob("*/effect.toml")):
         cfg=tomllib.loads(mf.read_text());e=cfg["effect"];id=e["id"];kind=e["kind"];name=e["name"];mode="shader";error=None
-        key=hashlib.sha256(signature+mf.read_bytes()+b"".join(f.read_bytes() for f in sorted(mf.parent.glob("*.wgsl")))).hexdigest()
+        fixture=(Path(photo_cover_source.__file__).read_bytes()+(root/photo_cover_source.PHOTO).read_bytes()) if photo_cover_source.selected(root,id) else b""
+        key=hashlib.sha256(signature+fixture+mf.read_bytes()+b"".join(f.read_bytes() for f in sorted(mf.parent.glob("*.wgsl")))).hexdigest()
         cached=args.cache/key if args.cache else None
         if cached is not None and cached.with_suffix(".png").exists() and cached.with_suffix(".json").exists():
             im=Image.open(cached.with_suffix(".png")).convert("RGB");metric=json.loads(cached.with_suffix(".json").read_text())
             rendered.append((id,name,kind,im));metrics.append(metric);continue
         if kind=="audio":im=illustration(id,name,kind);mode="audio-illustration"
         else:
-            card=cfg.get("card",{});base=source(0,e.get("category")=="Text",card.get("screen"));other=source(1)
+            card=cfg.get("card",{})
+            if photo_cover_source.selected(root,id):base=photo_cover_source.photo(root,SIZE,0);other=photo_cover_source.photo(root,SIZE,1)
+            else:base=source(0,e.get("category")=="Text",card.get("screen"));other=source(1)
             times=[card["progress"]] if kind=="transition" and "progress" in card else [card["moment"]] if kind!="transition" and "moment" in card else [.32,.50,.68] if kind=="transition" else [.08,.27,.61,1.2,3.45,3.72,3.92]
             try:
                 frames=renderer.render(mf.parent,cfg,base,other,times)

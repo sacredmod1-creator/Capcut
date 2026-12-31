@@ -1248,6 +1248,7 @@ private fun LegalInformation(onBack: () -> Unit) {
         "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
         "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
         "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
+        "PORTRAIT_EFFECT_COVER_CREDITS.md" to "Effect cover photo credit",
     ) }
     val docs by produceState<Pair<Int,List<Pair<String,String>>>?>(null, context, tab) {
         val selected = tab

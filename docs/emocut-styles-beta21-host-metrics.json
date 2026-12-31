@@ -1,0 +1,72 @@
+{
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "id": "capcraft.ribbon-curtain-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.02396452156205972,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.ring-prism-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.047546600724260014,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.tile-ribbon-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.08064438154300053,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.tilt-shutter-merge",
+      "kind": "transition",
+      "parameter_mean_delta": 0.027982398917277655,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.teal-rose-editorial",
+      "kind": "filter",
+      "parameter_mean_delta": 0.0516354426369071,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.amber-silver-film",
+      "kind": "filter",
+      "parameter_mean_delta": 0.054344863121708234,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.deep-blue-night",
+      "kind": "filter",
+      "parameter_mean_delta": 0.0403516515592734,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.clean-porcelain-mono",
+      "kind": "filter",
+      "parameter_mean_delta": 0.15241469783087572,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    }
+  ]
+}
