@@ -207,7 +207,7 @@ fun HomeScreen(
     var renaming by remember { mutableStateOf<ProjectSummary?>(null) }
     var deleting by remember { mutableStateOf<ProjectSummary?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    var licences by remember { mutableStateOf(false) }
+    var legalInfo by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     /** 0 Edit, 1 Projects, 2 Me, 3 Templates, 4 AI Studio. */
     var tab by remember { mutableIntStateOf(0) }
@@ -501,8 +501,8 @@ fun HomeScreen(
                 }
             }
         }
-        if (licences) LicencesScreen(onBack = { licences = false })
-        else if (about) AboutScreen(onBack = { about = false }, onLicences = { licences = true })
+        if (legalInfo) LegalInformation(onBack = { legalInfo = false })
+        else if (about) AboutScreen(onBack = { about = false }, onLegalInfo = { legalInfo = true })
         Toast(message) { message = null }
     }
 }
@@ -1175,7 +1175,7 @@ private fun Page(title: String, onBack: () -> Unit, actions: (@Composable () -> 
 private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
 @Composable
-private fun AboutScreen(onBack: () -> Unit, onLicences: () -> Unit) {
+private fun AboutScreen(onBack: () -> Unit, onLegalInfo: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
     var showInfo by remember { mutableStateOf(false) }
@@ -1187,7 +1187,7 @@ private fun AboutScreen(onBack: () -> Unit, onLicences: () -> Unit) {
             androidx.compose.material3.DropdownMenu(expanded = showInfo, onDismissRequest = { showInfo = false }) {
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text("Legal information") },
-                    onClick = { showInfo = false; onLicences() },
+                    onClick = { showInfo = false; onLegalInfo() },
                 )
             }
         }
@@ -1231,11 +1231,11 @@ private fun clearCaches(context: android.content.Context): Long {
     return freed
 }
 
-/** The licences the app ships with, one after another. */
+/** One read-only notice page. No separate License or Credits buttons or child navigation. */
 @Composable
-private fun LicencesScreen(onBack: () -> Unit) {
+private fun LegalInformation(onBack: () -> Unit) {
     val context = LocalContext.current
-    val files = listOf(
+    val files = remember { listOf(
         "NOTICE.md" to "CapCraft",
         "LICENSE.txt" to "GNU Affero General Public License",
         "THIRD_PARTY_NOTICES.md" to "Engine third-party notices",
@@ -1244,36 +1244,36 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
         "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
         "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
-    )
-    var open by remember { mutableStateOf<String?>(null) }
-    Page(files.firstOrNull { it.first == open }?.second ?: "Legal information", onBack = { if (open != null) open = null else onBack() }) {
-        val file = open
-        if (file == null) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            Text("Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. No warranty. You may redistribute and modify under AGPL-3.0-or-later.", style = ink(13f, color = Home.Muted), modifier = Modifier.padding(20.dp))
-            // Keep the corresponding-source offer accessible and copyable, without a branded
-            // GitHub shortcut or external navigation button in the About interface.
-            androidx.compose.foundation.text.selection.SelectionContainer {
-                Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
+    ) }
+    val documents by produceState<List<Pair<String, String>>?>(null, context) {
+        value = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            files.flatMap { (file, title) ->
+                val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("Document unavailable")
+                // Bound each layout to a small block. Preserve original text and avoid a giant
+                // text measurement when low-memory phones open the legal information page.
+                body.lineSequence().chunked(24).mapIndexed { i, lines ->
+                    (if (i == 0) title else "") to lines.joinToString("\n")
+                }.toList()
             }
-            files.forEach { (name, title) ->
-                SettingRow(title, null) { open = name }
-            }
-            }
-        } else {
-            val text by produceState<String?>(null, file) {
-                value = null
-                value = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("Document unavailable")
+        }
+    }
+    Page("Legal information", onBack) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Text("Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. No warranty. You may redistribute and modify under AGPL-3.0-or-later.", style = ink(13f, color = Home.Muted))
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
                 }
             }
-            androidx.compose.foundation.text.selection.SelectionContainer {
-                Text(
-                    text ?: "Loading document…",
-                    style = ink(12f).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                )
+            val blocks = documents
+            if (blocks == null) item { Text("Loading information…", style = ink(12f, color = Home.Muted)) }
+            else items(blocks) { (title, body) ->
+                Column {
+                    if (title.isNotEmpty()) Text(title, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.padding(top = 12.dp, bottom = 5.dp))
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text(body, style = ink(12f, color = Home.Muted).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
+                    }
+                }
             }
         }
     }
