@@ -255,7 +255,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "io.github.artcraftandroid.capcraft"
+        applicationId = "io.github.sacredmod1creator.emocut.studio"
         minSdk = minApi
         targetSdk = 36
         versionCode = appVersionCode
@@ -277,6 +277,10 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // A deliberately distinct Studio test package. Use the owner's
+            // stable signer when configured; otherwise CI creates a temporary
+            // intermediate artifact that must not be distributed as an update.
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
         release {
             isMinifyEnabled = true

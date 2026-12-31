@@ -81,6 +81,29 @@ jobs:
         with:
           workspaces: src
           key: mcp-debug
+      - name: Load stable Studio signing key if configured
+        id: studio-signing
+        env:
+          STUDIO_KEYSTORE_BASE64: ${{ secrets.EMOCUT_STUDIO_KEYSTORE_BASE64 }}
+          STUDIO_KEYSTORE_PASSWORD: ${{ secrets.EMOCUT_STUDIO_KEYSTORE_PASSWORD }}
+          STUDIO_KEY_ALIAS: ${{ secrets.EMOCUT_STUDIO_KEY_ALIAS }}
+          STUDIO_KEY_PASSWORD: ${{ secrets.EMOCUT_STUDIO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$STUDIO_KEYSTORE_BASE64" ]; then
+            echo "artifact_name=EmoCut-Studio-ARM64-CI-CANDIDATE" >> "$GITHUB_OUTPUT"
+            echo "::warning::No stable Studio signing key configured. CI candidate only. Do not distribute as a future app update."
+          else
+            [ -n "$STUDIO_KEYSTORE_PASSWORD" ] && [ -n "$STUDIO_KEY_ALIAS" ] && [ -n "$STUDIO_KEY_PASSWORD" ] || { echo "::error::Set the complete Studio signing secrets."; exit 1; }
+            umask 077
+            ks="$RUNNER_TEMP/emocut-studio-signing.p12"
+            printf '%s' "$STUDIO_KEYSTORE_BASE64" | base64 -d > "$ks"
+            echo "CAPCRAFT_KEYSTORE=$ks" >> "$GITHUB_ENV"
+            echo "CAPCRAFT_KEYSTORE_PASSWORD=$STUDIO_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "CAPCRAFT_KEY_ALIAS=$STUDIO_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "CAPCRAFT_KEY_PASSWORD=$STUDIO_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "artifact_name=EmoCut-Studio-ARM64-signed" >> "$GITHUB_OUTPUT"
+          fi
       - name: Compile and test full Android app
         run: |
           cd src
@@ -90,14 +113,19 @@ jobs:
       - name: Verify and package debug APK
         run: |
           mkdir -p dist
-          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-MCP-ARM64-debug.apk
-          unzip -l dist/EmoCut-MCP-ARM64-debug.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
-          unzip -l dist/EmoCut-MCP-ARM64-debug.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
+          cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk dist/EmoCut-Studio-ARM64.apk
+          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
+          unzip -l dist/EmoCut-Studio-ARM64.apk | grep -F 'assets/licences/cloudflared-LICENSE.txt'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          "$apksigner" verify --print-certs dist/EmoCut-MCP-ARM64-debug.apk
-          sha256sum dist/EmoCut-MCP-ARM64-debug.apk > dist/SHA256SUMS
+          "$apksigner" verify --print-certs dist/EmoCut-Studio-ARM64.apk
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+          "$aapt" dump badging dist/EmoCut-Studio-ARM64.apk | grep -F "package: name='io.github.sacredmod1creator.emocut.studio.debug'"
+          sha256sum dist/EmoCut-Studio-ARM64.apk > dist/SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: EmoCut-MCP-ARM64-debug
+          name: ${{ steps.studio-signing.outputs.artifact_name }}
           path: dist
           if-no-files-found: error
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/emocut-studio-signing.p12"
