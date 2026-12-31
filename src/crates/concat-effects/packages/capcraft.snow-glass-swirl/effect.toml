@@ -1,0 +1,44 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.snow-glass-swirl"
+name = "Snow Glass Swirl"
+version = 1
+kind = "effect"
+category = "Nature"
+order = 371
+description = "Snow-like clusters whirl along curved paths and catch light."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 70
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 20
+max = 130
+default = 75
+step = 1
+unit = "%"
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 10
+max = 100
+default = 75
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

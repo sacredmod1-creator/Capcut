@@ -1,0 +1,4182 @@
+[
+  {
+    "id": "capcraft.accordion-bend",
+    "name": "Accordion Bend",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.023
+  },
+  {
+    "id": "capcraft.acrylic-liquid-edges",
+    "name": "Acrylic Liquid Edges",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.802
+  },
+  {
+    "id": "capcraft.adaptive-contrast-breathe",
+    "name": "HDR Detail Breathe",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.111
+  },
+  {
+    "id": "capcraft.adjust-plus",
+    "name": "More Adjustments",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 16.885
+  },
+  {
+    "id": "capcraft.air",
+    "name": "Air",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.alien",
+    "name": "Alien",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.amber-silver-film",
+    "name": "Amber Silver Film",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 26.844
+  },
+  {
+    "id": "capcraft.analog-cream",
+    "name": "Analog Cream",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.63
+  },
+  {
+    "id": "capcraft.analog-dust-flicker",
+    "name": "Analog Dust Flicker",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.085
+  },
+  {
+    "id": "capcraft.analog-projector",
+    "name": "Analog Projector",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.897
+  },
+  {
+    "id": "capcraft.analog-rgb-roller",
+    "name": "Analog RGB Roller",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.43
+  },
+  {
+    "id": "capcraft.anamorphic-bars",
+    "name": "Anamorphic Bars",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.468
+  },
+  {
+    "id": "capcraft.anamorphic-flare",
+    "name": "Anamorphic Flare",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.578
+  },
+  {
+    "id": "capcraft.anamorphic-focus",
+    "name": "Anamorphic Focus",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.53
+  },
+  {
+    "id": "capcraft.anamorphic-shear",
+    "name": "Anamorphic Shear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.318
+  },
+  {
+    "id": "capcraft.angel-dust",
+    "name": "Angel Dust",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.153
+  },
+  {
+    "id": "capcraft.animated-halftone-grid",
+    "name": "Animated Halftone Grid",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.834
+  },
+  {
+    "id": "capcraft.arcade",
+    "name": "Arcade",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.aurora-horizon",
+    "name": "Aurora Horizon",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.756
+  },
+  {
+    "id": "capcraft.aurora-veil",
+    "name": "Aurora Veil",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.131
+  },
+  {
+    "id": "capcraft.autumn-leaves",
+    "name": "Autumn Leaves",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.845
+  },
+  {
+    "id": "capcraft.autumnal-amber",
+    "name": "Autumnal Amber",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 0.001
+  },
+  {
+    "id": "capcraft.background-swing-plane",
+    "name": "Swinging Picture Plane",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 23.097
+  },
+  {
+    "id": "capcraft.barrel-edge-bloom",
+    "name": "Barrel Edge Bloom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 17.817
+  },
+  {
+    "id": "capcraft.beat-card-snap",
+    "name": "Beat Card Snap",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 38.597
+  },
+  {
+    "id": "capcraft.beat-color-stamp",
+    "name": "Beat Color Stamp",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.901
+  },
+  {
+    "id": "capcraft.beat-dolly",
+    "name": "Beat Dolly",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 41.732
+  },
+  {
+    "id": "capcraft.beat-echo-outline",
+    "name": "Beat Echo Outline",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.06
+  },
+  {
+    "id": "capcraft.beat-gold-curtain",
+    "name": "Beat Gold Curtain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 20.902
+  },
+  {
+    "id": "capcraft.beat-iris-vignette",
+    "name": "Beat Iris Vignette",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.417
+  },
+  {
+    "id": "capcraft.beat-lens-squeeze",
+    "name": "Beat Lens Squeeze",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.984
+  },
+  {
+    "id": "capcraft.beat-mirror-crash",
+    "name": "Beat Mirror Crash",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.281
+  },
+  {
+    "id": "capcraft.beat-neon-trace",
+    "name": "Beat Neon Trace",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 40.192
+  },
+  {
+    "id": "capcraft.beat-orbit-zoom",
+    "name": "Beat Orbit Zoom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.367
+  },
+  {
+    "id": "capcraft.beat-panels-punch",
+    "name": "Beat Panels Punch",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 44.011
+  },
+  {
+    "id": "capcraft.beat-photo-stack",
+    "name": "Beat Photo Stack",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 27.984
+  },
+  {
+    "id": "capcraft.beat-punch",
+    "name": "Beat Punch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.919
+  },
+  {
+    "id": "capcraft.beat-shard-burst",
+    "name": "Beat Shard Burst",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 18.717
+  },
+  {
+    "id": "capcraft.beat-snap-turn",
+    "name": "Beat Snap Turn",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 20.889
+  },
+  {
+    "id": "capcraft.beat-split-glass",
+    "name": "Beat Split Glass",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 40.32
+  },
+  {
+    "id": "capcraft.beat-tilt-slam",
+    "name": "Beat Tilt Slam",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 53.231
+  },
+  {
+    "id": "capcraft.beat-tunnel-pulse",
+    "name": "Beat Tunnel Pulse",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.326
+  },
+  {
+    "id": "capcraft.berry",
+    "name": "Berry",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 4.657
+  },
+  {
+    "id": "capcraft.blinds",
+    "name": "Blinds",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.081
+  },
+  {
+    "id": "capcraft.blink",
+    "name": "Blink",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 46.363
+  },
+  {
+    "id": "capcraft.blockbuster",
+    "name": "Blockbuster",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.87
+  },
+  {
+    "id": "capcraft.blue-hour",
+    "name": "Blue Hour",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.632
+  },
+  {
+    "id": "capcraft.blue-hue-isolation",
+    "name": "HSL Blue Isolation",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.893
+  },
+  {
+    "id": "capcraft.blur-in",
+    "name": "Blur In",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.815
+  },
+  {
+    "id": "capcraft.blur-out",
+    "name": "Blur Out",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.504
+  },
+  {
+    "id": "capcraft.broadcast",
+    "name": "Broadcast",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.brush-curtain",
+    "name": "Brush Curtain",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 30.6
+  },
+  {
+    "id": "capcraft.bubble-lens",
+    "name": "Bubble Lens",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.97
+  },
+  {
+    "id": "capcraft.bubbles",
+    "name": "Bubbles",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.183
+  },
+  {
+    "id": "capcraft.butterfly-drift",
+    "name": "Butterfly Drift",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.569
+  },
+  {
+    "id": "capcraft.cafe-amber",
+    "name": "Cafe Amber",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.205
+  },
+  {
+    "id": "capcraft.camera-shake",
+    "name": "Camera Shake",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.056
+  },
+  {
+    "id": "capcraft.carousel-panels",
+    "name": "Carousel Panels",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.086
+  },
+  {
+    "id": "capcraft.cave",
+    "name": "Cave",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.cel-pulse-outline",
+    "name": "Cel Pulse Outline",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 23.467
+  },
+  {
+    "id": "capcraft.channel-tiles",
+    "name": "Channel Tiles",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.467
+  },
+  {
+    "id": "capcraft.checker-flip",
+    "name": "Checker Flip",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 30.736
+  },
+  {
+    "id": "capcraft.cherry-blossom",
+    "name": "Cherry Blossom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.1
+  },
+  {
+    "id": "capcraft.cherry-chrome",
+    "name": "Cherry Chrome",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 4.174
+  },
+  {
+    "id": "capcraft.chorus",
+    "name": "Chorus",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.chroma-pixel-crease",
+    "name": "Chroma Pixel Crease",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.396
+  },
+  {
+    "id": "capcraft.chromatic-shear",
+    "name": "Chromatic Shear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.035
+  },
+  {
+    "id": "capcraft.cinema-rain-reflection",
+    "name": "Cinema Rain Reflection",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.821
+  },
+  {
+    "id": "capcraft.cinematic-highlight-shoulder",
+    "name": "HDR Tone Detail",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.076
+  },
+  {
+    "id": "capcraft.city-lights",
+    "name": "City Lights",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.816
+  },
+  {
+    "id": "capcraft.clean-picture",
+    "name": "Reduce Image Noise",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.547
+  },
+  {
+    "id": "capcraft.clean-porcelain-mono",
+    "name": "Porcelain Monochrome",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 70.612
+  },
+  {
+    "id": "capcraft.close-down",
+    "name": "Close Down",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 71.07
+  },
+  {
+    "id": "capcraft.cold-future",
+    "name": "Cold Future",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.486
+  },
+  {
+    "id": "capcraft.color-neg-edge",
+    "name": "Color Neg Edge",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.37
+  },
+  {
+    "id": "capcraft.comic-ink",
+    "name": "Comic Ink",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 39.695
+  },
+  {
+    "id": "capcraft.comic-panel",
+    "name": "Comic Panel",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.714
+  },
+  {
+    "id": "capcraft.concert",
+    "name": "Concert",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.confetti",
+    "name": "Confetti",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.983
+  },
+  {
+    "id": "capcraft.copper-dawn",
+    "name": "Copper Dawn",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.042
+  },
+  {
+    "id": "capcraft.copper-relief",
+    "name": "Copper Relief",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 29.344
+  },
+  {
+    "id": "capcraft.corner-flash",
+    "name": "Corner Flash",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.982
+  },
+  {
+    "id": "capcraft.corner-mosaic",
+    "name": "Corner Mosaic",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.705
+  },
+  {
+    "id": "capcraft.crisp",
+    "name": "Crisp",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.cross-split",
+    "name": "Cross Split",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.585
+  },
+  {
+    "id": "capcraft.cross-split-cut",
+    "name": "Cross Split Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 18.239
+  },
+  {
+    "id": "capcraft.cross-split-mirror",
+    "name": "Cross Split Mirror",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 43.056
+  },
+  {
+    "id": "capcraft.cross-star-diffusion",
+    "name": "Cross Star Diffusion",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.594
+  },
+  {
+    "id": "capcraft.crt",
+    "name": "CRT",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.025
+  },
+  {
+    "id": "capcraft.crt-bend",
+    "name": "CRT Bend",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.815
+  },
+  {
+    "id": "capcraft.crumpled-paper",
+    "name": "Crumpled Paper",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.507
+  },
+  {
+    "id": "capcraft.crystal-bokeh",
+    "name": "Crystal Bokeh",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.696
+  },
+  {
+    "id": "capcraft.cube-viewport",
+    "name": "Cube Viewport",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.25
+  },
+  {
+    "id": "capcraft.cyan-laser-ribbons",
+    "name": "Cyan Laser Ribbons",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.782
+  },
+  {
+    "id": "capcraft.cyanotype",
+    "name": "Cyanotype",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 51.261
+  },
+  {
+    "id": "capcraft.cylinder-roll",
+    "name": "Cylinder Roll",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.642
+  },
+  {
+    "id": "capcraft.datamosh-cells",
+    "name": "Data Cells",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.786
+  },
+  {
+    "id": "capcraft.deep-blue-night",
+    "name": "Deep Blue Night",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.353
+  },
+  {
+    "id": "capcraft.deep-sea-bubbles",
+    "name": "Deep Sea Bubbles",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.618
+  },
+  {
+    "id": "capcraft.desert",
+    "name": "Desert",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.595
+  },
+  {
+    "id": "capcraft.diagonal-drift-echo",
+    "name": "Diagonal Drift Echo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.352
+  },
+  {
+    "id": "capcraft.diagonal-slice",
+    "name": "Diagonal Slice",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 33.74
+  },
+  {
+    "id": "capcraft.diamond",
+    "name": "Diamond",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 22.741
+  },
+  {
+    "id": "capcraft.diamond-rain-prism",
+    "name": "Diamond Rain Prism",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.249
+  },
+  {
+    "id": "capcraft.diamond-warp",
+    "name": "Diamond Warp",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.234
+  },
+  {
+    "id": "capcraft.diamond-zoom",
+    "name": "Diamond Zoom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 30.055
+  },
+  {
+    "id": "capcraft.diamond-zoom-cut",
+    "name": "Diamond Zoom Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 53.637
+  },
+  {
+    "id": "capcraft.directional-streak",
+    "name": "Directional Streak",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 20.402
+  },
+  {
+    "id": "capcraft.disco-lights",
+    "name": "Disco Lights",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 22.377
+  },
+  {
+    "id": "capcraft.doors",
+    "name": "Doors",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 54.176
+  },
+  {
+    "id": "capcraft.double-exposure",
+    "name": "Double Exposure",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.478
+  },
+  {
+    "id": "capcraft.dream",
+    "name": "Dream",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.dreamy",
+    "name": "Dreamy",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.204
+  },
+  {
+    "id": "capcraft.drifting-frost-glass",
+    "name": "Drifting Frost Glass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.603
+  },
+  {
+    "id": "capcraft.dual-axis-punch",
+    "name": "Dual Axis Punch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 18.125
+  },
+  {
+    "id": "capcraft.dust-motes",
+    "name": "Dust Motes",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.75
+  },
+  {
+    "id": "capcraft.echo-fan",
+    "name": "Echo Fan",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.144
+  },
+  {
+    "id": "capcraft.echo-negative-ring",
+    "name": "Negative Ring Echo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 72.774
+  },
+  {
+    "id": "capcraft.elastic-punch",
+    "name": "Elastic Punch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 17.191
+  },
+  {
+    "id": "capcraft.electric-grid",
+    "name": "Electric Grid",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.029
+  },
+  {
+    "id": "capcraft.embers",
+    "name": "Floating Embers",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.712
+  },
+  {
+    "id": "capcraft.engraved-lines",
+    "name": "Engraved Lines",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 42.225
+  },
+  {
+    "id": "capcraft.etch-hatch",
+    "name": "Etch Hatch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 46.602
+  },
+  {
+    "id": "capcraft.exposure-negative-cut",
+    "name": "Exposure Negative Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 27.463
+  },
+  {
+    "id": "capcraft.fabric-silk-folds",
+    "name": "Fabric Silk Folds",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.087
+  },
+  {
+    "id": "capcraft.facet-glass",
+    "name": "Facet Glass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.514
+  },
+  {
+    "id": "capcraft.fade-black",
+    "name": "Fade Black",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 44.681
+  },
+  {
+    "id": "capcraft.fade-in",
+    "name": "Fade In",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 36.738
+  },
+  {
+    "id": "capcraft.fade-out",
+    "name": "Fade Out",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.799
+  },
+  {
+    "id": "capcraft.fade-white",
+    "name": "Fade White",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 53.195
+  },
+  {
+    "id": "capcraft.feather-edge",
+    "name": "Feather Edge",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.768
+  },
+  {
+    "id": "capcraft.festival-pop",
+    "name": "Festival Pop",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.152
+  },
+  {
+    "id": "capcraft.film-gate",
+    "name": "Film Gate",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.297
+  },
+  {
+    "id": "capcraft.film-perf",
+    "name": "Film Perf",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.535
+  },
+  {
+    "id": "capcraft.filmstrip-scroll",
+    "name": "Filmstrip Scroll",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 76.742
+  },
+  {
+    "id": "capcraft.firefly-garden",
+    "name": "Firefly Garden",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.544
+  },
+  {
+    "id": "capcraft.flanger",
+    "name": "Flanger",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.flash",
+    "name": "Flash",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 58.679
+  },
+  {
+    "id": "capcraft.flash-in",
+    "name": "Flash In",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 54.841
+  },
+  {
+    "id": "capcraft.flash-out",
+    "name": "Flash Out",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 56.218
+  },
+  {
+    "id": "capcraft.flash-zoom",
+    "name": "Flash Zoom",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 74.086
+  },
+  {
+    "id": "capcraft.floating-diamond",
+    "name": "Floating Diamond",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 24.321
+  },
+  {
+    "id": "capcraft.floating-lotus",
+    "name": "Floating Lotus",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.136
+  },
+  {
+    "id": "capcraft.fluted-glass",
+    "name": "Fluted Glass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.237
+  },
+  {
+    "id": "capcraft.focal-tilt-strips",
+    "name": "Focal Tilt Strips",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.244
+  },
+  {
+    "id": "capcraft.focus-band",
+    "name": "Focus Band",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.619
+  },
+  {
+    "id": "capcraft.focus-pull-cut",
+    "name": "Focus Pull Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 34.296
+  },
+  {
+    "id": "capcraft.focus-rack",
+    "name": "Focus Rack",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.31
+  },
+  {
+    "id": "capcraft.folded-card",
+    "name": "Folded Card",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.028
+  },
+  {
+    "id": "capcraft.folded-glass-slide",
+    "name": "Folded Glass Slide",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.859
+  },
+  {
+    "id": "capcraft.folding-fan",
+    "name": "Folding Fan",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.92
+  },
+  {
+    "id": "capcraft.forest",
+    "name": "Forest",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.698
+  },
+  {
+    "id": "capcraft.frame-stack",
+    "name": "Frame Stack",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.778
+  },
+  {
+    "id": "capcraft.fresh-air",
+    "name": "Fresh Air",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.788
+  },
+  {
+    "id": "capcraft.ghost",
+    "name": "Ghost",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.glare-band-cut",
+    "name": "Glare Sweep II",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 47.003
+  },
+  {
+    "id": "capcraft.glare-rose-cross",
+    "name": "Rose Cross Glare",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.606
+  },
+  {
+    "id": "capcraft.glass-bricks",
+    "name": "Glass Bricks",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.773
+  },
+  {
+    "id": "capcraft.glitch",
+    "name": "Glitch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.066
+  },
+  {
+    "id": "capcraft.glitch-analog-latch",
+    "name": "Analog Latch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.034
+  },
+  {
+    "id": "capcraft.glitch-checker-collapse",
+    "name": "Glitch Checker Collapse",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.403
+  },
+  {
+    "id": "capcraft.glowing-orbs",
+    "name": "Glowing Orbs",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.479
+  },
+  {
+    "id": "capcraft.gold-dust-vortex",
+    "name": "Gold Dust Vortex",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.628
+  },
+  {
+    "id": "capcraft.gold-hue-isolation",
+    "name": "HSL Warm Isolation",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 16.189
+  },
+  {
+    "id": "capcraft.golden-noir",
+    "name": "Golden Noir",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.561
+  },
+  {
+    "id": "capcraft.gouache-paper",
+    "name": "Gouache Paper",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.563
+  },
+  {
+    "id": "capcraft.grain-sweep",
+    "name": "Grain Sweep",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 17.063
+  },
+  {
+    "id": "capcraft.gramophone",
+    "name": "Gramophone",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.graphite-sketch",
+    "name": "Graphite Sketch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 41.175
+  },
+  {
+    "id": "capcraft.halation-ring",
+    "name": "Halation Ring",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.569
+  },
+  {
+    "id": "capcraft.heart",
+    "name": "Heart",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 4.095
+  },
+  {
+    "id": "capcraft.hearts",
+    "name": "Hearts",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.664
+  },
+  {
+    "id": "capcraft.heat-haze",
+    "name": "Heat Haze",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.874
+  },
+  {
+    "id": "capcraft.hex-bokeh",
+    "name": "Hex Bokeh",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.251
+  },
+  {
+    "id": "capcraft.highlight-halo-roll",
+    "name": "Highlight Halo Roll",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.785
+  },
+  {
+    "id": "capcraft.holo-ribbon",
+    "name": "Holo Ribbon",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.435
+  },
+  {
+    "id": "capcraft.hologram-scan",
+    "name": "Hologram Scan",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 30.104
+  },
+  {
+    "id": "capcraft.honey-film",
+    "name": "Honey Film",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 0.172
+  },
+  {
+    "id": "capcraft.ice-crystals",
+    "name": "Ice Crystals",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.007
+  },
+  {
+    "id": "capcraft.impact-jolt",
+    "name": "Impact Jolt",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.281
+  },
+  {
+    "id": "capcraft.indie",
+    "name": "Indie",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 12.915
+  },
+  {
+    "id": "capcraft.ink",
+    "name": "Ink",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 26.65
+  },
+  {
+    "id": "capcraft.instant-print",
+    "name": "Instant Print",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 70.384
+  },
+  {
+    "id": "capcraft.interlace-break",
+    "name": "Interlace Break",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.437
+  },
+  {
+    "id": "capcraft.invert",
+    "name": "Invert",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 132.888
+  },
+  {
+    "id": "capcraft.inward-shutter-curtain",
+    "name": "Inward Shutter Curtain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.39
+  },
+  {
+    "id": "capcraft.iris-in",
+    "name": "Iris In",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 94.796
+  },
+  {
+    "id": "capcraft.iris-out",
+    "name": "Iris Out",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 90.211
+  },
+  {
+    "id": "capcraft.iris-silver",
+    "name": "Iris Silver",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 16.45
+  },
+  {
+    "id": "capcraft.ivory-lift",
+    "name": "Ivory Lift",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.755
+  },
+  {
+    "id": "capcraft.jade-matte-film",
+    "name": "Jade Matte Film",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 31.136
+  },
+  {
+    "id": "capcraft.kaleido-fold-cut",
+    "name": "Kaleido Fold Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 59.7
+  },
+  {
+    "id": "capcraft.kaleidoscope",
+    "name": "Kaleidoscope",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 52.663
+  },
+  {
+    "id": "capcraft.kid",
+    "name": "Kid",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.lagoon-glass",
+    "name": "Lagoon Glass",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 6.094
+  },
+  {
+    "id": "capcraft.lantern-paper",
+    "name": "Lantern Paper",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 24.937
+  },
+  {
+    "id": "capcraft.lantern-sparks",
+    "name": "Lantern Sparks",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.178
+  },
+  {
+    "id": "capcraft.latte",
+    "name": "Latte",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.541
+  },
+  {
+    "id": "capcraft.lens-dew",
+    "name": "Lens Dew",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.525
+  },
+  {
+    "id": "capcraft.lens-iris-bokeh",
+    "name": "Lens Iris Bokeh",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.417
+  },
+  {
+    "id": "capcraft.lens-spin-smear",
+    "name": "Lens Spin Smear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 18.894
+  },
+  {
+    "id": "capcraft.letterbox",
+    "name": "Letterbox",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.426
+  },
+  {
+    "id": "capcraft.letterbox-cut",
+    "name": "Letterbox Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 83.3
+  },
+  {
+    "id": "capcraft.light-leak",
+    "name": "Light Leak",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 84.662
+  },
+  {
+    "id": "capcraft.light-sweep",
+    "name": "Light Sweep",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 18.52
+  },
+  {
+    "id": "capcraft.light-vortex",
+    "name": "Light Vortex",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.458
+  },
+  {
+    "id": "capcraft.lightning-field",
+    "name": "Lightning Field",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.425
+  },
+  {
+    "id": "capcraft.linen-print",
+    "name": "Linen Print",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.139
+  },
+  {
+    "id": "capcraft.liquid-metal",
+    "name": "Liquid Metal",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 64.953
+  },
+  {
+    "id": "capcraft.liquid-pigment-flow",
+    "name": "Liquid Pigment Flow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.347
+  },
+  {
+    "id": "capcraft.liquid-swirl",
+    "name": "Liquid Swirl",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.956
+  },
+  {
+    "id": "capcraft.long-exposure-rays",
+    "name": "Long Exposure Rays",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.435
+  },
+  {
+    "id": "capcraft.luma-dissolve",
+    "name": "Luma Dissolve",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 19.464
+  },
+  {
+    "id": "capcraft.macro-loupe",
+    "name": "Macro Loupe",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.413
+  },
+  {
+    "id": "capcraft.magnifier-wave-pass",
+    "name": "Magnifier Wave Pass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.28
+  },
+  {
+    "id": "capcraft.meteor-rain",
+    "name": "Meteor Rain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.007
+  },
+  {
+    "id": "capcraft.mic-echo",
+    "name": "Mic Echo",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.microlens-grid",
+    "name": "Microlens Grid",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.203
+  },
+  {
+    "id": "capcraft.midnight-indigo",
+    "name": "Midnight Indigo",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 6.78
+  },
+  {
+    "id": "capcraft.mint-editorial",
+    "name": "Mint Editorial",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 2.018
+  },
+  {
+    "id": "capcraft.mirror",
+    "name": "Mirror",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 30.593
+  },
+  {
+    "id": "capcraft.mirror-shutter",
+    "name": "Mirror Shutter",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 37.526
+  },
+  {
+    "id": "capcraft.mirror-tube",
+    "name": "Mirror Tube",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.813
+  },
+  {
+    "id": "capcraft.mist-drift",
+    "name": "Mist Drift",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.262
+  },
+  {
+    "id": "capcraft.monochrome-infrared",
+    "name": "B&W Infrared Look",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 60.655
+  },
+  {
+    "id": "capcraft.monster",
+    "name": "Monster",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.moon-gobo",
+    "name": "Moon Gobo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 31.052
+  },
+  {
+    "id": "capcraft.moonlight",
+    "name": "Moonlight",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 14.562
+  },
+  {
+    "id": "capcraft.mosaic-reveal",
+    "name": "Mosaic Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 36.783
+  },
+  {
+    "id": "capcraft.mosaic-stained-glass",
+    "name": "Mosaic Stained Glass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.356
+  },
+  {
+    "id": "capcraft.moving-cloudlight",
+    "name": "Moving Cloudlight",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.816
+  },
+  {
+    "id": "capcraft.moving-crosshatch",
+    "name": "Moving Crosshatch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.22
+  },
+  {
+    "id": "capcraft.moving-prism-light",
+    "name": "Moving Prism Light",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.52
+  },
+  {
+    "id": "capcraft.moving-spark-curtain",
+    "name": "Moving Spark Curtain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.429
+  },
+  {
+    "id": "capcraft.muffled",
+    "name": "Muffled",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.negative-chromatic-echo",
+    "name": "Negative Chromatic Echo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 52.729
+  },
+  {
+    "id": "capcraft.negative-pixels",
+    "name": "Negative Pixels",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 64.054
+  },
+  {
+    "id": "capcraft.negative-pulse",
+    "name": "Negative Strobe (Slow Pulse)",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 43.941
+  },
+  {
+    "id": "capcraft.neon-chalk-trace",
+    "name": "Neon Chalk Trace",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 24.236
+  },
+  {
+    "id": "capcraft.neon-confetti",
+    "name": "Neon Confetti",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.27
+  },
+  {
+    "id": "capcraft.neon-edge-spectrum",
+    "name": "Neon Edge Spectrum",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 29.361
+  },
+  {
+    "id": "capcraft.neon-edges",
+    "name": "Neon Edges",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 45.37
+  },
+  {
+    "id": "capcraft.neon-night",
+    "name": "Neon Night",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.401
+  },
+  {
+    "id": "capcraft.neon-orbit",
+    "name": "Neon Orbit",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.24
+  },
+  {
+    "id": "capcraft.neon-outline-pulse",
+    "name": "Neon Outline Pulse",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 23.776
+  },
+  {
+    "id": "capcraft.newsprint-contrast",
+    "name": "Newsprint Contrast",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 25.473
+  },
+  {
+    "id": "capcraft.night-drive",
+    "name": "Night Drive",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.117
+  },
+  {
+    "id": "capcraft.night-vision-scope",
+    "name": "Night Vision Scope",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.535
+  },
+  {
+    "id": "capcraft.ocean-afterglow",
+    "name": "Ocean Afterglow",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.052
+  },
+  {
+    "id": "capcraft.ocean-foam",
+    "name": "Ocean Foam",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.541
+  },
+  {
+    "id": "capcraft.old-film",
+    "name": "Old Film",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.643
+  },
+  {
+    "id": "capcraft.open-up",
+    "name": "Open Up",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 74.633
+  },
+  {
+    "id": "capcraft.orbit",
+    "name": "Orbit",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.orbit-focus",
+    "name": "Orbit Focus",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.593
+  },
+  {
+    "id": "capcraft.orbit-gate-cut",
+    "name": "Orbit Gate Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 30.875
+  },
+  {
+    "id": "capcraft.orbit-lantern",
+    "name": "Orbit Lantern",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 17.296
+  },
+  {
+    "id": "capcraft.oscilloscope",
+    "name": "Oscilloscope",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.384
+  },
+  {
+    "id": "capcraft.outline",
+    "name": "Outline Glow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.106
+  },
+  {
+    "id": "capcraft.overlap-envelope",
+    "name": "Overlap Envelope",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 15.808
+  },
+  {
+    "id": "capcraft.packet-freeze",
+    "name": "Packet Freeze",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.705
+  },
+  {
+    "id": "capcraft.page-peel",
+    "name": "Page Peel",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 35.761
+  },
+  {
+    "id": "capcraft.paper",
+    "name": "Paper",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.147
+  },
+  {
+    "id": "capcraft.paper-cut",
+    "name": "Paper Cut",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.686
+  },
+  {
+    "id": "capcraft.paper-fold",
+    "name": "Paper Fold",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.09
+  },
+  {
+    "id": "capcraft.parallax-card-zoom",
+    "name": "3D Card Zoom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 22.352
+  },
+  {
+    "id": "capcraft.party-confetti-rings",
+    "name": "Party Confetti Rings",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.411
+  },
+  {
+    "id": "capcraft.pastel",
+    "name": "Pastel",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 15.825
+  },
+  {
+    "id": "capcraft.pastel-chalk",
+    "name": "Pastel Chalk",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 44.124
+  },
+  {
+    "id": "capcraft.pendulum-lens",
+    "name": "Pendulum Lens",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.674
+  },
+  {
+    "id": "capcraft.perspective-bounce",
+    "name": "Perspective Bounce",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.174
+  },
+  {
+    "id": "capcraft.perspective-swing",
+    "name": "Perspective Swing",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.712
+  },
+  {
+    "id": "capcraft.petal-reveal-cut",
+    "name": "Petal Reveal Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 17.266
+  },
+  {
+    "id": "capcraft.petal-ribbon",
+    "name": "Petal Ribbon",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.56
+  },
+  {
+    "id": "capcraft.petal-spin-macro",
+    "name": "Petal Spin Macro",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.96
+  },
+  {
+    "id": "capcraft.phaser",
+    "name": "Phaser",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.phosphor-mask",
+    "name": "Phosphor Mask",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.656
+  },
+  {
+    "id": "capcraft.photo-contact-sheet",
+    "name": "Photo Contact Sheet",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.05
+  },
+  {
+    "id": "capcraft.pixel-drop",
+    "name": "Pixel Drop",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.231
+  },
+  {
+    "id": "capcraft.pixel-ribbon-swipe",
+    "name": "Pixel Ribbon Swipe",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.801
+  },
+  {
+    "id": "capcraft.pixel-sort-ribbons",
+    "name": "Pixel Sort Ribbons",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.242
+  },
+  {
+    "id": "capcraft.pointillist",
+    "name": "Pointillist",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 97.465
+  },
+  {
+    "id": "capcraft.polarized-glass",
+    "name": "Polarized Glass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.226
+  },
+  {
+    "id": "capcraft.porcelain",
+    "name": "Porcelain",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.396
+  },
+  {
+    "id": "capcraft.portrait-poster-tiles",
+    "name": "Portrait Poster Tiles",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.834
+  },
+  {
+    "id": "capcraft.prism-dolly",
+    "name": "Prism Dolly",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 29.565
+  },
+  {
+    "id": "capcraft.prism-lens-smear",
+    "name": "Prism Lens Smear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.817
+  },
+  {
+    "id": "capcraft.prism-rainbow-halo",
+    "name": "Prism Rainbow Halo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.676
+  },
+  {
+    "id": "capcraft.prism-scan",
+    "name": "Prism Scan",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.237
+  },
+  {
+    "id": "capcraft.prismatic-fold-reveal",
+    "name": "Prismatic Fold Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 36.484
+  },
+  {
+    "id": "capcraft.prismatic-halo",
+    "name": "Prismatic Halo",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 17.108
+  },
+  {
+    "id": "capcraft.prismatic-inset-panels",
+    "name": "Prismatic Inset Panels",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.943
+  },
+  {
+    "id": "capcraft.prismatic-shift",
+    "name": "Prismatic Shift",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 41.783
+  },
+  {
+    "id": "capcraft.pull-in",
+    "name": "Pull In",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 44.499
+  },
+  {
+    "id": "capcraft.pulse",
+    "name": "Pulse",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.748
+  },
+  {
+    "id": "capcraft.pulse-exposure",
+    "name": "Pulse Exposure",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 36.771
+  },
+  {
+    "id": "capcraft.pulse-ring",
+    "name": "Pulse Ring",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.491
+  },
+  {
+    "id": "capcraft.radial-shake-surround",
+    "name": "Radial Shake Surround",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 24.083
+  },
+  {
+    "id": "capcraft.radial-shutter",
+    "name": "Radial Shutter",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.064
+  },
+  {
+    "id": "capcraft.rain",
+    "name": "Rain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.336
+  },
+  {
+    "id": "capcraft.rain-window-rivulets",
+    "name": "Rain Window Rivulets",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.979
+  },
+  {
+    "id": "capcraft.rainbow",
+    "name": "Rainbow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 22.917
+  },
+  {
+    "id": "capcraft.rainbow-glitter-drift",
+    "name": "Rainbow Glitter Drift",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.43
+  },
+  {
+    "id": "capcraft.rainbow-oil-film",
+    "name": "Rainbow Oil Film",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.644
+  },
+  {
+    "id": "capcraft.rainbow-prism-slice",
+    "name": "Rainbow Prism Slice",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.909
+  },
+  {
+    "id": "capcraft.rainbow-sunburst",
+    "name": "Rainbow Sunburst",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 18.651
+  },
+  {
+    "id": "capcraft.raster-fold",
+    "name": "Raster Fold",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.814
+  },
+  {
+    "id": "capcraft.receding-floor",
+    "name": "Receding Floor",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.669
+  },
+  {
+    "id": "capcraft.rectilinear-dewarp",
+    "name": "Rectilinear Dewarp",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.749
+  },
+  {
+    "id": "capcraft.red-hue-isolation",
+    "name": "HSL Red Isolation",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 13.779
+  },
+  {
+    "id": "capcraft.relight",
+    "name": "Relight",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 32.693
+  },
+  {
+    "id": "capcraft.retouch",
+    "name": "Retouch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.611
+  },
+  {
+    "id": "capcraft.retro-pixel-grid",
+    "name": "Retro Pixel Grid",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.19
+  },
+  {
+    "id": "capcraft.rgb-fault",
+    "name": "RGB Fault",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.654
+  },
+  {
+    "id": "capcraft.rgb-prism-cut",
+    "name": "RGB Prism Slide",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 43.27
+  },
+  {
+    "id": "capcraft.ribbon-curtain-cut",
+    "name": "Satin Ribbon Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 38.997
+  },
+  {
+    "id": "capcraft.ribbon-wrap",
+    "name": "Ribbon Wrap",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 31.949
+  },
+  {
+    "id": "capcraft.ring-prism-cut",
+    "name": "Prism Ring Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 28.258
+  },
+  {
+    "id": "capcraft.ripple",
+    "name": "Ripple",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 32.442
+  },
+  {
+    "id": "capcraft.ripple-fold",
+    "name": "Ripple Fold",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.014
+  },
+  {
+    "id": "capcraft.risograph",
+    "name": "Risograph",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 79.502
+  },
+  {
+    "id": "capcraft.roll",
+    "name": "Roll",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 80.725
+  },
+  {
+    "id": "capcraft.rolling-scan",
+    "name": "Rolling Scan",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.371
+  },
+  {
+    "id": "capcraft.rolling-shutter",
+    "name": "Rolling Shutter",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.942
+  },
+  {
+    "id": "capcraft.rose-confetti",
+    "name": "Rose Confetti",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.589
+  },
+  {
+    "id": "capcraft.rose-leak-dissolve",
+    "name": "Rose Light Leak Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 38.32
+  },
+  {
+    "id": "capcraft.rose-light-leak",
+    "name": "Rose Light Leak",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 29.896
+  },
+  {
+    "id": "capcraft.rose-matte",
+    "name": "Rose Matte",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 12.054
+  },
+  {
+    "id": "capcraft.rosewood-editorial",
+    "name": "Rosewood Editorial",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 23.184
+  },
+  {
+    "id": "capcraft.rubber-frame",
+    "name": "Rubber Frame",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.505
+  },
+  {
+    "id": "capcraft.ruby-night",
+    "name": "Ruby Night",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.783
+  },
+  {
+    "id": "capcraft.sakura-petal-shadows",
+    "name": "Sakura Petal Shadows",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.281
+  },
+  {
+    "id": "capcraft.satin-diffusion",
+    "name": "Satin Diffusion",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.293
+  },
+  {
+    "id": "capcraft.satin-ribbon-bloom",
+    "name": "Satin Ribbon Bloom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.95
+  },
+  {
+    "id": "capcraft.scanline-rush-cut",
+    "name": "Scanline Rush Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 39.711
+  },
+  {
+    "id": "capcraft.scope-overlay",
+    "name": "Scope Overlay",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.775
+  },
+  {
+    "id": "capcraft.scramble-strips",
+    "name": "Scramble Strips",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.513
+  },
+  {
+    "id": "capcraft.screen-tear",
+    "name": "Screen Tear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.702
+  },
+  {
+    "id": "capcraft.seaside",
+    "name": "Seaside",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.892
+  },
+  {
+    "id": "capcraft.selective-hue-pop",
+    "name": "Selective Hue Pop",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.238
+  },
+  {
+    "id": "capcraft.sequin-rain",
+    "name": "Sequin Rain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.257
+  },
+  {
+    "id": "capcraft.shadow-accent",
+    "name": "Shadow Accent",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.414
+  },
+  {
+    "id": "capcraft.shadow-echo-frame",
+    "name": "Shadow Echo Frame",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 35.699
+  },
+  {
+    "id": "capcraft.shake",
+    "name": "Shake",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 56.223
+  },
+  {
+    "id": "capcraft.shake-impact-recoil",
+    "name": "Camera Recoil Shake",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 22.585
+  },
+  {
+    "id": "capcraft.shake-side-wobble",
+    "name": "Camera Side Wobble",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 28.979
+  },
+  {
+    "id": "capcraft.shooting-stars",
+    "name": "Shooting Stars",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.39
+  },
+  {
+    "id": "capcraft.shutter-slice",
+    "name": "Shutter Slice",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 71.647
+  },
+  {
+    "id": "capcraft.shutter-trail",
+    "name": "Shutter Trail",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.93
+  },
+  {
+    "id": "capcraft.shutter-vector-blur",
+    "name": "Shutter Vector Blur",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.62
+  },
+  {
+    "id": "capcraft.signal-broken-mirror",
+    "name": "Signal Broken Mirror",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 31.527
+  },
+  {
+    "id": "capcraft.signal-lock",
+    "name": "Signal Lock",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.343
+  },
+  {
+    "id": "capcraft.signal-matrix",
+    "name": "Signal Matrix",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.127
+  },
+  {
+    "id": "capcraft.signal-ripple-tear",
+    "name": "Signal Ripple Tear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.026
+  },
+  {
+    "id": "capcraft.signal-snow",
+    "name": "Signal Snow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.016
+  },
+  {
+    "id": "capcraft.silk-wave",
+    "name": "Silk Wave",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.497
+  },
+  {
+    "id": "capcraft.silver-noir-crisp",
+    "name": "Black & White Silver",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 35.114
+  },
+  {
+    "id": "capcraft.silver-rain",
+    "name": "Silver Rain",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 18.454
+  },
+  {
+    "id": "capcraft.sliced-mirror",
+    "name": "Sliced Mirror",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.935
+  },
+  {
+    "id": "capcraft.slow-negative-dissolve",
+    "name": "Negative Pulse Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 32.996
+  },
+  {
+    "id": "capcraft.snow",
+    "name": "Snow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.868
+  },
+  {
+    "id": "capcraft.snow-glass-swirl",
+    "name": "Snow Glass Swirl",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.946
+  },
+  {
+    "id": "capcraft.soft-day",
+    "name": "Soft Day",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.126
+  },
+  {
+    "id": "capcraft.soft-focus-swap",
+    "name": "Soft Focus Swap",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 32.694
+  },
+  {
+    "id": "capcraft.soft-glare-sweep",
+    "name": "Soft Glare Sweep",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 23.774
+  },
+  {
+    "id": "capcraft.soft-gold-haze",
+    "name": "Soft Gold Haze",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.439
+  },
+  {
+    "id": "capcraft.soft-luma-contour",
+    "name": "Soft Luma Contour",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 15.114
+  },
+  {
+    "id": "capcraft.soft-mix",
+    "name": "Soft Mix",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 13.142
+  },
+  {
+    "id": "capcraft.soft-mono",
+    "name": "Soft Mono",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 20.411
+  },
+  {
+    "id": "capcraft.solar-luma-cut",
+    "name": "Solar Luma Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 15.519
+  },
+  {
+    "id": "capcraft.solar-spectrum",
+    "name": "Solar Spectrum",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 62.419
+  },
+  {
+    "id": "capcraft.solar-trace",
+    "name": "Solar Trace",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.021
+  },
+  {
+    "id": "capcraft.spectrum-diffusion",
+    "name": "Spectrum Diffusion",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.361
+  },
+  {
+    "id": "capcraft.speed-rays",
+    "name": "Speed Rays",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.15
+  },
+  {
+    "id": "capcraft.spiral-gate",
+    "name": "Spiral Gate",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 33.802
+  },
+  {
+    "id": "capcraft.spiral-zoom",
+    "name": "Spiral Zoom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 19.971
+  },
+  {
+    "id": "capcraft.split",
+    "name": "Split",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 48.689
+  },
+  {
+    "id": "capcraft.split-diopter",
+    "name": "Split Diopter",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 3.468
+  },
+  {
+    "id": "capcraft.split-screen",
+    "name": "Split Screen",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 41.834
+  },
+  {
+    "id": "capcraft.split-toned-coral",
+    "name": "Split-Toned Coral",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.449
+  },
+  {
+    "id": "capcraft.spotlight",
+    "name": "Spotlight",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 44.654
+  },
+  {
+    "id": "capcraft.spring-leaf",
+    "name": "Spring Leaf",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 0.002
+  },
+  {
+    "id": "capcraft.spring-roll",
+    "name": "Spring Roll",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.032
+  },
+  {
+    "id": "capcraft.squeeze",
+    "name": "Squeeze",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 44.013
+  },
+  {
+    "id": "capcraft.stage-spotlight-pair",
+    "name": "Stage Spotlight Pair",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 29.772
+  },
+  {
+    "id": "capcraft.stained-pigment",
+    "name": "Stained Pigment",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 33.553
+  },
+  {
+    "id": "capcraft.star",
+    "name": "Star",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 12.249
+  },
+  {
+    "id": "capcraft.star-glints",
+    "name": "Star Glints",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.133
+  },
+  {
+    "id": "capcraft.star-shutter-reveal",
+    "name": "Star Shutter Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 45.372
+  },
+  {
+    "id": "capcraft.starlight-edge-refraction",
+    "name": "Starlight Edge Refraction",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.071
+  },
+  {
+    "id": "capcraft.step-panels",
+    "name": "Step Panels",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 24.26
+  },
+  {
+    "id": "capcraft.storm-bolt",
+    "name": "Storm Bolt",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.213
+  },
+  {
+    "id": "capcraft.storm-cloud",
+    "name": "Storm Cloud",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.711
+  },
+  {
+    "id": "capcraft.straighten",
+    "name": "Straighten",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 61.14
+  },
+  {
+    "id": "capcraft.streak-gold-dust",
+    "name": "Streak Gold Dust",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.036
+  },
+  {
+    "id": "capcraft.streaking-star",
+    "name": "Streaking Star",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 2.971
+  },
+  {
+    "id": "capcraft.streetlamp",
+    "name": "Streetlamp",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.495
+  },
+  {
+    "id": "capcraft.sub-boost",
+    "name": "Sub Boost",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.subject-mosaic-grid",
+    "name": "Subject Mosaic Grid Shader",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.158
+  },
+  {
+    "id": "capcraft.sugar-stars",
+    "name": "Sugar Stars",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 4.167
+  },
+  {
+    "id": "capcraft.summer-98",
+    "name": "Summer '98",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.226
+  },
+  {
+    "id": "capcraft.sunbeam-dust",
+    "name": "Sunbeam Dust",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.264
+  },
+  {
+    "id": "capcraft.sunset-glow",
+    "name": "Sunset Glow",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 6.377
+  },
+  {
+    "id": "capcraft.sunset-slat",
+    "name": "Sunset Slat",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 23.821
+  },
+  {
+    "id": "capcraft.sweeping-gold-curves",
+    "name": "Sweeping Gold Curves",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.986
+  },
+  {
+    "id": "capcraft.swing",
+    "name": "Swing",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 32.443
+  },
+  {
+    "id": "capcraft.swing-cut",
+    "name": "Swing",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 72.615
+  },
+  {
+    "id": "capcraft.switchback-spatial-trail",
+    "name": "Switchback Spatial Trail",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.741
+  },
+  {
+    "id": "capcraft.teal-orange-soft",
+    "name": "Teal Orange Soft",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 30.055
+  },
+  {
+    "id": "capcraft.teal-rose-editorial",
+    "name": "Teal Rose Editorial",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 38.464
+  },
+  {
+    "id": "capcraft.text-curve",
+    "name": "Curved Text",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 50.627
+  },
+  {
+    "id": "capcraft.text-glow",
+    "name": "Text Glow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.462
+  },
+  {
+    "id": "capcraft.text-outline",
+    "name": "Text Outline",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 39.152
+  },
+  {
+    "id": "capcraft.text-shadow",
+    "name": "Text Shadow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.75
+  },
+  {
+    "id": "capcraft.thermal-palette",
+    "name": "Thermal Palette",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 91.086
+  },
+  {
+    "id": "capcraft.thriller",
+    "name": "Thriller",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.131
+  },
+  {
+    "id": "capcraft.tile-reveal",
+    "name": "Tile Reveal",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.168
+  },
+  {
+    "id": "capcraft.tile-ribbon-cut",
+    "name": "Tile Ribbon Slide",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 45.564
+  },
+  {
+    "id": "capcraft.tilt-miniature",
+    "name": "Tilt Miniature",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.155
+  },
+  {
+    "id": "capcraft.tilt-shutter-merge",
+    "name": "Tilt Shutter Merge",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 34.152
+  },
+  {
+    "id": "capcraft.tracking-rgb-separation",
+    "name": "RGB Split Drift",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.731
+  },
+  {
+    "id": "capcraft.tremolo",
+    "name": "Tremolo",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.triad-triptych",
+    "name": "Triad Triptych",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 28.87
+  },
+  {
+    "id": "capcraft.tunnel",
+    "name": "Tunnel",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.tunnel-recede",
+    "name": "Tunnel Recede",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 47.355
+  },
+  {
+    "id": "capcraft.twin-portal",
+    "name": "Twin Portal",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 27.819
+  },
+  {
+    "id": "capcraft.twinkle",
+    "name": "Twinkle",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.97
+  },
+  {
+    "id": "capcraft.velocity-bend",
+    "name": "Velocity Bend",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 28.016
+  },
+  {
+    "id": "capcraft.velocity-tilt",
+    "name": "Velocity Tilt",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.925
+  },
+  {
+    "id": "capcraft.velocity-whip-smear",
+    "name": "Velocity Whip Smear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.736
+  },
+  {
+    "id": "capcraft.velvet",
+    "name": "Velvet",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.62
+  },
+  {
+    "id": "capcraft.velvet-plum",
+    "name": "Velvet Plum",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 14.193
+  },
+  {
+    "id": "capcraft.vhs",
+    "name": "VHS",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.76
+  },
+  {
+    "id": "capcraft.vhs-color-bleed",
+    "name": "VHS Color Bleed",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.299
+  },
+  {
+    "id": "capcraft.vhs-head-switch",
+    "name": "VHS Head Switch",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 10.034
+  },
+  {
+    "id": "capcraft.vhs-tracking",
+    "name": "VHS Tracking",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 6.48
+  },
+  {
+    "id": "capcraft.vibrato",
+    "name": "Vibrato",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.vintage-faded-print",
+    "name": "Vintage Faded Print",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 30.246
+  },
+  {
+    "id": "capcraft.vintage-film-jam",
+    "name": "Vintage Film Jam",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.767
+  },
+  {
+    "id": "capcraft.violet-leak",
+    "name": "Violet Leak",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 30.864
+  },
+  {
+    "id": "capcraft.volumetric-fog-bands",
+    "name": "Volumetric Fog Bands",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 33.237
+  },
+  {
+    "id": "capcraft.walkie-talkie",
+    "name": "Walkie-Talkie",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.warm",
+    "name": "Warm",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "capcraft.water-caustic-dance",
+    "name": "Water Caustic Dance",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 13.348
+  },
+  {
+    "id": "capcraft.water-drop-reveal",
+    "name": "Water Drop Reveal",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 33.135
+  },
+  {
+    "id": "capcraft.watercolor-wash",
+    "name": "Watercolor Wash",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.181
+  },
+  {
+    "id": "capcraft.wave",
+    "name": "Wave",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 56.246
+  },
+  {
+    "id": "capcraft.wave-cut",
+    "name": "Wave",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 36.206
+  },
+  {
+    "id": "capcraft.western",
+    "name": "Western",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 8.3
+  },
+  {
+    "id": "capcraft.whip-motion-blur-cut",
+    "name": "Whip Motion Blur Cut",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 40.305
+  },
+  {
+    "id": "capcraft.white-orchid",
+    "name": "White Orchid",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.809
+  },
+  {
+    "id": "capcraft.windblown-grass",
+    "name": "Windblown Grass",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 1.527
+  },
+  {
+    "id": "capcraft.window-caustics",
+    "name": "Window Caustics",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 7.877
+  },
+  {
+    "id": "capcraft.woodcut-print",
+    "name": "Woodcut Print",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 55.915
+  },
+  {
+    "id": "capcraft.word-reveal",
+    "name": "Word by Word",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 38.715
+  },
+  {
+    "id": "capcraft.zoom-away",
+    "name": "Zoom Away",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 57.089
+  },
+  {
+    "id": "capcraft.zoom-in",
+    "name": "Zoom In",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 36.819
+  },
+  {
+    "id": "capcraft.zoom-out",
+    "name": "Zoom Out",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 54.384
+  },
+  {
+    "id": "capcraft.zoom-prism-diamond",
+    "name": "Diamond Prism Zoom",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 8.572
+  },
+  {
+    "id": "capcraft.zoom-smear",
+    "name": "Zoom Smear",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.396
+  },
+  {
+    "id": "concat.adjust",
+    "name": "Adjust",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 21.613
+  },
+  {
+    "id": "concat.autumn",
+    "name": "Autumn",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.851
+  },
+  {
+    "id": "concat.bass",
+    "name": "Bass",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.bleach-bypass",
+    "name": "Bleach Bypass",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.041
+  },
+  {
+    "id": "concat.bloom-pulse",
+    "name": "Bloom Pulse",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.574
+  },
+  {
+    "id": "concat.blur-dissolve",
+    "name": "Blur Dissolve",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.667
+  },
+  {
+    "id": "concat.bright",
+    "name": "Bright",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.bronze",
+    "name": "Bronze",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 8.523
+  },
+  {
+    "id": "concat.cathedral",
+    "name": "Cathedral",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.chipmunk",
+    "name": "Chipmunk",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.chroma-key",
+    "name": "Chroma Key",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 45.277
+  },
+  {
+    "id": "concat.chromatic-aberration",
+    "name": "Chromatic Aberration",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.617
+  },
+  {
+    "id": "concat.classic-chrome",
+    "name": "Classic Chrome",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.472
+  },
+  {
+    "id": "concat.clean",
+    "name": "Clean",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 3.425
+  },
+  {
+    "id": "concat.clock-wipe",
+    "name": "Clock Wipe",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.829
+  },
+  {
+    "id": "concat.cloudless-sky",
+    "name": "Cloudless Sky",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 6.264
+  },
+  {
+    "id": "concat.color-wheels",
+    "name": "Color Wheels",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.796
+  },
+  {
+    "id": "concat.contrast",
+    "name": "Contrast",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 16.0
+  },
+  {
+    "id": "concat.contrast-pop",
+    "name": "Contrast Pop",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 13.491
+  },
+  {
+    "id": "concat.cool",
+    "name": "Cool",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 8.545
+  },
+  {
+    "id": "concat.cool-blue",
+    "name": "Cool Blue",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 13.767
+  },
+  {
+    "id": "concat.corona",
+    "name": "Corona",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.752
+  },
+  {
+    "id": "concat.cube",
+    "name": "Cube",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 70.999
+  },
+  {
+    "id": "concat.curves",
+    "name": "Curves",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 0.0
+  },
+  {
+    "id": "concat.cyberpunk",
+    "name": "Cyberpunk",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 14.817
+  },
+  {
+    "id": "concat.daydream",
+    "name": "Daydream",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.653
+  },
+  {
+    "id": "concat.deep",
+    "name": "Deep",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.delicious",
+    "name": "Delicious",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.894
+  },
+  {
+    "id": "concat.denoise",
+    "name": "Noise Reduction",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.digicam",
+    "name": "Digicam",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 18.377
+  },
+  {
+    "id": "concat.dissolve",
+    "name": "Dissolve",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.022
+  },
+  {
+    "id": "concat.distorted",
+    "name": "Distorted",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.dreamy",
+    "name": "Dreamy",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 18.812
+  },
+  {
+    "id": "concat.echo",
+    "name": "Echo",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.enhance-voice",
+    "name": "Enhance Voice",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.exposure",
+    "name": "Exposure",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 37.911
+  },
+  {
+    "id": "concat.fade-black",
+    "name": "Fade to Black",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 43.811
+  },
+  {
+    "id": "concat.fade-white",
+    "name": "Fade to White",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 75.795
+  },
+  {
+    "id": "concat.fair",
+    "name": "Fair",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 7.952
+  },
+  {
+    "id": "concat.falling-dust",
+    "name": "Falling Dust",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.434
+  },
+  {
+    "id": "concat.film",
+    "name": "Film",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 12.697
+  },
+  {
+    "id": "concat.film-burn",
+    "name": "Film Burn",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 136.178
+  },
+  {
+    "id": "concat.film-grain",
+    "name": "Film Grain",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 14.998
+  },
+  {
+    "id": "concat.fisheye",
+    "name": "Fisheye",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 40.609
+  },
+  {
+    "id": "concat.fresh",
+    "name": "Fresh",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.735
+  },
+  {
+    "id": "concat.gaussian-blur",
+    "name": "Gaussian Blur",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.937
+  },
+  {
+    "id": "concat.glitch-transition",
+    "name": "Glitch",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 39.287
+  },
+  {
+    "id": "concat.glitch-warp",
+    "name": "Glitch Warp",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 38.281
+  },
+  {
+    "id": "concat.glow",
+    "name": "Glow",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 37.312
+  },
+  {
+    "id": "concat.golden-hour",
+    "name": "Golden Hour",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.953
+  },
+  {
+    "id": "concat.halation",
+    "name": "Halation",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 9.955
+  },
+  {
+    "id": "concat.halftone",
+    "name": "Halftone",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 89.901
+  },
+  {
+    "id": "concat.hall",
+    "name": "Hall",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.high-contrast-mono",
+    "name": "High-Contrast Mono",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 37.951
+  },
+  {
+    "id": "concat.iris",
+    "name": "Iris",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 25.73
+  },
+  {
+    "id": "concat.ivory",
+    "name": "Ivory",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.452
+  },
+  {
+    "id": "concat.lagoon",
+    "name": "Lagoon",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 16.654
+  },
+  {
+    "id": "concat.landscape-pop",
+    "name": "Vivid Landscape",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.259
+  },
+  {
+    "id": "concat.light-leak-flash",
+    "name": "Light Leak Flash",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 93.772
+  },
+  {
+    "id": "concat.light-leak-transition",
+    "name": "Light Leak",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 131.84
+  },
+  {
+    "id": "concat.linear-wipe",
+    "name": "Linear Wipe",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.112
+  },
+  {
+    "id": "concat.lofi",
+    "name": "Lo-fi",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.loudness",
+    "name": "Normalize Loudness",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.luma-key",
+    "name": "Luma Key",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 11.848
+  },
+  {
+    "id": "concat.marquee",
+    "name": "Marquee",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.651
+  },
+  {
+    "id": "concat.mask",
+    "name": "Mask",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 42.801
+  },
+  {
+    "id": "concat.matcha",
+    "name": "Matcha",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.418
+  },
+  {
+    "id": "concat.megaphone",
+    "name": "Megaphone",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.midnight",
+    "name": "Midnight",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 20.801
+  },
+  {
+    "id": "concat.milk",
+    "name": "Milk",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 28.189
+  },
+  {
+    "id": "concat.mono",
+    "name": "Mono",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 24.83
+  },
+  {
+    "id": "concat.moody",
+    "name": "Moody",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 32.678
+  },
+  {
+    "id": "concat.motion-blur",
+    "name": "Motion Blur",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 28.409
+  },
+  {
+    "id": "concat.natural",
+    "name": "Natural",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 5.841
+  },
+  {
+    "id": "concat.neon",
+    "name": "Neon",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 22.263
+  },
+  {
+    "id": "concat.night",
+    "name": "Night",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 34.205
+  },
+  {
+    "id": "concat.noir",
+    "name": "Noir",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 32.298
+  },
+  {
+    "id": "concat.peach",
+    "name": "Peach",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 10.835
+  },
+  {
+    "id": "concat.pink-fuzz",
+    "name": "Pink Fuzz",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 18.985
+  },
+  {
+    "id": "concat.pitch",
+    "name": "Pitch",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.pixelate",
+    "name": "Pixelate",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 25.088
+  },
+  {
+    "id": "concat.plate",
+    "name": "Plate",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.polaroid",
+    "name": "Polaroid",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 12.444
+  },
+  {
+    "id": "concat.posterize",
+    "name": "Posterize",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.532
+  },
+  {
+    "id": "concat.push",
+    "name": "Push",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 73.642
+  },
+  {
+    "id": "concat.radio",
+    "name": "Radio",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.rain",
+    "name": "Rain",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 17.28
+  },
+  {
+    "id": "concat.retro-70s",
+    "name": "Retro 70s",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 26.93
+  },
+  {
+    "id": "concat.retro-cartoon",
+    "name": "Retro Cartoon",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 30.366
+  },
+  {
+    "id": "concat.rgb-split-wipe",
+    "name": "RGB Split",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 37.989
+  },
+  {
+    "id": "concat.robot",
+    "name": "Robot",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.room",
+    "name": "Room",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.rosy",
+    "name": "Rosy",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 2.383
+  },
+  {
+    "id": "concat.sage",
+    "name": "Sage",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 4.78
+  },
+  {
+    "id": "concat.saturation",
+    "name": "Saturation",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 21.812
+  },
+  {
+    "id": "concat.sci-fi",
+    "name": "Sci-Fi",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.437
+  },
+  {
+    "id": "concat.shape-wipe",
+    "name": "Shape Wipe",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 31.32
+  },
+  {
+    "id": "concat.sharpen",
+    "name": "Sharpen",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.112
+  },
+  {
+    "id": "concat.silver",
+    "name": "Silver",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 24.519
+  },
+  {
+    "id": "concat.slide",
+    "name": "Slide",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 52.886
+  },
+  {
+    "id": "concat.soft-light",
+    "name": "Soft Light",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 13.488
+  },
+  {
+    "id": "concat.spin",
+    "name": "Spin",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 68.982
+  },
+  {
+    "id": "concat.spooky",
+    "name": "Spooky",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 42.227
+  },
+  {
+    "id": "concat.stadium",
+    "name": "Stadium",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.super-8",
+    "name": "Super 8",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 17.434
+  },
+  {
+    "id": "concat.sweet",
+    "name": "Sweet",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.swirl",
+    "name": "Swirl",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 60.583
+  },
+  {
+    "id": "concat.teal-orange",
+    "name": "Teal & Orange",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.158
+  },
+  {
+    "id": "concat.telephone",
+    "name": "Telephone",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.treble",
+    "name": "Treble",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.tropical",
+    "name": "Tropical",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 12.464
+  },
+  {
+    "id": "concat.umber",
+    "name": "Umber",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 13.466
+  },
+  {
+    "id": "concat.underwater",
+    "name": "Underwater",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.vaporwave",
+    "name": "Vaporwave",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 16.838
+  },
+  {
+    "id": "concat.vhs",
+    "name": "VHS",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 17.384
+  },
+  {
+    "id": "concat.vibrance",
+    "name": "Vibrance",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 9.706
+  },
+  {
+    "id": "concat.vignette",
+    "name": "Vignette",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 5.537
+  },
+  {
+    "id": "concat.vintage",
+    "name": "Vintage",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.901
+  },
+  {
+    "id": "concat.vinyl",
+    "name": "Vinyl",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.vivid",
+    "name": "Vivid",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 17.6
+  },
+  {
+    "id": "concat.warm",
+    "name": "Warm",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 11.15
+  },
+  {
+    "id": "concat.whip-pan",
+    "name": "Whip Pan",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 58.952
+  },
+  {
+    "id": "concat.whisper",
+    "name": "Whisper",
+    "kind": "audio",
+    "mode": "audio-illustration"
+  },
+  {
+    "id": "concat.white-balance",
+    "name": "White Balance",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 12.421
+  },
+  {
+    "id": "concat.winter-cool",
+    "name": "Winter Cool",
+    "kind": "filter",
+    "mode": "shader",
+    "visual_delta": 18.385
+  },
+  {
+    "id": "concat.zoom-blur",
+    "name": "Zoom Blur",
+    "kind": "effect",
+    "mode": "shader",
+    "visual_delta": 26.313
+  },
+  {
+    "id": "concat.zoom-blur-transition",
+    "name": "Zoom Blur",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 53.445
+  },
+  {
+    "id": "concat.zoom-transition",
+    "name": "Zoom",
+    "kind": "transition",
+    "mode": "shader",
+    "visual_delta": 49.253
+  },
+  {
+    "id": "body.blur",
+    "name": "Blur background",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.pop",
+    "name": "Colour pop",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.spot",
+    "name": "Spotlight",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.neon",
+    "name": "Neon outline",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.aura",
+    "name": "Aura",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.lines",
+    "name": "Glow lines",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.dream",
+    "name": "Dream",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.trippy",
+    "name": "Trippy",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.glitch",
+    "name": "Glitch",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.comic",
+    "name": "Comic",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.emberglow",
+    "name": "Ember glow",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.velvetlight",
+    "name": "Velvet light",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.auroraperson",
+    "name": "Aurora hero",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.velocityhero",
+    "name": "Velocity hero",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.prismglass",
+    "name": "Prism glass",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.focusstory",
+    "name": "Focus story",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.subjectgaussian",
+    "name": "Gaussian body blur",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.subjectmosaic",
+    "name": "Body mosaic",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.phantomsilhouette",
+    "name": "Phantom silhouette",
+    "kind": "body",
+    "mode": "body-illustration"
+  },
+  {
+    "id": "body.backgroundswing",
+    "name": "Background swing",
+    "kind": "body",
+    "mode": "body-illustration"
+  }
+]

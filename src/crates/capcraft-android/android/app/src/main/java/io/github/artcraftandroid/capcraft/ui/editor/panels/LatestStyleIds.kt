@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor.panels
 
-/** Beta.21 portrait-preview styles first, then previous additions. */
+/** Beta.22 additions first, then previous releases. */
 internal object LatestStyleIds {
     val ids = setOf(
+        "capcraft.rainbow-glitter-drift", "capcraft.snow-glass-swirl", "capcraft.glare-rose-cross", "capcraft.sweeping-gold-curves",
+        "capcraft.starlight-edge-refraction", "capcraft.drifting-frost-glass", "capcraft.switchback-spatial-trail", "capcraft.radial-shake-surround",
+        "capcraft.prism-lens-smear", "capcraft.folded-glass-slide", "capcraft.prismatic-inset-panels", "capcraft.chroma-pixel-crease",
+        "capcraft.signal-ripple-tear", "capcraft.analog-dust-flicker", "capcraft.liquid-pigment-flow", "capcraft.cel-pulse-outline",
+        "capcraft.rosewood-editorial", "capcraft.jade-matte-film", "capcraft.prismatic-fold-reveal", "capcraft.star-shutter-reveal",
         "capcraft.petal-spin-macro", "capcraft.diamond-rain-prism", "capcraft.stage-spotlight-pair", "capcraft.gold-dust-vortex",
         "capcraft.cinema-rain-reflection", "capcraft.satin-ribbon-bloom", "capcraft.lens-iris-bokeh", "capcraft.prism-rainbow-halo",
         "capcraft.magnifier-wave-pass", "capcraft.focal-tilt-strips", "capcraft.inward-shutter-curtain", "capcraft.diagonal-drift-echo",

@@ -7,6 +7,7 @@ capcraft.air,audio,Air,Tone,src/crates/concat-effects/packages/capcraft.air/effe
 capcraft.alien,audio,Alien,Voice,src/crates/concat-effects/packages/capcraft.alien/effect.toml,source present; not Android-verified
 capcraft.amber-silver-film,filter,Amber Silver Film,Film,src/crates/concat-effects/packages/capcraft.amber-silver-film/effect.toml,source present; not Android-verified
 capcraft.analog-cream,filter,Analog Cream,Retro,src/crates/concat-effects/packages/capcraft.analog-cream/effect.toml,host shader render + 3 pinned probes passed; Android unverified
+capcraft.analog-dust-flicker,effect,Analog Dust Flicker,Retro,src/crates/concat-effects/packages/capcraft.analog-dust-flicker/effect.toml,source present; not Android-verified
 capcraft.analog-projector,effect,Analog Projector,Film,src/crates/concat-effects/packages/capcraft.analog-projector/effect.toml,source present; not Android-verified
 capcraft.analog-rgb-roller,effect,Analog RGB Roller,Glitch,src/crates/concat-effects/packages/capcraft.analog-rgb-roller/effect.toml,source present; not Android-verified
 capcraft.anamorphic-bars,effect,Anamorphic Bars,Lens,src/crates/concat-effects/packages/capcraft.anamorphic-bars/effect.toml,host WGSL render and fixtures passed; not Android-verified
@@ -57,11 +58,13 @@ capcraft.cafe-amber,filter,Cafe Amber,Life,src/crates/concat-effects/packages/ca
 capcraft.camera-shake,transition,Camera Shake,Camera,src/crates/concat-effects/packages/capcraft.camera-shake/effect.toml,source present; not Android-verified
 capcraft.carousel-panels,effect,Carousel Panels,Split,src/crates/concat-effects/packages/capcraft.carousel-panels/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.cave,audio,Cave,Space,src/crates/concat-effects/packages/capcraft.cave/effect.toml,source present; not Android-verified
+capcraft.cel-pulse-outline,effect,Cel Pulse Outline,Comics,src/crates/concat-effects/packages/capcraft.cel-pulse-outline/effect.toml,source present; not Android-verified
 capcraft.channel-tiles,effect,Channel Tiles,Glitch,src/crates/concat-effects/packages/capcraft.channel-tiles/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.checker-flip,transition,Checker Flip,Distort,src/crates/concat-effects/packages/capcraft.checker-flip/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.cherry-blossom,effect,Cherry Blossom,Nature,src/crates/concat-effects/packages/capcraft.cherry-blossom/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.cherry-chrome,filter,Cherry Chrome,Portrait,src/crates/concat-effects/packages/capcraft.cherry-chrome/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.chorus,audio,Chorus,Tone,src/crates/concat-effects/packages/capcraft.chorus/effect.toml,source present; not Android-verified
+capcraft.chroma-pixel-crease,effect,Chroma Pixel Crease,Glitch,src/crates/concat-effects/packages/capcraft.chroma-pixel-crease/effect.toml,source present; not Android-verified
 capcraft.chromatic-shear,effect,Chromatic Shear,Glitch,src/crates/concat-effects/packages/capcraft.chromatic-shear/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.cinema-rain-reflection,effect,Cinema Rain Reflection,Nature,src/crates/concat-effects/packages/capcraft.cinema-rain-reflection/effect.toml,source present; not Android-verified
 capcraft.cinematic-highlight-shoulder,filter,HDR Tone Detail,Cinema,src/crates/concat-effects/packages/capcraft.cinematic-highlight-shoulder/effect.toml,source present; not Android-verified
@@ -109,6 +112,7 @@ capcraft.doors,transition,Doors,Wipe,src/crates/concat-effects/packages/capcraft
 capcraft.double-exposure,effect,Double Exposure,Lens,src/crates/concat-effects/packages/capcraft.double-exposure/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.dream,audio,Dream,Space,src/crates/concat-effects/packages/capcraft.dream/effect.toml,source present; not Android-verified
 capcraft.dreamy,effect,Dreamy,Dreamy,src/crates/concat-effects/packages/capcraft.dreamy/effect.toml,source present; not Android-verified
+capcraft.drifting-frost-glass,effect,Drifting Frost Glass,Lens,src/crates/concat-effects/packages/capcraft.drifting-frost-glass/effect.toml,source present; not Android-verified
 capcraft.dual-axis-punch,effect,Dual Axis Punch,Motion,src/crates/concat-effects/packages/capcraft.dual-axis-punch/effect.toml,source present; not Android-verified
 capcraft.dust-motes,effect,Dust Motes,Nature,src/crates/concat-effects/packages/capcraft.dust-motes/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.echo-fan,effect,Echo Fan,Motion,src/crates/concat-effects/packages/capcraft.echo-fan/effect.toml,host shader smoke + 4 fixture probes passed; Android unverified
@@ -144,12 +148,14 @@ capcraft.focus-band,effect,Focus Band,Blur,src/crates/concat-effects/packages/ca
 capcraft.focus-pull-cut,transition,Focus Pull Cut,Blend,src/crates/concat-effects/packages/capcraft.focus-pull-cut/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.focus-rack,effect,Focus Rack,Blur,src/crates/concat-effects/packages/capcraft.focus-rack/effect.toml,source present; not Android-verified
 capcraft.folded-card,effect,Folded Card,Distort,src/crates/concat-effects/packages/capcraft.folded-card/effect.toml,host WGSL render and fixtures passed; not Android-verified
+capcraft.folded-glass-slide,effect,Folded Glass Slide,Distort,src/crates/concat-effects/packages/capcraft.folded-glass-slide/effect.toml,source present; not Android-verified
 capcraft.folding-fan,effect,Folding Fan,Distort,src/crates/concat-effects/packages/capcraft.folding-fan/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.forest,filter,Forest,Scenery,src/crates/concat-effects/packages/capcraft.forest/effect.toml,source present; not Android-verified
 capcraft.frame-stack,effect,Frame Stack,Split,src/crates/concat-effects/packages/capcraft.frame-stack/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.fresh-air,filter,Fresh Air,Everyday,src/crates/concat-effects/packages/capcraft.fresh-air/effect.toml,source present; not Android-verified
 capcraft.ghost,audio,Ghost,Voice,src/crates/concat-effects/packages/capcraft.ghost/effect.toml,source present; not Android-verified
 capcraft.glare-band-cut,transition,Glare Sweep II,Light,src/crates/concat-effects/packages/capcraft.glare-band-cut/effect.toml,source present; not Android-verified
+capcraft.glare-rose-cross,effect,Rose Cross Glare,Light,src/crates/concat-effects/packages/capcraft.glare-rose-cross/effect.toml,source present; not Android-verified
 capcraft.glass-bricks,effect,Glass Bricks,Lens,src/crates/concat-effects/packages/capcraft.glass-bricks/effect.toml,source present; not Android-verified
 capcraft.glitch,effect,Glitch,Distort,src/crates/concat-effects/packages/capcraft.glitch/effect.toml,source present; not Android-verified
 capcraft.glitch-analog-latch,effect,Analog Latch,Glitch,src/crates/concat-effects/packages/capcraft.glitch-analog-latch/effect.toml,source present; not Android-verified
@@ -183,6 +189,7 @@ capcraft.iris-in,effect,Iris In,Intro & Outro,src/crates/concat-effects/packages
 capcraft.iris-out,effect,Iris Out,Intro & Outro,src/crates/concat-effects/packages/capcraft.iris-out/effect.toml,source present; not Android-verified
 capcraft.iris-silver,filter,Iris Silver,Mono,src/crates/concat-effects/packages/capcraft.iris-silver/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.ivory-lift,filter,Ivory Lift,Portrait,src/crates/concat-effects/packages/capcraft.ivory-lift/effect.toml,host shader render + 3 pinned probes passed; Android unverified
+capcraft.jade-matte-film,filter,Jade Matte Film,Film,src/crates/concat-effects/packages/capcraft.jade-matte-film/effect.toml,source present; not Android-verified
 capcraft.kaleido-fold-cut,transition,Kaleido Fold Cut,Distort,src/crates/concat-effects/packages/capcraft.kaleido-fold-cut/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.kaleidoscope,effect,Kaleidoscope,Split,src/crates/concat-effects/packages/capcraft.kaleidoscope/effect.toml,source present; not Android-verified
 capcraft.kid,audio,Kid,Voice,src/crates/concat-effects/packages/capcraft.kid/effect.toml,source present; not Android-verified
@@ -201,6 +208,7 @@ capcraft.light-vortex,effect,Light Vortex,Light,src/crates/concat-effects/packag
 capcraft.lightning-field,effect,Lightning Field,Space,src/crates/concat-effects/packages/capcraft.lightning-field/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.linen-print,effect,Linen Print,Texture,src/crates/concat-effects/packages/capcraft.linen-print/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.liquid-metal,effect,Liquid Metal,Texture,src/crates/concat-effects/packages/capcraft.liquid-metal/effect.toml,host WGSL render and fixtures passed; not Android-verified
+capcraft.liquid-pigment-flow,effect,Liquid Pigment Flow,Texture,src/crates/concat-effects/packages/capcraft.liquid-pigment-flow/effect.toml,source present; not Android-verified
 capcraft.liquid-swirl,effect,Liquid Swirl,Distort,src/crates/concat-effects/packages/capcraft.liquid-swirl/effect.toml,source present; not Android-verified
 capcraft.long-exposure-rays,effect,Long Exposure Rays,Light,src/crates/concat-effects/packages/capcraft.long-exposure-rays/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.luma-dissolve,transition,Luma Dissolve,Basic,src/crates/concat-effects/packages/capcraft.luma-dissolve/effect.toml,host shader render + 3 pinned probes passed; Android unverified
@@ -276,18 +284,23 @@ capcraft.polarized-glass,effect,Polarized Glass,Lens,src/crates/concat-effects/p
 capcraft.porcelain,filter,Porcelain,Portrait,src/crates/concat-effects/packages/capcraft.porcelain/effect.toml,source present; not Android-verified
 capcraft.portrait-poster-tiles,effect,Portrait Poster Tiles,Split,src/crates/concat-effects/packages/capcraft.portrait-poster-tiles/effect.toml,source present; not Android-verified
 capcraft.prism-dolly,effect,Prism Dolly,Zoom,src/crates/concat-effects/packages/capcraft.prism-dolly/effect.toml,source present; not Android-verified
+capcraft.prism-lens-smear,effect,Prism Lens Smear,Blur,src/crates/concat-effects/packages/capcraft.prism-lens-smear/effect.toml,source present; not Android-verified
 capcraft.prism-rainbow-halo,effect,Prism Rainbow Halo,Lens,src/crates/concat-effects/packages/capcraft.prism-rainbow-halo/effect.toml,source present; not Android-verified
 capcraft.prism-scan,effect,Prism Scan,Distort,src/crates/concat-effects/packages/capcraft.prism-scan/effect.toml,host shader render + five fixture probes passed; Android unverified
+capcraft.prismatic-fold-reveal,transition,Prismatic Fold Reveal,Wipe,src/crates/concat-effects/packages/capcraft.prismatic-fold-reveal/effect.toml,source present; not Android-verified
 capcraft.prismatic-halo,effect,Prismatic Halo,Sparkle,src/crates/concat-effects/packages/capcraft.prismatic-halo/effect.toml,host WGSL render and fixtures passed; not Android-verified
+capcraft.prismatic-inset-panels,effect,Prismatic Inset Panels,Split,src/crates/concat-effects/packages/capcraft.prismatic-inset-panels/effect.toml,source present; not Android-verified
 capcraft.prismatic-shift,transition,Prismatic Shift,Glitch,src/crates/concat-effects/packages/capcraft.prismatic-shift/effect.toml,host WebGPU smoke test; Android unverified
 capcraft.pull-in,transition,Pull In,Zoom,src/crates/concat-effects/packages/capcraft.pull-in/effect.toml,source present; not Android-verified
 capcraft.pulse,effect,Pulse,Motion,src/crates/concat-effects/packages/capcraft.pulse/effect.toml,source present; not Android-verified
 capcraft.pulse-exposure,transition,Pulse Exposure,Basic,src/crates/concat-effects/packages/capcraft.pulse-exposure/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.pulse-ring,effect,Pulse Ring,Motion,src/crates/concat-effects/packages/capcraft.pulse-ring/effect.toml,host shader smoke + 4 fixture probes passed; Android unverified
+capcraft.radial-shake-surround,effect,Radial Shake Surround,Motion,src/crates/concat-effects/packages/capcraft.radial-shake-surround/effect.toml,source present; not Android-verified
 capcraft.radial-shutter,effect,Radial Shutter,Motion,src/crates/concat-effects/packages/capcraft.radial-shutter/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.rain,effect,Rain,Nature,src/crates/concat-effects/packages/capcraft.rain/effect.toml,source present; not Android-verified
 capcraft.rain-window-rivulets,effect,Rain Window Rivulets,Nature,src/crates/concat-effects/packages/capcraft.rain-window-rivulets/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.rainbow,effect,Rainbow,Stylize,src/crates/concat-effects/packages/capcraft.rainbow/effect.toml,source present; not Android-verified
+capcraft.rainbow-glitter-drift,effect,Rainbow Glitter Drift,Sparkle,src/crates/concat-effects/packages/capcraft.rainbow-glitter-drift/effect.toml,source present; not Android-verified
 capcraft.rainbow-oil-film,effect,Rainbow Oil Film,Texture,src/crates/concat-effects/packages/capcraft.rainbow-oil-film/effect.toml,source present; not Android-verified
 capcraft.rainbow-prism-slice,effect,Rainbow Prism Slice,Lens,src/crates/concat-effects/packages/capcraft.rainbow-prism-slice/effect.toml,source present; not Android-verified
 capcraft.rainbow-sunburst,effect,Rainbow Sunburst,Party,src/crates/concat-effects/packages/capcraft.rainbow-sunburst/effect.toml,host WGSL render and fixtures passed; not Android-verified
@@ -313,6 +326,7 @@ capcraft.rose-confetti,effect,Rose Confetti,Love,src/crates/concat-effects/packa
 capcraft.rose-leak-dissolve,transition,Rose Light Leak Cut,Light,src/crates/concat-effects/packages/capcraft.rose-leak-dissolve/effect.toml,source present; not Android-verified
 capcraft.rose-light-leak,effect,Rose Light Leak,Light,src/crates/concat-effects/packages/capcraft.rose-light-leak/effect.toml,source present; not Android-verified
 capcraft.rose-matte,filter,Rose Matte,Portrait,src/crates/concat-effects/packages/capcraft.rose-matte/effect.toml,host WebGPU smoke test; Android unverified
+capcraft.rosewood-editorial,filter,Rosewood Editorial,Cinema,src/crates/concat-effects/packages/capcraft.rosewood-editorial/effect.toml,source present; not Android-verified
 capcraft.rubber-frame,effect,Rubber Frame,Distort,src/crates/concat-effects/packages/capcraft.rubber-frame/effect.toml,source present; not Android-verified
 capcraft.ruby-night,filter,Ruby Night,Night,src/crates/concat-effects/packages/capcraft.ruby-night/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.sakura-petal-shadows,effect,Sakura Petal Shadows,Nature,src/crates/concat-effects/packages/capcraft.sakura-petal-shadows/effect.toml,source present; not Android-verified
@@ -337,6 +351,7 @@ capcraft.shutter-vector-blur,effect,Shutter Vector Blur,Blur,src/crates/concat-e
 capcraft.signal-broken-mirror,effect,Signal Broken Mirror,Glitch,src/crates/concat-effects/packages/capcraft.signal-broken-mirror/effect.toml,source present; not Android-verified
 capcraft.signal-lock,effect,Signal Lock,Screen,src/crates/concat-effects/packages/capcraft.signal-lock/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.signal-matrix,effect,Signal Matrix,Screen,src/crates/concat-effects/packages/capcraft.signal-matrix/effect.toml,source present; not Android-verified
+capcraft.signal-ripple-tear,effect,Signal Ripple Tear,Glitch,src/crates/concat-effects/packages/capcraft.signal-ripple-tear/effect.toml,source present; not Android-verified
 capcraft.signal-snow,effect,Signal Snow,Screen,src/crates/concat-effects/packages/capcraft.signal-snow/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.silk-wave,effect,Silk Wave,Dreamy,src/crates/concat-effects/packages/capcraft.silk-wave/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.silver-noir-crisp,filter,Black & White Silver,Mono,src/crates/concat-effects/packages/capcraft.silver-noir-crisp/effect.toml,source present; not Android-verified
@@ -344,6 +359,7 @@ capcraft.silver-rain,filter,Silver Rain,Mono,src/crates/concat-effects/packages/
 capcraft.sliced-mirror,effect,Sliced Mirror,Split,src/crates/concat-effects/packages/capcraft.sliced-mirror/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.slow-negative-dissolve,transition,Negative Pulse Cut,Light,src/crates/concat-effects/packages/capcraft.slow-negative-dissolve/effect.toml,source present; not Android-verified
 capcraft.snow,effect,Snow,Nature,src/crates/concat-effects/packages/capcraft.snow/effect.toml,source present; not Android-verified
+capcraft.snow-glass-swirl,effect,Snow Glass Swirl,Nature,src/crates/concat-effects/packages/capcraft.snow-glass-swirl/effect.toml,source present; not Android-verified
 capcraft.soft-day,filter,Soft Day,Everyday,src/crates/concat-effects/packages/capcraft.soft-day/effect.toml,source present; not Android-verified
 capcraft.soft-focus-swap,transition,Soft Focus Swap,Blend,src/crates/concat-effects/packages/capcraft.soft-focus-swap/effect.toml,host shader render + 3 pinned probes passed; Android unverified
 capcraft.soft-glare-sweep,effect,Soft Glare Sweep,Light,src/crates/concat-effects/packages/capcraft.soft-glare-sweep/effect.toml,source present; not Android-verified
@@ -370,6 +386,8 @@ capcraft.stage-spotlight-pair,effect,Stage Spotlight Pair,Light,src/crates/conca
 capcraft.stained-pigment,effect,Stained Pigment,Texture,src/crates/concat-effects/packages/capcraft.stained-pigment/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.star,transition,Star,Mask,src/crates/concat-effects/packages/capcraft.star/effect.toml,source present; not Android-verified
 capcraft.star-glints,effect,Star Glints,Sparkle,src/crates/concat-effects/packages/capcraft.star-glints/effect.toml,host WGSL render and fixtures passed; not Android-verified
+capcraft.star-shutter-reveal,transition,Star Shutter Reveal,Zoom,src/crates/concat-effects/packages/capcraft.star-shutter-reveal/effect.toml,source present; not Android-verified
+capcraft.starlight-edge-refraction,effect,Starlight Edge Refraction,Lens,src/crates/concat-effects/packages/capcraft.starlight-edge-refraction/effect.toml,source present; not Android-verified
 capcraft.step-panels,effect,Step Panels,Split,src/crates/concat-effects/packages/capcraft.step-panels/effect.toml,source present; not Android-verified
 capcraft.storm-bolt,effect,Storm Bolt,Nature,src/crates/concat-effects/packages/capcraft.storm-bolt/effect.toml,host shader smoke passed; Android unverified
 capcraft.storm-cloud,filter,Storm Cloud,Cinema,src/crates/concat-effects/packages/capcraft.storm-cloud/effect.toml,host shader render + 3 pinned probes passed; Android unverified
@@ -384,8 +402,10 @@ capcraft.summer-98,filter,Summer '98,Retro,src/crates/concat-effects/packages/ca
 capcraft.sunbeam-dust,effect,Sunbeam Dust,Light,src/crates/concat-effects/packages/capcraft.sunbeam-dust/effect.toml,host WGSL render and fixtures passed; not Android-verified
 capcraft.sunset-glow,filter,Sunset Glow,Scenery,src/crates/concat-effects/packages/capcraft.sunset-glow/effect.toml,source present; not Android-verified
 capcraft.sunset-slat,effect,Sunset Slat,Light,src/crates/concat-effects/packages/capcraft.sunset-slat/effect.toml,source present; not Android-verified
+capcraft.sweeping-gold-curves,effect,Sweeping Gold Curves,Light,src/crates/concat-effects/packages/capcraft.sweeping-gold-curves/effect.toml,source present; not Android-verified
 capcraft.swing,effect,Swing,Motion,src/crates/concat-effects/packages/capcraft.swing/effect.toml,source present; not Android-verified
 capcraft.swing-cut,transition,Swing,Camera,src/crates/concat-effects/packages/capcraft.swing-cut/effect.toml,source present; not Android-verified
+capcraft.switchback-spatial-trail,effect,Switchback Spatial Trail,Motion,src/crates/concat-effects/packages/capcraft.switchback-spatial-trail/effect.toml,source present; not Android-verified
 capcraft.teal-orange-soft,filter,Teal Orange Soft,Cinema,src/crates/concat-effects/packages/capcraft.teal-orange-soft/effect.toml,source present; not Android-verified
 capcraft.teal-rose-editorial,filter,Teal Rose Editorial,Cinema,src/crates/concat-effects/packages/capcraft.teal-rose-editorial/effect.toml,source present; not Android-verified
 capcraft.text-curve,effect,Curved Text,Text,src/crates/concat-effects/packages/capcraft.text-curve/effect.toml,source present; not Android-verified
