@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "file": "/assets/screenshots/home-android.webp",
+    "caption": "Home screen • actual Android x86 emulator",
+    "version": "0.0.8-beta.24"
+  },
+  {
+    "file": "/assets/screenshots/timeline-android.webp",
+    "caption": "Timeline editor with imported test image • actual Android x86 emulator",
+    "version": "0.0.8-beta.24"
+  },
+  {
+    "file": "/assets/screenshots/effects-android.webp",
+    "caption": "Effect library and real covers • actual Android x86 emulator",
+    "version": "0.0.8-beta.24"
+  },
+  {
+    "file": "/assets/screenshots/preset-android.webp",
+    "caption": "Saved effect preset applied to test image • actual Android x86 emulator",
+    "version": "0.0.8-beta.24"
+  }
+]

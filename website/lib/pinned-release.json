@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "0.0.8-beta.23",
-  "versionCode": 8232,
-  "size": 91658210,
-  "sha256": "73a1568a82e8c04722a1a93cca41c1bf37369613ec3780b883c31e93b71ad12e",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.23/EmoCut-Studio-0.0.8-beta.23-Signed.apk",
-  "notes": "• Offline editable project backup and restore (new independent draft; validated ZIP)\n• Audio ducking: measured audio energy, preview and undoable music volume keyframes\n• Named custom effect/filter presets, Recent and ranked search\n• 587 original presets + 20 mask-based body looks; 607 covers and 348 animated previews retained\n• Same permanent app identity and signing certificate"
+  "versionName": "0.0.8-beta.24",
+  "versionCode": 8242,
+  "size": 91760610,
+  "sha256": "1eddb9b02edbb24fdfa371baa5c3702d6dad2d071b28a897fee6cf59f922d9d2",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.24/EmoCut-Studio-0.0.8-beta.24-Signed.apk",
+  "notes": "• Smart Quiet Trim: trim quiet audio edges with measured review\n• Composition guides for social video framing"
 }

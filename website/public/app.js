@@ -9,7 +9,7 @@ function show(r) {
   $('size').textContent=size(r.size);
   $('file-hash').textContent=r.sha256;
   $('cert-hash').textContent=r.certificateSha256;
-  $('release-state').textContent=r.status==='live'?'Latest published release metadata checked':'Saved beta.23 release · live check unavailable';
+  $('release-state').textContent=r.status==='live'?'Latest published release metadata checked':'Saved beta.24 release · live check unavailable';
   $('release-state').dataset.status=r.status;
   $('download-main').href='/api/download?v='+encodeURIComponent(r.versionName);
   $('official-release').href='https://github.com/sacredmod1-creator/Capcut/releases/tag/emocut-v'+r.versionName;
@@ -17,7 +17,7 @@ function show(r) {
   $('whats-new').replaceChildren(...entries.map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));
 }
 fetch('/api/latest',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Unavailable'); return r.json()}).then(show).catch(()=>{
-  $('release-state').textContent='Saved beta.23 release · live check unavailable';
+  $('release-state').textContent='Saved beta.24 release · live check unavailable';
   $('release-state').dataset.status='pinned';
 });
 $('copy-hash').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('file-hash').textContent);$('copy-result').textContent='Copied';}catch{$('copy-result').textContent='Select the checksum to copy it.'}});

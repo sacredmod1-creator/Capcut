@@ -17,17 +17,17 @@ Official docs: [Vercel monorepo root directory](https://vercel.com/docs/monorepo
 
 `GET /api/latest` checks **only** the fixed repository's published latest release API. It validates the release tag, exact APK and manifest filenames and URLs, uploaded asset state, public GitHub SHA-256 asset digests and sizes, expected Android package/ABI/signing certificate fingerprint, numeric version code and minimum pinned version. The manifest is bounded, hashed against its GitHub asset digest, and only explicitly recognized HTTPS GitHub release asset hosts may receive a redirect. APK bytes never transit Vercel. The APK fingerprint shown by the website is the signature identity verified by the release pipeline and recorded in the manifest, not a fresh APK signature computation by the site. The installed app and Android also check signing identity during installation; the user may verify the listed complete-file checksum independently.
 
-The previously verified, signed beta.23 artifact is bundled as pinned release metadata only (91,658,210 bytes, version code 8232). On an upstream network error, invalid metadata, or API rate limit, the response says `status: "pinned"`; the page says the live check is unavailable and displays the saved release, never calling it latest. A JS-disabled or API-unreachable page still has an official pinned APK link. Live responses are cached for five minutes; offline responses for 30 seconds, and the function has a bounded lookup timeout. No APK bytes or GitHub credentials are embedded.
+The previously verified, signed beta.24 artifact is bundled as pinned release metadata only (91,760,610 bytes, version code 8242). On an upstream network error, invalid metadata, or API rate limit, the response says `status: "pinned"`; the page says the live check is unavailable and displays the saved release, never calling it latest. A JS-disabled or API-unreachable page still has an official pinned APK link. Live responses are cached for five minutes; offline responses for 30 seconds, and the function has a bounded lookup timeout. No APK bytes or GitHub credentials are embedded.
 
 `GET /api/download?v=<versionName>` redirects directly to the fixed verified GitHub release URL using HTTP 302. The optional exact version name matches the version displayed before clicking; stale version mismatch returns 409 rather than silently choosing another release. Other query parameters, duplicate versions and non-GET/HEAD methods are refused. There is no arbitrary URL input.
 
 ## Verified screenshot proof
 
-No real new Android screenshots are bundled by default. To add **actual device screenshots**, put the authorized captures in `public/assets/screenshots/`, with lowercase/hyphen filenames ending in .png, .jpg, or .webp. Do not include personal project media without permission. Add version and an honest descriptive caption in `public/screenshots.json`:
+Four verified Android x86 emulator screenshots from beta.24 are bundled (CI run 53035723314, synthetic test image, not physical-device performance proof). To add more **actual device screenshots**, put the authorized captures in `public/assets/screenshots/`, with lowercase/hyphen filenames ending in .png, .jpg, or .webp. Do not include personal project media without permission. Add version and an honest descriptive caption in `public/screenshots.json`:
 
 ```json
 [
-  {"file":"/assets/screenshots/editor-device.png","caption":"Native timeline editor on Android","version":"0.0.8-beta.23"}
+  {"file":"/assets/screenshots/timeline-android.webp","caption":"Timeline editor with imported test image • actual Android x86 emulator","version":"0.0.8-beta.24"}
 ]
 ```
 
