@@ -8,7 +8,8 @@ APP=ROOT/"src/crates/capcraft-android/android/app"
 MAIN=APP/"src/main";PKG=MAIN/"java/io/github/artcraftandroid/capcraft"
 THEME=(PKG/"ui/Theme.kt").read_text()
 HOME=(PKG/"ui/home/HomeScreen.kt").read_text()
-COLORS=dict(re.findall(r"val (\w+) = Color\(0xFF([0-9A-F]{6})\)",THEME))
+COLORS=dict(re.findall(r"val (\w+) = Color\(0xFF([0-9A-F]{6})\)",THEME.split("object HomePalette",1)[0]))
+HOME_COLORS=dict(re.findall(r"val (\w+) = Color\(0xFF([0-9A-F]{6})\)",THEME.split("object HomePalette",1)[1]))
 def luminance(h):
     x=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return sum((v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4)*f for v,f in zip(x,(.2126,.7152,.0722)))
@@ -19,7 +20,7 @@ def sample_size(w,h):
     n=1
     while max(w,h)>256*n and n<1<<24:n*=2
     return n
-class GraphiteUI(unittest.TestCase):
+class DaylightUI(unittest.TestCase):
     def test_primary_and_semantic_text_contrast(self):
         for fg,bg in [("Text","Black"),("TextSecondary","Black"),("TextTertiary","Card"),("Text","Panel"),
                       ("OnAccent","Accent"),("Accent","Card"),("Text","TextClip"),("Text","CaptionClip"),
@@ -27,25 +28,60 @@ class GraphiteUI(unittest.TestCase):
             value=ratio(fg,bg)
             self.assertGreaterEqual(value,4.5,(fg,bg,value))
             print(f"{fg}/{bg}: {value:.2f}:1")
-    def test_graphite_surfaces_and_no_hero_canvas(self):
+    def test_editor_dark_home_light_no_hero_canvas(self):
         for name in ("Black","Chrome","Panel","Card","CardPressed","Divider","EditorTop","Timeline","DockBack"):
             rgb=COLORS[name];channels=[int(rgb[i:i+2],16) for i in (0,2,4)]
             self.assertLessEqual(max(channels)-min(channels),12,name)
         self.assertIn("SolidColor(Accent)",THEME)
         self.assertIn("SolidColor(Card)",THEME)
-        self.assertIn("private val GraphiteScheme",THEME)
+        self.assertIn("private val EditorScheme",THEME)
+        self.assertIn("private val HomeScheme = lightColorScheme(",THEME)
+        self.assertGreater(luminance(HOME_COLORS["Background"]),.9)
+        self.assertLess(luminance(COLORS["Black"]),.02)
+        for fg,bg in (("Ink","Background"),("Muted","Background"),("Muted","Tile"),("Accent","HeroTop"),("ActionInk","ActionFill"),("Accent","HeroBottom")):
+            lo,hi=sorted([luminance(HOME_COLORS[fg]),luminance(HOME_COLORS[bg])]);v=(hi+.05)/(lo+.05)
+            self.assertGreaterEqual(v,4.5,(fg,bg,v))
+            print(f"Home {fg}/{bg}: {v:.2f}:1")
         self.assertNotIn("HeroArt(",HOME)
         self.assertNotIn("Canvas(",HOME)
         self.assertNotIn("isSystemInDarkTheme",HOME)
         self.assertIn("DisposableEffect(activity)",HOME)
     def test_home_actions_remain_connected(self):
-        for marker in ['CreateCard("New video"','CreateCard("Edit photo"','onShortcut(s)','items(projects.take(12)',
-                       'CreatorTemplateHub(onUse','onOpenCreator = { tab = 1 }','ProjectsTab(','MeTab(','SettingRow("AI Connection"']:
+        for marker in ['Text("New project"', 'onShortcut(tool)', 'items(projects.take(12)',
+                       'CreatorTemplateHub(onUse','onOpenCreator = { tab = 1 }','ProjectsTab(','MeTab(',
+                       '4 -> StudioTab', 'SettingRow("AI Connection"', '"photo" -> photoEditor()',
+                       'fun newVideo() = pick(io.github.artcraftandroid.capcraft.ui.common.MediaKinds.BOTH)',
+                       'else -> shortcut(s.id, s.videoOnly)','"alltools" -> allTools = true','AllToolsSheet(']:
             self.assertIn(marker,HOME)
-        self.assertIn('heightIn(min = 96.dp)',HOME)
-        self.assertIn('heightIn(min = 86.dp)',HOME)
+        self.assertIn("HOME_TOOLS.chunked(4)",HOME)
+        for tab in ("Edit","Templates","AI Studio","Projects","Me"):
+            self.assertIn('Triple("'+tab+'"',HOME)
+        self.assertIn("onMenu = { onMenu(p) }",HOME)
         self.assertIn('BottomBar(tab)',HOME)
         self.assertNotIn('latest?.let { rememberCover',HOME)
+        editor=(PKG/"ui/editor/EditorViewModel.kt").read_text()
+        for shortcut in ("autocut","retouch","enhance","captions","removebg","photo"):
+            self.assertIn('"'+shortcut+'"',editor)
+        # Inclusive mobile arithmetic: all tools have >= 65dp touch width and
+        # hero portrait stays within width; labels wrap rather than overlap.
+        for width in (320,360,400,600):
+            cell=(width-28-3*8)/4
+            self.assertGreaterEqual(cell,65)
+            photo=(width-28-8)*.56
+            self.assertLess(photo,width)
+    def test_actual_photo_credit_and_bounded_decode(self):
+        import hashlib
+        photo=MAIN/"res/drawable-nodpi/home_hero_portrait.webp"
+        self.assertTrue(photo.is_file());self.assertLess(photo.stat().st_size,120000)
+        self.assertEqual(hashlib.sha256(photo.read_bytes()).hexdigest(),"cdb0f97240887b8b13244df3bb06fa7e993a81413c1f3a4c979d162c96f2c4b2")
+        self.assertIn("withContext(Threads.thumbnails) { HeroPortrait.load(context) }",HOME)
+        self.assertIn("MAX_SIDE = 720",HOME)
+        self.assertIn("Modifier.weight(.56f).height(190.dp)",HOME)
+        self.assertIn("width(28.dp).fillMaxHeight()",HOME)
+        self.assertIn("heightIn(min = 96.dp)",HOME)
+        self.assertIn('HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit',HOME)
+        credit=MAIN/"assets/licences/HOME_HERO_PHOTO_CREDITS.md"
+        self.assertTrue(credit.is_file());self.assertIn("cottonbro studio",credit.read_text())
     def test_bounded_off_thread_project_cover(self):
         self.assertIn("MAX_SIDE = 256",HOME)
         self.assertIn("8 shl 20",HOME)

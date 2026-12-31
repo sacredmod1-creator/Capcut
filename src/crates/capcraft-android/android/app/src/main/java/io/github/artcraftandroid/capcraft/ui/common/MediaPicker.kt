@@ -1,12 +1,15 @@
 package io.github.artcraftandroid.capcraft.ui.common
 
 import android.Manifest
+import android.app.Activity
 import android.content.ContentUris
+import android.content.ContextWrapper
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.os.CancellationSignal
 import android.provider.MediaStore
 import android.util.LruCache
 import android.util.Size
@@ -45,6 +48,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,19 +62,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.artcraftandroid.capcraft.ui.Glyph
 import io.github.artcraftandroid.capcraft.ui.LucideIcons
-import io.github.artcraftandroid.capcraft.ui.Palette
 import io.github.artcraftandroid.capcraft.ui.Type
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import kotlinx.coroutines.withContext
+
+/** A dark media workspace, independent of the light home theme. */
+private object PickerColor {
+    val Surface = Color(0xFF151515)
+    val Hairline = Color(0xFF292929)
+    val Placeholder = Color(0xFF222326)
+    val Accent = Color(0xFF18D4DF)
+    val Ink = Color(0xFF071B21)
+    val Secondary = Color(0xFFB9B9C0)
+    val Disabled = Color(0xFF24484C)
+}
 
 /** What a pick may hold. */
 enum class MediaKinds { VIDEO, IMAGE, BOTH }
@@ -114,39 +140,44 @@ private class Item(val uri: Uri, val video: Boolean, val durationMs: Long, val b
 
 /** An album: its id (null for all of them), name, how many it holds, and its newest item. */
 private class Album(val id: Long?, val name: String, val count: Int, val cover: Item)
-
-private val thumbs = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
-    override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+private class MediaCatalog(val all:List<Item>) {
+    val videos=all.filter{it.video}
+    val photos=all.filter{!it.video}
+    val allBuckets=all.groupBy{it.bucketId}
+    val videoBuckets=videos.groupBy{it.bucketId}
+    val photoBuckets=photos.groupBy{it.bucketId}
+    val byUri=all.associateBy{it.uri}
 }
 
-/** The leave the picker needs: all media, or (Android 14 on) the user's own choice of it. */
-private fun permissions(): Array<String> = when {
-    Build.VERSION.SDK_INT >= 34 -> arrayOf(
-        Manifest.permission.READ_MEDIA_VIDEO,
-        Manifest.permission.READ_MEDIA_IMAGES,
-        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
-    )
-    Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_IMAGES)
+private val thumbs = object : LruCache<String, Bitmap>(16 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+}
+
+/** Ask only for the requested media type(s). The OS photo picker remains an
+ * equally valid route without storage access. */
+private fun permissions(req: MediaRequest): Array<String> = when {
+    Build.VERSION.SDK_INT >= 33 -> buildList {
+        if (req.kinds != MediaKinds.IMAGE || req.onCollage != null) add(Manifest.permission.READ_MEDIA_VIDEO)
+        if (req.kinds != MediaKinds.VIDEO || req.onCollage != null) add(Manifest.permission.READ_MEDIA_IMAGES)
+        if (Build.VERSION.SDK_INT >= 34) add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+    }.toTypedArray()
     else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 }
 
-private fun canRead(context: Context): Boolean = permissions().any {
-    ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-}
+private fun permissionState(context: Context, req: MediaRequest): List<Boolean> =
+    permissions(req).map { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 
-/**
- * Whether the user let the app see only the photos and videos they chose (Android 14 on): the grid
- * then holds those alone, the ones picked for earlier projects, until they choose more.
- */
-private fun limited(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT < 34) return false
-    fun granted(permission: String) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-    return granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) &&
-        !granted(Manifest.permission.READ_MEDIA_VIDEO) && !granted(Manifest.permission.READ_MEDIA_IMAGES)
-}
+private fun canRead(context: Context, req: MediaRequest): Boolean = permissionState(context,req).any { it }
+
+/** One or more requested types are not fully granted. */
+private fun limited(context: Context, req: MediaRequest): Boolean =
+    Build.VERSION.SDK_INT >= 33 && canRead(context,req) &&
+        permissions(req).filter { it != Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED }.any {
+            ContextCompat.checkSelfPermission(context,it) != PackageManager.PERMISSION_GRANTED
+        }
 
 /** The phone's videos and pictures, newest first. */
-private fun loadMedia(context: Context): List<Item> {
+private fun loadMedia(context: Context, req: MediaRequest): List<Item> {
     val out = ArrayList<Item>()
     val projection = arrayOf(
         MediaStore.Files.FileColumns._ID,
@@ -155,17 +186,17 @@ private fun loadMedia(context: Context): List<Item> {
         MediaStore.MediaColumns.BUCKET_ID,
         MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
     )
-    val selection = "${MediaStore.Files.FileColumns.MEDIA_TYPE}=? OR ${MediaStore.Files.FileColumns.MEDIA_TYPE}=?"
-    val args = arrayOf(
-        MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString(),
-        MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString(),
-    )
+    val args = buildList {
+        if (req.kinds != MediaKinds.VIDEO || req.onCollage != null) add(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
+        if (req.kinds != MediaKinds.IMAGE || req.onCollage != null) add(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
+    }.toTypedArray()
+    val selection = args.joinToString(" OR ") { "${MediaStore.Files.FileColumns.MEDIA_TYPE}=?" }
     context.contentResolver.query(
         MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
         projection,
         selection,
         args,
-        "${MediaStore.MediaColumns.DATE_ADDED} DESC",
+        "${MediaStore.MediaColumns.DATE_ADDED} DESC, ${MediaStore.Files.FileColumns._ID} DESC",
     )?.use { c ->
         val id = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
         val type = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MEDIA_TYPE)
@@ -200,13 +231,47 @@ private fun clock(ms: Long): String {
 fun MediaPickerHost() {
     val req = MediaPick.request ?: return
     val context = LocalContext.current
-    var allowed by remember(req) { mutableStateOf(canRead(context)) }
+    var grant by remember(req) { mutableStateOf(permissionState(context,req)) }
+    var revision by remember(req) { mutableIntStateOf(0) }
+    val allowed=grant.any { it }
+    fun refreshPermissions(force: Boolean = false) {
+        val next=permissionState(context,req)
+        if (grant!=next || force) {
+            grant=next
+            thumbs.evictAll()
+            revision++
+        }
+    }
+    val owner=LocalLifecycleOwner.current
+    // The underlying Home is light; restore its previous system-bar appearance
+    // when this dark overlay leaves. No global palette or window mode change.
+    DisposableEffect(context,req) {
+        var ctx:Context?=context
+        while(ctx is ContextWrapper && ctx !is Activity)ctx=ctx.baseContext
+        val window=(ctx as? Activity)?.window
+        val controller=window?.let{WindowCompat.getInsetsController(it,it.decorView)}
+        val previousStatus=controller?.isAppearanceLightStatusBars
+        val previousNav=controller?.isAppearanceLightNavigationBars
+        controller?.isAppearanceLightStatusBars=false
+        controller?.isAppearanceLightNavigationBars=false
+        onDispose {
+            if(previousStatus!=null)controller?.isAppearanceLightStatusBars=previousStatus
+            if(previousNav!=null)controller?.isAppearanceLightNavigationBars=previousNav
+        }
+    }
+    DisposableEffect(owner,req) {
+        val observer=LifecycleEventObserver { _,e ->
+            if(e==Lifecycle.Event.ON_RESUME)refreshPermissions(force=limited(context,req))
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
     fun finish(uris: List<Uri>) {
         MediaPick.request = null
         if (uris.isEmpty()) req.onCancel() else req.onPicked(uris)
     }
-    val many = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { finish(it) }
-    val one = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { finish(listOfNotNull(it)) }
+    val many = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { if(it.isNotEmpty()&&MediaPick.request===req)finish(it.distinct().take(50)) }
+    val one = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if(it!=null&&MediaPick.request===req)finish(listOf(it)) }
     val systemPicker: () -> Unit = {
         val type = when (req.kinds) {
             MediaKinds.VIDEO -> ActivityResultContracts.PickVisualMedia.VideoOnly
@@ -216,15 +281,56 @@ fun MediaPickerHost() {
         if (req.multiple) many.launch(PickVisualMediaRequest(type)) else one.launch(PickVisualMediaRequest(type))
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        allowed = canRead(context)
-        if (!allowed) systemPicker()
+        refreshPermissions(force=true)
     }
-    LaunchedEffect(req) { if (!allowed) ask.launch(permissions()) }
     if (allowed) {
-        MediaPickerPage(req, onClose = { finish(emptyList()) }, onDone = ::finish) { uris ->
-            MediaPick.request = null
+        MediaPickerPage(req,revision,onClose={finish(emptyList())},onDone=::finish,
+            onLibrary=systemPicker,onAccess={ask.launch(permissions(req))}){uris->
+            MediaPick.request=null
             req.onCollage?.invoke(uris)
         }
+    } else {
+        BackHandler { finish(emptyList()) }
+        Column(Modifier.fillMaxSize().background(PickerColor.Surface).statusBarsPadding().navigationBarsPadding(),
+            horizontalAlignment=Alignment.CenterHorizontally) {
+            PickerHeader("Device media",false,{finish(emptyList())},systemPicker,systemPicker)
+            Spacer(Modifier.weight(1f))
+            Glyph(LucideIcons.Image,PickerColor.Secondary,size=42.dp)
+            Spacer(Modifier.height(14.dp))
+            Text("Choose your media",style=Type.Title.copy(color=Color.White))
+            Text("Browse using Android's picker without granting gallery access.",
+                style=Type.Small.copy(color=PickerColor.Secondary),modifier=Modifier.padding(horizontal=30.dp,vertical=12.dp))
+            PickerAction("Choose from device",true,systemPicker)
+            Text("Allow gallery access",style=Type.BodyStrong.copy(color=PickerColor.Accent),
+                modifier=Modifier.clickable{ask.launch(permissions(req))}.padding(16.dp))
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun PickerHeader(name:String,expanded:Boolean,close:()->Unit,albums:()->Unit,library:()->Unit) {
+    Box(Modifier.fillMaxWidth().height(52.dp)) {
+        Box(Modifier.align(Alignment.CenterStart).size(48.dp).clickable(role=Role.Button,onClick=close),contentAlignment=Alignment.Center){
+            Glyph(LucideIcons.X,Color.White,size=22.dp,description="Close")
+        }
+        Row(Modifier.align(Alignment.Center).fillMaxWidth(.48f).clickable(role=Role.Button,onClick=albums).padding(8.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+            Text(name,style=Type.BodyStrong.copy(color=Color.White,fontSize=14.sp),maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f,fill=false))
+            Spacer(Modifier.width(4.dp))
+            Glyph(if(expanded)LucideIcons.ChevronUp else LucideIcons.ChevronDown,Color.White,size=16.dp,description="Albums")
+        }
+        Text("Library",style=Type.Small.copy(color=PickerColor.Secondary,fontSize=13.sp),
+            modifier=Modifier.align(Alignment.CenterEnd).clickable(role=Role.Button,onClick=library).padding(horizontal=15.dp,vertical=14.dp))
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(PickerColor.Hairline))
+}
+
+@Composable
+private fun PickerAction(label:String,ready:Boolean,onClick:()->Unit) {
+    Box(Modifier.height(38.dp).clip(RoundedCornerShape(6.dp)).background(if(ready)PickerColor.Accent else PickerColor.Disabled)
+        .clickable(enabled=ready,role=Role.Button,onClick=onClick).padding(horizontal=18.dp),contentAlignment=Alignment.Center) {
+        Text(label,style=Type.BodyStrong.copy(color=if(ready)PickerColor.Ink else PickerColor.Secondary,fontSize=14.sp))
     }
 }
 
@@ -235,7 +341,7 @@ fun MediaPickerHost() {
  * first choice.
  */
 @Composable
-private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (List<Uri>) -> Unit, onCollage: (List<Uri>) -> Unit) {
+private fun MediaPickerPage(req: MediaRequest, revision:Int, onClose: () -> Unit, onDone: (List<Uri>) -> Unit, onLibrary:()->Unit, onAccess:()->Unit, onCollage: (List<Uri>) -> Unit) {
     val context = LocalContext.current
     val tabs = when (req.kinds) {
         MediaKinds.VIDEO -> listOf("Videos")
@@ -245,64 +351,65 @@ private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (Lis
     var tab by remember { mutableIntStateOf(0) }
     var album by remember { mutableStateOf<Long?>(null) }
     var albums by remember { mutableStateOf(false) }
-    // read again once the user has chosen more of their media, or let the app see all of it
-    var reads by remember { mutableIntStateOf(0) }
-    var partial by remember { mutableStateOf(limited(context)) }
-    val more = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        partial = limited(context)
-        reads++
+    val partial=limited(context,req)
+    val result by produceState<Result<MediaCatalog>?>(null,req,revision) {
+        value=null
+        value=withContext(Dispatchers.IO){runCatching{MediaCatalog(loadMedia(context,req))}}
     }
-    val all by produceState<List<Item>?>(null, reads) { value = withContext(Dispatchers.IO) { runCatching { loadMedia(context) }.getOrDefault(emptyList()) } }
-    val chosen = remember { mutableStateListOf<Item>() }
-    // what the open project holds already, marked on its tiles
-    val imported = remember { MediaPick.project?.let { io.github.artcraftandroid.capcraft.engine.Media.imported(it) }.orEmpty() }
+    val catalog=result?.getOrNull()
+    val all=catalog?.all
+    val chosen = remember(req) { mutableStateListOf<Item>() }
+    // Membership is based on URI, not ephemeral object identity. Permission
+    // reselect invalidates removed items, but keeps surviving selection order.
+    LaunchedEffect(catalog) {
+        catalog?.let { media ->
+            val retained=chosen.mapNotNull{media.byUri[it.uri]}
+            chosen.clear();chosen.addAll(retained)
+        }
+    }
+    val imported by produceState(emptySet<String>(),MediaPick.project) {
+        value=withContext(Dispatchers.IO){runCatching{MediaPick.project?.let{io.github.artcraftandroid.capcraft.engine.Media.imported(it)}.orEmpty().toSet()}.getOrDefault(emptySet())}
+    }
     // a tile opened large, before it is chosen
-    var previewing by remember { mutableStateOf<Item?>(null) }
-    BackHandler { if (albums) albums = false else onClose() }
+    var previewing by remember(revision) { mutableStateOf<Item?>(null) }
+    BackHandler { if(previewing!=null) previewing=null else if (albums) albums = false else onClose() }
     val videos = tabs[tab] == "Videos"
     // the Collage tab shows photos and videos together, and picks several
     val collage = tabs[tab] == "Collage"
     val multiple = req.multiple || collage
-    val shown = all.orEmpty().filter { (collage || it.video == videos) && (album == null || it.bucketId == album) }
+    val albumItems=(if(collage)catalog?.all else if(videos)catalog?.videos else catalog?.photos).orEmpty()
+    val buckets=(if(collage)catalog?.allBuckets else if(videos)catalog?.videoBuckets else catalog?.photoBuckets).orEmpty()
+    val shown=album?.let{buckets[it].orEmpty()}?:albumItems
+    val chosenPositions=remember(chosen.toList()){chosen.mapIndexed{index,item->item.uri to index}.toMap()}
+    val validSelection=remember(catalog,chosen.toList()){chosen.mapNotNull{catalog?.byUri?.get(it.uri)}}
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF0E0E0E))
+            .background(PickerColor.Surface)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                Glyph(LucideIcons.X, Color.White, size = 24.dp, description = "Close")
-            }
-            Spacer(Modifier.width(18.dp))
-            Row(Modifier.clickable { albums = !albums }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val name = album?.let { id -> all?.firstOrNull { it.bucketId == id }?.bucket } ?: "Albums"
-                Text(name, style = Type.BodyStrong.copy(color = Color.White, fontSize = 15.sp), maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                    Glyph(if (albums) LucideIcons.ChevronUp else LucideIcons.ChevronDown, Color.Black, size = 13.dp)
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF222222)))
-        Row(Modifier.fillMaxWidth().height(46.dp)) {
+        val albumName=album?.let{id->buckets[id]?.firstOrNull()?.bucket}?.ifBlank{"Other"}?:"Recents"
+        PickerHeader(albumName,albums,onClose,{albums=!albums},onLibrary)
+        Row(Modifier.fillMaxWidth().height(43.dp)) {
             tabs.forEachIndexed { i, t ->
                 Box(Modifier.weight(1f).fillMaxSize().clickable {
-                    if (tab != i) chosen.clear()
-                    tab = i
+                    if(tab!=i) {
+                        if((tabs[tab]=="Collage")!=(t=="Collage"))chosen.clear()
+                        album=null;albums=false;tab=i
+                    }
                 }, contentAlignment = Alignment.Center) {
                     Text(
                         t,
                         style = Type.Body.copy(
-                            color = if (i == tab) Palette.Accent else Palette.TextSecondary,
+                            color = if (i == tab) PickerColor.Accent else PickerColor.Secondary,
                             fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal,
                             fontSize = 15.sp,
                         ),
                     )
-                    if (i == tab) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp).background(Palette.Accent))
+                    if (i == tab) Box(Modifier.align(Alignment.BottomCenter).width(26.dp).height(2.dp).background(PickerColor.Accent))
                 }
             }
         }
@@ -312,38 +419,44 @@ private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (Lis
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "EmoCut can see only the photos and videos you chose",
-                    style = Type.Small.copy(color = Palette.TextSecondary),
+                    "Some media is not accessible",
+                    style = Type.Small.copy(color = PickerColor.Secondary),
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     "Manage",
-                    style = Type.Small.copy(color = Palette.Accent, fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.clickable { more.launch(permissions()) }.padding(horizontal = 10.dp, vertical = 8.dp),
+                    style = Type.Small.copy(color = PickerColor.Accent, fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.clickable { onAccess() }.padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
-                all == null -> CircularProgressIndicator(color = Palette.Accent, modifier = Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp)
-                shown.isEmpty() -> Text(
-                    if (videos) "No videos" else "No photos",
-                    style = Type.Small.copy(color = Palette.TextSecondary),
-                    modifier = Modifier.align(Alignment.Center),
-                )
+                result?.isFailure==true -> Column(Modifier.align(Alignment.Center),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text("Could not load media",style=Type.BodyStrong.copy(color=Color.White))
+                    Text("Open Library to pick files safely.",style=Type.Small.copy(color=PickerColor.Secondary))
+                    Spacer(Modifier.height(12.dp));PickerAction("Open Library",true,onLibrary)
+                }
+                all == null -> CircularProgressIndicator(color = PickerColor.Accent, modifier = Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp)
+                shown.isEmpty() -> Column(Modifier.align(Alignment.Center),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Glyph(LucideIcons.Image,PickerColor.Secondary,size=34.dp)
+                    Spacer(Modifier.height(10.dp))
+                    Text(if(collage)"No media" else if(videos)"No videos" else "No photos",style=Type.BodyStrong.copy(color=Color.White))
+                    Text("Choose from Library or another album.",style=Type.Small.copy(color=PickerColor.Secondary),modifier=Modifier.padding(top=5.dp))
+                }
                 else -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(96.dp),
+                    columns = GridCells.Fixed(3),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 2.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(shown, key = { it.uri.toString() }) { item ->
-                        val place = chosen.indexOf(item)
+                        val place = chosenPositions[item.uri] ?: -1
                         Tile(item, place, imported = item.uri.toString() in imported, onOpen = { previewing = item }, onPick = {
                             when {
                                 !multiple -> onDone(listOf(item.uri))
-                                place >= 0 -> chosen.remove(item)
+                                place >= 0 -> chosen.removeAt(place)
                                 chosen.size < (if (collage) 9 else 50) -> chosen.add(item)
                             }
                         })
@@ -351,22 +464,22 @@ private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (Lis
                 }
             }
             if (albums) {
-                AlbumList(all.orEmpty().filter { collage || it.video == videos }, album) { id ->
+                AlbumList(albumItems,buckets, album) { id ->
                     album = id
                     albums = false
                 }
             }
         }
         if (multiple) {
-            Box(Modifier.fillMaxWidth().background(Color(0xFF1A1A1A))) {
+            Box(Modifier.fillMaxWidth().background(PickerColor.Surface)) {
                 Column(Modifier.fillMaxWidth()) {
-                    if (chosen.isNotEmpty()) {
+                    if (validSelection.isNotEmpty()) {
                         LazyRow(
                             Modifier.fillMaxWidth().height(78.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            items(chosen.toList(), key = { it.uri.toString() }) { item ->
+                            items(validSelection, key = { it.uri.toString() }) { item ->
                                 Box(Modifier.size(56.dp)) {
                                     Thumb(item, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)))
                                     if (item.video) {
@@ -374,7 +487,7 @@ private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (Lis
                                     }
                                     Box(
                                         Modifier.align(Alignment.TopEnd).padding(top = 0.dp).size(18.dp).clip(CircleShape).background(Color.White)
-                                            .clickable { chosen.remove(item) },
+                                            .clickable { chosen.removeAll{it.uri==item.uri} },
                                         contentAlignment = Alignment.Center,
                                     ) { Glyph(LucideIcons.Minus, Color.Black, size = 12.dp, description = "Remove") }
                                 }
@@ -382,38 +495,29 @@ private fun MediaPickerPage(req: MediaRequest, onClose: () -> Unit, onDone: (Lis
                         }
                     }
                     Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (collage) Text("Choose 2 to 9", style = Type.Small.copy(color = Palette.TextSecondary, fontSize = 13.sp))
+                        Text(if(collage)"${validSelection.size}/9 selected" else "${validSelection.size} selected",style=Type.Small.copy(color=PickerColor.Secondary,fontSize=12.sp))
                         Spacer(Modifier.weight(1f))
-                        val ready = if (collage) chosen.size >= 2 else chosen.isNotEmpty()
-                        Box(
-                            Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(if (ready) Palette.Accent else Color(0xFF1C5A60))
-                                .clickable(enabled = ready) { if (collage) onCollage(chosen.map { it.uri }) else onDone(chosen.map { it.uri }) }
-                                .padding(horizontal = 18.dp, vertical = 9.dp),
-                        ) {
-                            Text(
-                                if (ready) "Add (${chosen.size})" else "Add",
-                                style = Type.BodyStrong.copy(color = if (ready) Color.White else Color(0xFF7FA9AD), fontSize = 14.sp),
-                            )
-                        }
+                        val ready=if(collage)validSelection.size>=2 else validSelection.isNotEmpty()
+                        PickerAction("Add (${validSelection.size})",ready){if(collage)onCollage(validSelection.map{it.uri}) else onDone(validSelection.map{it.uri})}
                     }
                 }
             }
         }
     }
     previewing?.let { item ->
-        val place = chosen.indexOf(item)
+        val place = chosenPositions[item.uri] ?: -1
         MediaPreview(
             item, place, multiple,
             onClose = { previewing = null },
-            onPick = { if (place >= 0) chosen.remove(item) else if (chosen.size < 50) chosen.add(item) },
+            onPick = { if (place >= 0) chosen.removeAt(place) else if (chosen.size < (if(collage)9 else 50)) chosen.add(item) },
             onAdd = {
                 previewing = null
                 if (!multiple) {
                     onDone(listOf(item.uri))
                 } else {
                     if (place < 0 && chosen.size < (if (collage) 9 else 50)) chosen.add(item)
-                    if (!collage) onDone(chosen.map { it.uri }) else if (chosen.size >= 2) onCollage(chosen.map { it.uri })
+                    val valid=chosen.mapNotNull{catalog?.byUri?.get(it.uri)?.uri}
+                    if(!collage && valid.isNotEmpty())onDone(valid) else if(collage&&valid.size>=2)onCollage(valid)
                 }
             },
         )
@@ -434,7 +538,7 @@ private fun shadowed(size: Int) = Type.Small.copy(
 private fun Tile(item: Item, place: Int, imported: Boolean, onOpen: () -> Unit, onPick: () -> Unit) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clickable(onClick = onOpen)) {
         Thumb(item, Modifier.fillMaxSize())
-        if (place >= 0) Box(Modifier.fillMaxSize().background(Color(0x7A06343A)))
+        if (place >= 0) Box(Modifier.fillMaxSize().background(Color(0x2218D4DF)))
         // already in the project, as the reference marks it
         if (imported) {
             Text(
@@ -448,13 +552,13 @@ private fun Tile(item: Item, place: Int, imported: Boolean, onOpen: () -> Unit, 
             Text(clock(item.durationMs), style = shadowed(12), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 4.dp))
         }
         // the ring, with room round it for a thumb
-        Box(Modifier.align(Alignment.TopEnd).size(40.dp).clickable(onClick = onPick), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.TopEnd).size(44.dp).semantics { selected=place>=0; contentDescription=if(place>=0)"Deselect media ${place+1}" else "Select media" }.clickable(role=Role.Button,onClick=onPick), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.size(20.dp).clip(CircleShape)
-                    .then(if (place >= 0) Modifier.background(Palette.Accent) else Modifier.border(1.5.dp, Color.White, CircleShape)),
+                Modifier.size(19.dp).clip(CircleShape)
+                    .then(if (place >= 0) Modifier.background(PickerColor.Accent) else Modifier.border(1.5.dp, Color.White, CircleShape)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (place >= 0) Text("${place + 1}", style = Type.Small.copy(color = Palette.OnAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
+                if (place >= 0) Text("${place + 1}", style = Type.Small.copy(color = PickerColor.Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
             }
         }
     }
@@ -469,7 +573,7 @@ private fun MediaPreview(item: Item, place: Int, multiple: Boolean, onClose: () 
     val context = LocalContext.current
     androidx.activity.compose.BackHandler(onBack = onClose)
     val picture by produceState<android.graphics.Bitmap?>(null, item.uri) {
-        value = withContext(Dispatchers.IO) { runCatching { context.contentResolver.loadThumbnail(item.uri, Size(1080, 1920), null) }.getOrNull() }
+        if (!item.video) value=withContext(Dispatchers.IO){runCatching{context.contentResolver.loadThumbnail(item.uri,Size(720,1280),null)}.getOrNull()}
     }
     Box(Modifier.fillMaxSize().background(Color.Black).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
         if (item.video) {
@@ -484,7 +588,7 @@ private fun MediaPreview(item: Item, place: Int, multiple: Boolean, onClose: () 
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
             )
         } else {
-            picture?.let { Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+            picture?.let { val image=remember(it){it.asImageBitmap()};Image(image,contentDescription="Media preview",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxSize()) }
         }
         Row(Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
@@ -495,20 +599,23 @@ private fun MediaPreview(item: Item, place: Int, multiple: Boolean, onClose: () 
                 Box(Modifier.size(44.dp).clickable(onClick = onPick), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier.size(24.dp).clip(CircleShape)
-                            .then(if (place >= 0) Modifier.background(Palette.Accent) else Modifier.border(1.5.dp, Color.White, CircleShape)),
+                            .then(if (place >= 0) Modifier.background(PickerColor.Accent) else Modifier.border(1.5.dp, Color.White, CircleShape)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (place >= 0) Text("${place + 1}", style = Type.Small.copy(color = Palette.OnAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+                        if (place >= 0) Text("${place + 1}", style = Type.Small.copy(color = PickerColor.Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
         }
         Box(
             Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).clip(RoundedCornerShape(8.dp))
-                .background(Palette.Accent).clickable(onClick = onAdd).padding(horizontal = 22.dp, vertical = 10.dp),
-        ) { Text("Add", style = Type.BodyStrong.copy(color = Palette.OnAccent, fontSize = 14.sp)) }
+                .background(PickerColor.Accent).clickable(onClick = onAdd).padding(horizontal = 22.dp, vertical = 10.dp),
+        ) { Text("Add", style = Type.BodyStrong.copy(color = PickerColor.Ink, fontSize = 14.sp)) }
     }
 }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private val thumbnailIo=Dispatchers.IO.limitedParallelism(3)
 
 /** A thumbnail from the phone's media store, kept in memory once made. */
 @Composable
@@ -517,27 +624,34 @@ private fun Thumb(item: Item, modifier: Modifier) {
     val key = item.uri.toString()
     val picture by produceState(thumbs.get(key), key) {
         if (value == null) {
-            value = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.loadThumbnail(item.uri, Size(240, 240), null) }.getOrNull()?.also { thumbs.put(key, it) }
+            value=withContext(thumbnailIo){
+                thumbs.get(key)?:suspendCancellableCoroutine { continuation ->
+                    val signal=CancellationSignal()
+                    continuation.invokeOnCancellation{signal.cancel()}
+                    val bitmap=runCatching{context.contentResolver.loadThumbnail(item.uri,Size(216,216),signal)}.getOrNull()
+                    if(continuation.isActive) {
+                        bitmap?.let{thumbs.put(key,it)}
+                        continuation.resume(bitmap)
+                    }
+                }
             }
         }
     }
-    Box(modifier.background(Color(0xFF1F1F1F))) {
-        picture?.let { Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+    Box(modifier.background(PickerColor.Placeholder)) {
+        picture?.let { val image=remember(it){it.asImageBitmap()};Image(image,contentDescription=null,contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize()) }
     }
 }
 
 /** The albums of [items], all of them first, as a list over the grid. */
 @Composable
-private fun AlbumList(items: List<Item>, current: Long?, onChoose: (Long?) -> Unit) {
-    val list = remember(items) {
-        val groups = items.groupBy { it.bucketId }
+private fun AlbumList(items: List<Item>, groups:Map<Long,List<Item>>, current: Long?, onChoose: (Long?) -> Unit) {
+    val list = remember(items,groups) {
         buildList {
             items.firstOrNull()?.let { add(Album(null, "Recents", items.size, it)) }
             groups.forEach { (id, group) -> add(Album(id, group.first().bucket.ifEmpty { "Other" }, group.size, group.first())) }
         }
     }
-    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF0E0E0E))) {
+    LazyColumn(Modifier.fillMaxSize().background(PickerColor.Surface)) {
         items(list, key = { it.id ?: -1L }) { a ->
             Row(
                 Modifier.fillMaxWidth().clickable { onChoose(a.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -546,8 +660,8 @@ private fun AlbumList(items: List<Item>, current: Long?, onChoose: (Long?) -> Un
                 Thumb(a.cover, Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(a.name, style = Type.Body.copy(color = if (a.id == current) Palette.Accent else Color.White), maxLines = 1)
-                    Text("${a.count}", style = Type.Small.copy(color = Palette.TextSecondary, fontSize = 12.sp))
+                    Text(a.name, style = Type.Body.copy(color = if (a.id == current) PickerColor.Accent else Color.White), maxLines = 1)
+                    Text("${a.count}", style = Type.Small.copy(color = PickerColor.Secondary, fontSize = 12.sp))
                 }
             }
         }

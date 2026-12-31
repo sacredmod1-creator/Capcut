@@ -2,6 +2,7 @@ package io.github.artcraftandroid.capcraft.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -9,7 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** EmoCut Studio’s graphite workspace and mint action palette. */
+/** EmoCut Studio’s dark editing workspace and clear cyan action palette. */
 object Palette {
     val Black = Color(0xFF101214)
     /** The editor's chrome: top bar, timeline and dock. */
@@ -20,15 +21,15 @@ object Palette {
     val Card = Color(0xFF23272A)
     val CardPressed = Color(0xFF2D3235)
     val Divider = Color(0xFF34393D)
-    val Accent = Color(0xFF79E4CA)
+    val Accent = Color(0xFF46DAEF)
     val Rose = Color(0xFFF0A78D)
-    val Mint = Color(0xFF79E4CA)
+    val Mint = Color(0xFF46DAEF)
     val Gold = Color(0xFFF4D49B)
     // Legacy brush names retained for callers; flat fills avoid decorative gradient drawing.
     val ActionGradient = SolidColor(Accent)
     val StudioGradient = SolidColor(Card)
     /** Words on the accent: the Export button's dark ink. */
-    val OnAccent = Color(0xFF111B18)
+    val OnAccent = Color(0xFF101922)
     /** The editor's top part: top bar, preview surround and play bar. */
     val EditorTop = Color(0xFF181B1D)
     /** The timeline and the bottom bar under it. */
@@ -58,7 +59,7 @@ object Palette {
     val AudioClip = Color(0xFF2C555B)
     /** Beat marks on sound clips. */
     val Beat = Color(0xFFF4D49B)
-    val AudioWave = Color(0xFF79E4CA)
+    val AudioWave = Color(0xFF46DAEF)
     val OverlayClip = Color(0xFF394A50)
     val Danger = Color(0xFFFF8184)
 }
@@ -72,7 +73,7 @@ object Type {
     val DockLabel = TextStyle(color = Palette.Text, fontSize = 10.sp)
 }
 
-private val GraphiteScheme = darkColorScheme(
+private val EditorScheme = darkColorScheme(
             primary = Palette.Accent,
             onPrimary = Palette.OnAccent,
             secondary = Palette.Mint,
@@ -112,5 +113,56 @@ private val GraphiteScheme = darkColorScheme(
 
 @Composable
 fun CapCraftTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = GraphiteScheme, content = content)
+    MaterialTheme(colorScheme = EditorScheme, content = content)
+}
+
+
+/** Soft daylight home palette, separate from the dark editing and media workspace. */
+object HomePalette {
+    val Background = Color(0xFFFEFEFF)
+    val Ink = Color(0xFF151C2B)
+    val Muted = Color(0xFF526174)
+    val Tertiary = Color(0xFF68778A)
+    val Divider = Color(0xFFE0E6EF)
+    val Tile = Color(0xFFF3F6FC)
+    val Card = Color(0xFFF8FAFF)
+    val Field = Color(0xFFEEF3FA)
+    val Ring = Color(0xFF8393A8)
+    val Grabber = Color(0xFFBAC6D5)
+    val More = Color(0xFFE5EEFB)
+    val Round = Color(0xFFEAF2FD)
+    val Accent = Color(0xFF075F86)
+    val OnAccent = Color.White
+    val ActionFill = Color(0xFFC9E1FC)
+    val ActionInk = Color(0xFF10243E)
+    val HeroTop = Color(0xFFD6E6FD)
+    val HeroMiddle = Color(0xFFE2E8FA)
+    val HeroBottom = Color(0xFFF6F7FC)
+    val HeroNav = Color(0xFFF1F5FD)
+    val Danger = Color(0xFFB52838)
+    val Warm = Color(0xFF80501A)
+}
+
+private val HomeScheme = lightColorScheme(
+    primary = HomePalette.Accent, onPrimary = HomePalette.OnAccent,
+    primaryContainer = HomePalette.ActionFill, onPrimaryContainer = HomePalette.ActionInk,
+    secondary = HomePalette.Accent, onSecondary = HomePalette.OnAccent,
+    secondaryContainer = HomePalette.More, onSecondaryContainer = HomePalette.Ink,
+    tertiary = HomePalette.Warm, onTertiary = Color.White,
+    tertiaryContainer = HomePalette.Field, onTertiaryContainer = HomePalette.Ink,
+    background = HomePalette.Background, onBackground = HomePalette.Ink,
+    surface = HomePalette.Background, onSurface = HomePalette.Ink,
+    surfaceVariant = HomePalette.Tile, onSurfaceVariant = HomePalette.Muted,
+    surfaceTint = HomePalette.Background, outline = HomePalette.Ring,
+    outlineVariant = HomePalette.Divider, surfaceBright = HomePalette.Background,
+    surfaceDim = HomePalette.Field, surfaceContainer = HomePalette.Card,
+    surfaceContainerHigh = HomePalette.Tile, surfaceContainerHighest = HomePalette.Field,
+    surfaceContainerLow = HomePalette.Background, surfaceContainerLowest = HomePalette.Background,
+    error = HomePalette.Danger, onError = Color.White, errorContainer = HomePalette.Field,
+    onErrorContainer = HomePalette.Danger,
+)
+
+@Composable
+fun CapCraftHomeTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = HomeScheme, content = content)
 }

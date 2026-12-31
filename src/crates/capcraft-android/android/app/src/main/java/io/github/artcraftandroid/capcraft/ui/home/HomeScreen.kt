@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -80,6 +81,8 @@ import io.github.artcraftandroid.capcraft.engine.userMessage
 import io.github.artcraftandroid.capcraft.ui.Glyph
 import io.github.artcraftandroid.capcraft.ui.LucideIcons
 import io.github.artcraftandroid.capcraft.ui.Palette
+import io.github.artcraftandroid.capcraft.ui.HomePalette
+import io.github.artcraftandroid.capcraft.ui.CapCraftHomeTheme
 import io.github.artcraftandroid.capcraft.ui.Type
 import io.github.artcraftandroid.capcraft.ui.common.Toast
 import java.text.SimpleDateFormat
@@ -88,7 +91,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Shared graphite home surfaces and readable ink. */
+/** Light home surfaces and navy ink. Editing and media picker remain dark. */
 private class HomeColors(
     val Background: Color,
     val Ink: Color,
@@ -113,21 +116,21 @@ private class HomeColors(
     val Round: Color,
 )
 
-/** The home pages use the same graphite chrome as the editor, in either OS mode. */
+/** The daylight home stays bright independently from the device's editor appearance. */
 private val Home = HomeColors(
-    Background = Palette.Black,
-    Ink = Palette.Text,
-    OnInk = Palette.OnAccent,
-    Muted = Palette.TextSecondary,
-    Hairline = Palette.Divider,
-    Tile = Palette.Card,
-    Card = Palette.Card,
-    Sheet = Palette.Panel,
-    Field = Palette.CardPressed,
-    Grabber = Palette.DockBack,
-    Ring = Palette.TextTertiary,
-    More = Palette.CardPressed,
-    Round = Palette.Card,
+    Background = HomePalette.Background,
+    Ink = HomePalette.Ink,
+    OnInk = Color.White,
+    Muted = HomePalette.Muted,
+    Hairline = HomePalette.Divider,
+    Tile = HomePalette.Tile,
+    Card = HomePalette.Card,
+    Sheet = HomePalette.Background,
+    Field = HomePalette.Field,
+    Grabber = HomePalette.Grabber,
+    Ring = HomePalette.Ring,
+    More = HomePalette.More,
+    Round = HomePalette.Round,
 )
 
 @Composable
@@ -153,14 +156,26 @@ private val SHORTCUTS = listOf(
     Shortcut("autocut", "AutoCut", LucideIcons.Clapperboard, videoOnly = false),
     Shortcut("retouch", "Retouch", LucideIcons.Smile, videoOnly = false),
     Shortcut("phototools", "Photo tools", LucideIcons.Image, videoOnly = false),
-    Shortcut("camera", "Shoot and record", LucideIcons.Camera),
-    Shortcut("enhance", "Auto enhance", LucideIcons.WandSparkles, videoOnly = false),
+    Shortcut("camera", "Camera", LucideIcons.Camera),
+    Shortcut("enhance", "Enhance quality", LucideIcons.WandSparkles, videoOnly = false),
     Shortcut("cover", "Cover maker", LucideIcons.ImagePlay),
     Shortcut("captions", "Auto captions", LucideIcons.Captions),
     Shortcut("removebg", "Remove background", LucideIcons.UserRoundX, videoOnly = false),
     Shortcut("speed", "Adjust speed", LucideIcons.Gauge),
     Shortcut("audiotools", "Audio tools", LucideIcons.AudioLines),
 )
+
+private val HOME_TOOLS = listOf(
+    SHORTCUTS.first { it.id == "autocut" },
+    SHORTCUTS.first { it.id == "retouch" },
+    SHORTCUTS.first { it.id == "enhance" },
+    SHORTCUTS.first { it.id == "captions" },
+    Shortcut("photo", "Photo editor", LucideIcons.Image, videoOnly = false),
+    SHORTCUTS.first { it.id == "removebg" },
+    SHORTCUTS.first { it.id == "camera" },
+    Shortcut("alltools", "All tools", LucideIcons.LayoutTemplate, videoOnly = false),
+)
+private val STUDIO_TOOLS = SHORTCUTS.filter { it.id in setOf("autocut", "retouch", "enhance", "captions", "removebg", "audiotools") }
 
 /** Photo tools' list: each a tool, with what it does in a line. */
 private val PHOTO_TOOLS = listOf(
@@ -182,7 +197,7 @@ fun HomeScreen(
     shared: List<Uri>,
     consumeShared: () -> Unit,
     open: (path: String, incoming: List<Uri>, then: String?) -> Unit,
-) {
+) = CapCraftHomeTheme {
     val scope = rememberCoroutineScope()
     var projects by remember { mutableStateOf<List<ProjectSummary>?>(null) }
     var refresh by remember { mutableStateOf(0) }
@@ -192,7 +207,7 @@ fun HomeScreen(
     var message by remember { mutableStateOf<String?>(null) }
     var licences by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
-    /** 0 Edit, 1 Projects, 2 Me, 3 Templates. */
+    /** 0 Edit, 1 Projects, 2 Me, 3 Templates, 4 AI Studio. */
     var tab by remember { mutableIntStateOf(0) }
     var searching by remember { mutableStateOf(false) }
     /** Projects ticked in Select; null when not selecting. */
@@ -213,13 +228,13 @@ fun HomeScreen(
         trash = withContext(Threads.commands) { runCatching { listTrash() }.getOrDefault(emptyList()) }
     }
 
-    // The whole app uses the same dark system bars. Do not reconfigure the
-    // activity's window every time a home tab or a settings page changes.
+    // Light Home system bars, restored to dark when the editor takes over.
+    // The dark MediaPicker overlay manages its own system bars.
     val activity = LocalContext.current as? ComponentActivity
     DisposableEffect(activity) {
         activity?.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
         )
         onDispose {
             activity?.enableEdgeToEdge(
@@ -271,6 +286,7 @@ fun HomeScreen(
     var templatePick by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var audioTools by remember { mutableStateOf(false) }
     var photoTools by remember { mutableStateOf(false) }
+    var allTools by remember { mutableStateOf(false) }
     // Shoot and record: the phone's camera records into our cache, and what it records starts a project
     val homeContext = LocalContext.current
     var capture by remember { mutableStateOf<Uri?>(null) }
@@ -290,6 +306,26 @@ fun HomeScreen(
         }
     }
 
+    fun photoEditor() {
+        tool = "photo"
+        io.github.artcraftandroid.capcraft.ui.common.MediaPick.open(
+            io.github.artcraftandroid.capcraft.ui.common.MediaKinds.IMAGE,
+            multiple = false,
+            onCancel = { tool = null },
+            onCollage = { uris -> tool = null; startProject(uris, "collage") },
+        ) { uris -> tool = null; startProject(uris, "photo") }
+    }
+    fun runShortcut(s: Shortcut) {
+        when (s.id) {
+            "camera" -> shoot()
+            "audiotools" -> audioTools = true
+            "phototools" -> photoTools = true
+            "photo" -> photoEditor()
+            "alltools" -> allTools = true
+            else -> shortcut(s.id, s.videoOnly)
+        }
+    }
+
     androidx.activity.compose.BackHandler(enabled = tab != 0 || managing != null || searching) {
         when {
             managing != null -> managing = null
@@ -305,31 +341,8 @@ fun HomeScreen(
                     0 -> EditTab(
                         projects = projects.orEmpty(),
                         onNewVideo = ::newVideo,
-                        onCaptions = {
-                            // Edit photo: a photo of the phone's, opened as the editor's picture
-                            tool = "photo"
-                            io.github.artcraftandroid.capcraft.ui.common.MediaPick.open(
-                                io.github.artcraftandroid.capcraft.ui.common.MediaKinds.IMAGE,
-                                multiple = false,
-                                onCancel = { tool = null },
-                                // the picker's second tab, as the reference's photo editor has it
-                                onCollage = { uris ->
-                                    tool = null
-                                    startProject(uris, "collage")
-                                },
-                            ) { uris ->
-                                tool = null
-                                startProject(uris, "photo")
-                            }
-                        },
-                        onShortcut = {
-                            when (it.id) {
-                                "camera" -> shoot()
-                                "audiotools" -> audioTools = true
-                                "phototools" -> photoTools = true
-                                else -> shortcut(it.id, it.videoOnly)
-                            }
-                        },
+                        onShortcut = ::runShortcut,
+                        onMenu = { menuFor = it },
                         onOpen = { edit(it.path, emptyList(), null) },
                         onAllProjects = { tab = 1 },
                         onSearch = { tab = 1; searching = true },
@@ -349,6 +362,7 @@ fun HomeScreen(
                         onTrashMenu = { trashMenu = it },
                     )
                     3 -> io.github.artcraftandroid.capcraft.templates.CreatorTemplateHub(onUse = { templatePick = it }, onOpenCreator = { tab = 1 })
+                    4 -> StudioTab(onShortcut = ::runShortcut, onProjects = { tab = 1 })
                     else -> MeTab(onAbout = { about = true }, onNotices = { licences = true }, onCleared = { message = it })
                 }
             }
@@ -374,6 +388,10 @@ fun HomeScreen(
                 startProject(uris, argument)
             }
         }
+        if (allTools) AllToolsSheet(onClose = { allTools = false }, onTool = { choice ->
+            allTools = false
+            runShortcut(choice)
+        })
         if (audioTools) {
             ToolsSheet("Audio tools", AUDIO_TOOLS, onClose = { audioTools = false }) { id ->
                 audioTools = false
@@ -493,67 +511,189 @@ fun HomeScreen(
 private fun EditTab(
     projects: List<ProjectSummary>,
     onNewVideo: () -> Unit,
-    onCaptions: () -> Unit,
     onShortcut: (Shortcut) -> Unit,
+    onMenu: (ProjectSummary) -> Unit,
     onOpen: (ProjectSummary) -> Unit,
     onAllProjects: () -> Unit,
     onSearch: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(42.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("EmoCut", style = ink(25f, FontWeight.Bold))
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Home.Tile).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
+    LazyColumn(Modifier.fillMaxSize().background(Home.Background).statusBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        item(key = "hero") {
+            HomeHero(onNewVideo, onSearch)
+        }
+        item(key = "tools") {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(HomePalette.HeroBottom, Home.Background))).padding(horizontal = 14.dp, vertical = 8.dp)) {
+                HOME_TOOLS.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { tool ->
+                            HomeToolTile(tool, Modifier.weight(1f)) { onShortcut(tool) }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+        }
+        item(key = "projects-header") {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Projects", style = ink(18f, FontWeight.Bold), modifier = Modifier.weight(1f))
+                Text("View all", style = ink(13f, FontWeight.Medium, HomePalette.Accent), modifier = Modifier.clickable(onClick = onAllProjects).padding(10.dp))
+            }
+        }
+        if (projects.isEmpty()) item(key = "projects-empty") {
+            Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(12.dp)).background(Home.Tile).padding(18.dp)) {
+                Text("No drafts yet", style = ink(15f, FontWeight.SemiBold))
+                Spacer(Modifier.height(5.dp))
+                Text("Select New project to import photos or videos from your phone.", style = ink(13f, color = Home.Muted))
+            }
+        }
+        items(projects.take(12), key = { it.path }) { p ->
+            ProjectRow(p, ticked = null, onOpen = { onOpen(p) }, onMenu = { onMenu(p) })
+        }
+    }
+}
+
+/** One pre-packaged licensed photo, decoded at most once off the composition thread.
+ * No runtime image generation, networking, blur, or device-library access.
+ */
+private object HeroPortrait {
+    private const val MAX_SIDE = 720
+    @Volatile private var bitmap: android.graphics.Bitmap? = null
+    fun peek(): android.graphics.Bitmap? = bitmap
+    @Synchronized fun load(context: android.content.Context): android.graphics.Bitmap? {
+        bitmap?.let { return it }
+        return runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true; inScaled = false }
+            BitmapFactory.decodeResource(context.resources, io.github.artcraftandroid.capcraft.R.drawable.home_hero_portrait, bounds)
+            if(bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+            var sample = 1
+            while(maxOf(bounds.outWidth, bounds.outHeight).toLong() > MAX_SIDE.toLong() * sample && sample < (1 shl 24)) sample *= 2
+            BitmapFactory.decodeResource(context.resources, io.github.artcraftandroid.capcraft.R.drawable.home_hero_portrait,
+                BitmapFactory.Options().apply { inScaled = false; inSampleSize = sample })?.also { bitmap = it }
+        }.getOrNull()
+    }
+}
+
+@Composable
+private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val portrait by produceState<android.graphics.Bitmap?>(HeroPortrait.peek(), context) {
+        value = withContext(Threads.thumbnails) { HeroPortrait.load(context) }
+    }
+    // Two inexpensive static gradients, one bounded photo, no animated or overdrawn hero Canvas.
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
+        listOf(HomePalette.HeroTop, HomePalette.HeroMiddle, HomePalette.HeroBottom)))) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Black), contentAlignment = Alignment.Center) {
+                Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(28.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text("EmoCut", style = ink(21f, FontWeight.Bold), modifier = Modifier.weight(1f))
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(HomePalette.HeroNav).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
                 Glyph(LucideIcons.Search, Home.Ink, size = 21.dp, description = "Search projects")
             }
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(12.dp))
-            Text("YOUR STUDIO", style = ink(11f, FontWeight.SemiBold, Palette.Accent))
-            Spacer(Modifier.height(4.dp))
-            Text("Create something new.", style = ink(24f, FontWeight.Bold))
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth().heightIn(min = 96.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CreateCard("New video", Modifier.weight(1.65f), onNewVideo, primary = true) {
-                    Glyph(LucideIcons.Plus, Palette.OnAccent, size = 24.dp)
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(.44f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                Text("MOTION STUDIO", style = ink(11f, FontWeight.SemiBold, HomePalette.Accent))
+                Text("Make it\nmove.", style = ink(27f, FontWeight.Bold))
+                Text("Create your next edit.", style = ink(13f, color = Home.Muted))
+            }
+            // Full-bleed right photo, with a short static blend at its left edge.
+            // The face remains outside the fade; no transparency across the centre.
+            Box(Modifier.weight(.56f).height(190.dp)) {
+                portrait?.let {
+                    Image(remember(it) { it.asImageBitmap() }, contentDescription = null,
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.Center)
+                    Box(Modifier.align(Alignment.CenterStart).width(28.dp).fillMaxHeight()
+                        .background(Brush.horizontalGradient(listOf(HomePalette.HeroMiddle, Color.Transparent))))
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(18.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroBottom))))
                 }
-                CreateCard("Edit photo", Modifier.weight(1f), onCaptions) {
-                    Glyph(LucideIcons.Image, Palette.Accent, size = 22.dp)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
+                .heightIn(min = 96.dp).clip(RoundedCornerShape(15.dp))
+                .background(Brush.horizontalGradient(listOf(HomePalette.ActionFill, HomePalette.More)))
+                .clickable(onClick = onNewVideo).padding(18.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(HomePalette.ActionInk), contentAlignment = Alignment.Center) {
+                Glyph(LucideIcons.Plus, Color.White, size = 20.dp)
+            }
+            Spacer(Modifier.width(10.dp))
+            Text("New project", style = ink(20f, FontWeight.Bold, HomePalette.ActionInk))
+        }
+    }
+}
+
+@Composable
+private fun HomeToolTile(tool: Shortcut, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.heightIn(min = 88.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(Home.Card), contentAlignment = Alignment.Center) {
+            Glyph(tool.icon, Home.Ink, size = 22.dp)
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(tool.label, style = ink(11.5f, FontWeight.Medium), maxLines = 3, overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp))
+    }
+}
+
+/** A real fifth home tab, routing to existing media inputs and editor tools. */
+@Composable
+private fun StudioTab(onShortcut: (Shortcut) -> Unit, onProjects: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("AI Studio", style = ink(24f, FontWeight.Bold))
+                Text("Start with a photo or video. Tools work in the editor.", style = ink(14f, color = Home.Muted))
+            }
+        }
+        items(STUDIO_TOOLS, key = { it.id }) { s ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Home.Tile).clickable { onShortcut(s) }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Glyph(s.icon, HomePalette.Accent, size = 24.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(s.label, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                Glyph(LucideIcons.ChevronRight, Home.Muted, size = 18.dp)
+            }
+        }
+        item {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(HomePalette.More).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("AI connection", style = ink(16f, FontWeight.SemiBold))
+                Text("Open a project first, then choose the editor's AI Studio to connect or use Smart Edit.", style = ink(13f, color = Home.Muted))
+                Text("Open projects", style = ink(14f, FontWeight.SemiBold, HomePalette.Accent), modifier = Modifier.clickable(onClick = onProjects).padding(vertical=8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllToolsSheet(onClose: () -> Unit, onTool: (Shortcut) -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    val tools = remember { listOf(HOME_TOOLS.first { it.id == "photo" }) + SHORTCUTS }
+    Column(Modifier.fillMaxSize().background(Home.Background)
+        .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
+        .statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clickable(onClick=onClose),contentAlignment=Alignment.Center) {
+                Glyph(LucideIcons.ChevronLeft, Home.Ink, description="Back", size=24.dp)
+            }
+            Text("All tools",style=ink(22f,FontWeight.Bold))
+        }
+        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            items(tools,key={it.id}){ s ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Home.Tile).clickable{onTool(s)}.padding(14.dp),
+                    verticalAlignment=Alignment.CenterVertically){
+                    Glyph(s.icon,HomePalette.Accent,size=22.dp)
+                    Spacer(Modifier.width(12.dp));Text(s.label,style=ink(15f,FontWeight.Medium),modifier=Modifier.weight(1f))
+                    Glyph(LucideIcons.ChevronRight,Home.Muted,size=18.dp)
                 }
             }
-            Spacer(Modifier.height(24.dp))
         }
-        if (projects.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Recent projects", style = ink(17f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
-                Text("View all", style = ink(13f, FontWeight.Medium, Palette.Accent), modifier = Modifier.clickable(onClick = onAllProjects).padding(8.dp))
-            }
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(projects.take(12), key = { it.path }) { p -> StripTile(p) { onOpen(p) } }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
-        Text("Quick tools", style = ink(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 16.dp))
-        Spacer(Modifier.height(8.dp))
-        SHORTCUTS.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { s ->
-                    Column(
-                        Modifier.weight(1f).heightIn(min = 86.dp).clip(RoundedCornerShape(12.dp)).background(Home.Tile).clickable { onShortcut(s) }.padding(horizontal = 4.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Glyph(s.icon, Palette.Accent, size = 24.dp)
-                        Spacer(Modifier.height(8.dp))
-                        Text(s.label, style = ink(12f), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    }
-                }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -605,36 +745,6 @@ private fun ToolsSheet(title: String, tools: List<Triple<String, String, String>
                 Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Home.Round).clickable(onClick = onClose),
                 contentAlignment = Alignment.Center,
             ) { Glyph(LucideIcons.X, Home.Ink, size = 20.dp, description = "Close") }
-        }
-    }
-}
-
-/** A flat action tile: no decorative layer, blur or animated backdrop. */
-@Composable
-private fun CreateCard(label: String, modifier: Modifier, onClick: () -> Unit, primary: Boolean = false, glyph: @Composable () -> Unit) {
-    Column(
-        modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(14.dp)).background(if (primary) Palette.Accent else Home.Card)
-            .clickable(onClick = onClick).padding(14.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        glyph()
-        Spacer(Modifier.height(10.dp))
-        Text(label, style = ink(16f, FontWeight.SemiBold, if(primary) Palette.OnAccent else Home.Ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** A recent project in the strip: its cover, its name over the bottom. */
-@Composable
-private fun StripTile(p: ProjectSummary, onClick: () -> Unit) {
-    val cover = rememberCover(p)
-    Box(Modifier.size(70.dp).clip(RoundedCornerShape(6.dp)).background(Home.Tile).clickable(onClick = onClick)) {
-        cover?.let { Image(remember(it) { it.asImageBitmap() }, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-        Box(Modifier.fillMaxWidth().height(28.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
-        Row(Modifier.align(Alignment.BottomStart).padding(horizontal = 5.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Glyph(if (rememberIsPhoto(p)) LucideIcons.Image else LucideIcons.Scissors, Color.White, size = 10.dp)
-            Spacer(Modifier.width(3.dp))
-            Text(p.name.ifBlank { "Untitled" }, style = ink(10.5f, FontWeight.Medium, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -735,7 +845,7 @@ private fun ProjectsTab(
                                 onValueChange = { query = it },
                                 singleLine = true,
                                 textStyle = ink(15f),
-                                cursorBrush = SolidColor(Palette.Accent),
+                                cursorBrush = SolidColor(HomePalette.Accent),
                                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
                             )
                         }
@@ -808,7 +918,7 @@ private fun ProjectsTab(
             }
             when {
                 shown == null -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Palette.Accent, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(color = HomePalette.Accent, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
                 }
                 shown.isEmpty() -> Box(Modifier.fillMaxWidth().padding(top = 96.dp), contentAlignment = Alignment.Center) {
                     Text(if (searching && query.isNotBlank()) "No projects found" else "No projects yet", style = ink(14f, color = Home.Muted))
@@ -835,16 +945,16 @@ private fun ProjectsTab(
                     .padding(end = 14.dp, bottom = 14.dp)
                     .height(48.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Palette.Accent)
+                    .background(HomePalette.ActionFill)
                     .clickable(onClick = onCreate)
                     .padding(start = 14.dp, end = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                    Glyph(LucideIcons.Plus, Palette.OnAccent, size = 16.dp)
+                    Glyph(LucideIcons.Plus, HomePalette.ActionInk, size = 16.dp)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("Create", style = ink(17f, FontWeight.Medium, Palette.OnAccent))
+                Text("Create", style = ink(17f, FontWeight.Medium, HomePalette.ActionInk))
             }
         }
     }
@@ -900,11 +1010,11 @@ private fun ProjectRow(p: ProjectSummary, ticked: Boolean?, onOpen: () -> Unit, 
         } else {
             Box(
                 Modifier.size(24.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (ticked) Palette.Accent else Color.Transparent)
+                    .background(if (ticked) HomePalette.ActionFill else Color.Transparent)
                     .then(if (ticked) Modifier else Modifier.border(1.5.dp, Home.Ring, RoundedCornerShape(12.dp))),
                 contentAlignment = Alignment.Center,
             ) {
-                if (ticked) Glyph(LucideIcons.Check, Palette.OnAccent, size = 16.dp)
+                if (ticked) Glyph(LucideIcons.Check, HomePalette.ActionInk, size = 16.dp)
             }
             Spacer(Modifier.width(8.dp))
         }
@@ -933,7 +1043,7 @@ private fun SelectBar(all: Boolean, count: Int, onAll: () -> Unit, onDelete: () 
             Spacer(Modifier.weight(1f))
             Text(
                 "Delete ($count)",
-                style = ink(15f, FontWeight.SemiBold, if (count == 0) Home.Muted else Palette.Danger),
+                style = ink(15f, FontWeight.SemiBold, if (count == 0) Home.Muted else HomePalette.Danger),
                 modifier = Modifier.clickable(enabled = count > 0, onClick = onDelete).padding(8.dp),
             )
         }
@@ -945,24 +1055,26 @@ private fun SelectBar(all: Boolean, count: Int, onAll: () -> Unit, onDelete: () 
 private fun BottomBar(tab: Int, onTab: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().background(Home.Background).navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Home.Hairline))
-        Row(Modifier.fillMaxWidth().height(58.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
             listOf(
                 Triple("Edit", LucideIcons.Scissors, 0),
                 Triple("Templates", LucideIcons.LayoutTemplate, 3),
+                Triple("AI Studio", LucideIcons.WandSparkles, 4),
                 Triple("Projects", LucideIcons.Folder, 1),
                 Triple("Me", LucideIcons.UserRound, 2),
             ).forEach { (label, icon, i) ->
                 val on = tab == i
                 Column(
-                    Modifier.weight(1f).fillMaxSize().clickable { onTab(i) },
+                    Modifier.weight(1f).heightIn(min = 58.dp).clickable { onTab(i) }.padding(horizontal=2.dp,vertical=3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Box(Modifier.size(44.dp, 28.dp).clip(RoundedCornerShape(10.dp)).background(if(on) Palette.CardPressed else Color.Transparent), contentAlignment = Alignment.Center) {
-                        Glyph(icon, if (on) Palette.Accent else Home.Muted, size = 21.dp)
+                    Box(Modifier.size(44.dp, 28.dp).clip(RoundedCornerShape(10.dp)).background(if(on) HomePalette.More else Color.Transparent), contentAlignment = Alignment.Center) {
+                        Glyph(icon, if (on) HomePalette.Accent else Home.Muted, size = 21.dp)
                     }
                     Spacer(Modifier.height(3.dp))
-                    Text(label, style = ink(11f, if (on) FontWeight.SemiBold else FontWeight.Normal, if (on) Palette.Accent else Home.Muted))
+                    Text(label, style = ink(10.5f, if (on) FontWeight.SemiBold else FontWeight.Normal, if (on) HomePalette.Accent else Home.Muted),
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
@@ -1106,6 +1218,7 @@ private fun LicencesScreen(onBack: () -> Unit) {
         "LICENSE-material-symbols.txt" to "Material Symbols",
         "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
         "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
+        "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
     )
     var open by remember { mutableStateOf<String?>(null) }
     Page(files.firstOrNull { it.first == open }?.second ?: "Third-party notices", onBack = { if (open != null) open = null else onBack() }) {
@@ -1265,7 +1378,7 @@ private fun RenameSheet(current: String, onDismiss: () -> Unit, onDone: (String)
                     onValueChange = { text = it.copy(text = it.text.take(50)) },
                     singleLine = true,
                     textStyle = ink(15f),
-                    cursorBrush = SolidColor(Palette.Accent),
+                    cursorBrush = SolidColor(HomePalette.Accent),
                     modifier = Modifier.weight(1f).focusRequester(focus),
                 )
                 if (text.text.isNotEmpty()) {
@@ -1280,10 +1393,10 @@ private fun RenameSheet(current: String, onDismiss: () -> Unit, onDone: (String)
             val ok = text.text.isNotBlank()
             Box(
                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(6.dp))
-                    .background(if (ok) Palette.Accent else Palette.Accent.copy(alpha = 0.4f))
+                    .background(if (ok) HomePalette.ActionFill else HomePalette.Field)
                     .clickable(enabled = ok) { onDone(text.text.trim()) },
                 contentAlignment = Alignment.Center,
-            ) { Text("Confirm", style = ink(15f, FontWeight.Medium, if (ok) Palette.OnAccent else Home.Muted)) }
+            ) { Text("Confirm", style = ink(15f, FontWeight.Medium, if (ok) HomePalette.ActionInk else Home.Muted)) }
         }
     }
 }
@@ -1304,9 +1417,9 @@ private fun HomeConfirm(text: String, confirm: String, onDismiss: () -> Unit, on
                     contentAlignment = Alignment.Center,
                 ) { Text("Cancel", style = ink(15f, FontWeight.Medium)) }
                 Box(
-                    Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(6.dp)).background(Palette.Accent).clickable(onClick = onConfirm),
+                    Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(6.dp)).background(HomePalette.ActionFill).clickable(onClick = onConfirm),
                     contentAlignment = Alignment.Center,
-                ) { Text(confirm, style = ink(15f, FontWeight.Medium, Palette.OnAccent)) }
+                ) { Text(confirm, style = ink(15f, FontWeight.Medium, HomePalette.ActionInk)) }
             }
         }
     }

@@ -30,9 +30,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import io.github.artcraftandroid.capcraft.ui.Palette
 import io.github.artcraftandroid.capcraft.ui.Type
 import io.github.artcraftandroid.capcraft.ui.CapCraftTheme
+import io.github.artcraftandroid.capcraft.ui.CapCraftHomeTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.artcraftandroid.capcraft.core.RowKind
@@ -88,13 +88,13 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
         if(!o.isNull("cover")) PublicCover(o)
         else Box(
             Modifier.fillMaxWidth().height(if(compact) 88.dp else 72.dp)
-                .background(Palette.StudioGradient,RoundedCornerShape(12.dp)),
+                .background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(12.dp)),
             contentAlignment=Alignment.Center
         ){
-            Text("EMO  /  "+slots.length(),style=Type.Title,color=Palette.Accent)
+            Text("EMO  /  "+slots.length(),style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),color=MaterialTheme.colorScheme.primary)
         }
-        Text("${slots.length()} slots  •  ${"%.1f".format(total/1e6)}s",style=Type.Small)
-        Text("${o.getInt("width")}×${o.getInt("height")}",style=Type.Tiny)
+        Text("${slots.length()} slots  •  ${"%.1f".format(total/1e6)}s",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
+        Text("${o.getInt("width")}×${o.getInt("height")}",style=Type.Tiny.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
         Row(
             Modifier.fillMaxWidth().semantics{contentDescription="Timeline schematic: ${slots.length()} slots"},
             horizontalArrangement=Arrangement.spacedBy(2.dp)
@@ -103,53 +103,53 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                 Box(
                     Modifier.weight((slots.getJSONObject(i).getLong("duration_us").toFloat()/total).coerceAtLeast(.035f))
                         .height(if(compact) 8.dp else 12.dp)
-                        .background(if(i%2==0)Palette.Accent else Palette.Rose,RoundedCornerShape(3.dp))
+                        .background(if(i%2==0)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,RoundedCornerShape(3.dp))
                 )
             }
         }
-        if(!compact)Text("Timeline preview. Original creator media is not shared.",style=Type.Tiny)
+        if(!compact)Text("Timeline preview. Original creator media is not shared.",style=Type.Tiny.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
     }
 }
 @Composable private fun TemplateButton(label:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true){
     Button(onClick=onClick,modifier=modifier.heightIn(min=48.dp),enabled=enabled,
-        colors=ButtonDefaults.buttonColors(containerColor=Palette.Accent,contentColor=Palette.OnAccent,
-            disabledContainerColor=Palette.Card,disabledContentColor=Palette.TextTertiary),
+        colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.primary,contentColor=MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor=MaterialTheme.colorScheme.surfaceVariant,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant),
         contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)){
-        Text(label,fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=if(enabled)Palette.OnAccent else Palette.TextTertiary)
+        Text(label,fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=if(enabled)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable private fun TemplateOutline(label:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true){
     OutlinedButton(onClick=onClick,modifier=modifier.heightIn(min=48.dp),enabled=enabled,
-        colors=ButtonDefaults.outlinedButtonColors(contentColor=Palette.Text,disabledContentColor=Palette.TextTertiary),
+        colors=ButtonDefaults.outlinedButtonColors(contentColor=MaterialTheme.colorScheme.onSurface,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant),
         contentPadding=PaddingValues(horizontal=10.dp,vertical=8.dp)){
-        Text(label,fontSize=13.sp,color=if(enabled)Palette.Text else Palette.TextTertiary)
+        Text(label,fontSize=13.sp,color=if(enabled)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable private fun TemplateState(title:String,body:String,action:String?,onAction:()->Unit){
-    Column(Modifier.fillMaxWidth().background(Palette.Card,RoundedCornerShape(18.dp)).padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text(title,style=Type.Title)
-        Text(body,style=Type.Body,color=Palette.TextSecondary)
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(18.dp)).padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        Text(title,style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))
+        Text(body,style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),color=MaterialTheme.colorScheme.onSurfaceVariant)
         if(action!=null)TemplateButton(action,onAction,Modifier.fillMaxWidth())
     }
 }
 @Composable private fun TemplateCard(o:JSONObject,isLocal:Boolean,onUse:()->Unit,onFirst:()->Unit,onSecond:()->Unit){
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp),
-        colors=CardDefaults.cardColors(containerColor=Palette.Card,contentColor=Palette.Text)){
+        colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant,contentColor=MaterialTheme.colorScheme.onSurface)){
         Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
             SlotPreview(o,compact=true)
-            Text(o.getString("title"),style=Type.Title,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text("By "+o.getString("author"),style=Type.Small,maxLines=1,overflow=TextOverflow.Ellipsis)
-            Text(o.getString("description"),style=Type.Small,maxLines=3,overflow=TextOverflow.Ellipsis)
+            Text(o.getString("title"),style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text("By "+o.getString("author"),style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(o.getString("description"),style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),maxLines=3,overflow=TextOverflow.Ellipsis)
             TemplateButton("Use template",onUse,Modifier.fillMaxWidth())
             TemplateOutline(if(isLocal)"Publish" else "Save",onFirst,Modifier.fillMaxWidth())
-            TextButton(onClick=onSecond,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.textButtonColors(contentColor=Palette.TextSecondary),contentPadding=PaddingValues(6.dp)){
+            TextButton(onClick=onSecond,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurfaceVariant),contentPadding=PaddingValues(6.dp)){
                 Text(if(isLocal)"Export file" else "Report",fontSize=12.sp)
             }
         }
     }
 }
 
-@Composable fun CreatorTemplateHub(onUse:(JSONObject)->Unit,onOpenCreator:()->Unit)=CapCraftTheme{
+@Composable fun CreatorTemplateHub(onUse:(JSONObject)->Unit,onOpenCreator:()->Unit)=CapCraftHomeTheme{
     val context=LocalContext.current;val scope=rememberCoroutineScope()
     val prefs=remember{context.getSharedPreferences("emocut-slot-templates-v2",0)}
     var local by remember{mutableStateOf(readTemplates(prefs.getString("recipes","[]")?:"[]"))}
@@ -214,7 +214,7 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
     }
     LazyVerticalGrid(
         columns=GridCells.Adaptive(154.dp),
-        modifier=Modifier.fillMaxSize().background(Palette.Black).statusBarsPadding(),
+        modifier=Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
         contentPadding=PaddingValues(start=14.dp,end=14.dp,top=14.dp,bottom=24.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp),
         horizontalArrangement=Arrangement.spacedBy(10.dp)
@@ -222,16 +222,16 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
         item(span={GridItemSpan(maxLineSpan)}){
             // A LazyGrid item is one layout cell. Stack every child in a Column.
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                Text("TEMPLATES",style=Type.Tiny,color=Palette.Accent,fontWeight=FontWeight.Bold)
-                Text("Create. Share. Remix.",style=Type.Title,fontSize=27.sp,fontWeight=FontWeight.Bold)
-                Text("Make a creator's edit your own with photos and videos.",style=Type.Body,color=Palette.TextSecondary)
+                Text("TEMPLATES",style=Type.Tiny.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+                Text("Create. Share. Remix.",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),fontSize=27.sp,fontWeight=FontWeight.Bold)
+                Text("Make a creator's edit your own with photos and videos.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     if(tab==0)TemplateButton("Community",{tab=0;search=""},Modifier.weight(1f))
                     else TemplateOutline("Community",{tab=0;search=""},Modifier.weight(1f))
                     if(tab==1)TemplateButton("My templates",{tab=1;search=""},Modifier.weight(1f))
                     else TemplateOutline("My templates",{tab=1;search="";local=readTemplates(prefs.getString("recipes","[]")?:"[]")},Modifier.weight(1f))
                 }
-                if(status.isNotBlank())Text(status,style=Type.Small,color=Palette.Gold)
+                if(status.isNotBlank())Text(status,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.tertiary)
             }
         }
         if(tab==0){
@@ -239,9 +239,9 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                 Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                            Text("Discover",style=Type.Title)
+                            Text("Discover",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))
                             Text(if(loadedOrigin.isNotBlank())"Connected • ${community.size} loaded" else if(busy)"Connecting…" else "Not connected",
-                                style=Type.Small,color=if(loadedOrigin.isNotBlank())Palette.Mint else Palette.TextSecondary)
+                                style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=if(loadedOrigin.isNotBlank())MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TemplateOutline("Connection",::showConnection,enabled=!busy)
                     }
@@ -252,8 +252,8 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                     }
                     if(busy){
                         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            LinearProgressIndicator(Modifier.fillMaxWidth(),color=Palette.Accent)
-                            Text("Loading creator templates…",style=Type.Small)
+                            LinearProgressIndicator(Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.primary)
+                            Text("Loading creator templates…",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
                         }
                     } else if(loadedOrigin.isBlank()){
                         TemplateState(
@@ -279,8 +279,8 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
         }else{
             item(span={GridItemSpan(maxLineSpan)}){
                 Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                    Text("Your collection",style=Type.Title)
-                    Text("Save reusable edits from your own projects or import a creator template.",style=Type.Small)
+                    Text("Your collection",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))
+                    Text("Save reusable edits from your own projects or import a creator template.",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
                     TemplateButton("Create from project",onOpenCreator,Modifier.fillMaxWidth())
                     TemplateOutline("Import template file",{importer.launch(arrayOf("application/json","text/plain","application/octet-stream"))},Modifier.fillMaxWidth())
                     if(local.isNotEmpty())OutlinedTextField(search,{search=it.take(120)},label={Text("Search my templates")},modifier=Modifier.fillMaxWidth(),singleLine=true)
@@ -295,14 +295,14 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
         }
     }
     if(connection)AlertDialog(
-        onDismissRequest={connection=false},containerColor=Palette.Panel,
-        title={Text("Community connection",style=Type.Title)},
+        onDismissRequest={connection=false},containerColor=MaterialTheme.colorScheme.surface,
+        title={Text("Community connection",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))},
         text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Text("Enter the HTTPS origin of your deployed registry. No account or public service is preconfigured.",style=Type.Body)
+            Text("Enter the HTTPS origin of your deployed registry. No account or public service is preconfigured.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
             OutlinedTextField(draftServer,{draftServer=it.take(256);connectionError=""},label={Text("Registry HTTPS address")},
                 singleLine=true,modifier=Modifier.fillMaxWidth(),isError=connectionError.isNotEmpty())
-            if(connectionError.isNotEmpty())Text(connectionError,style=Type.Small,color=Palette.Danger)
-            if(server.isNotBlank())Text("Saved address: "+server,style=Type.Small,maxLines=3,overflow=TextOverflow.Ellipsis)
+            if(connectionError.isNotEmpty())Text(connectionError,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.error)
+            if(server.isNotBlank())Text("Saved address: "+server,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),maxLines=3,overflow=TextOverflow.Ellipsis)
         }},
         confirmButton={TextButton(onClick={
             runCatching{TemplateCommunity.origin(draftServer)}.onSuccess{selected->connection=false;tab=0;search="";load(0,selected)}
@@ -310,9 +310,9 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
         },enabled=!busy){Text("Connect")}},
         dismissButton={TextButton(onClick={connection=false}){Text("Cancel")}}
     )
-    publish?.let{o->AlertDialog(onDismissRequest={if(!busy){publish=null;token=""}},title={Text("Publish creator template",style=Type.Title)},containerColor=Palette.Panel,text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        SlotPreview(o);Text("Your alias, title, description, slot timing, transforms and supported effects will be public. The optional selected cover is public; original photos, video and audio are NOT uploaded.",style=Type.Body)
-        Text("Registry: "+server,style=Type.Small,maxLines=3,overflow=TextOverflow.Ellipsis)
+    publish?.let{o->AlertDialog(onDismissRequest={if(!busy){publish=null;token=""}},title={Text("Publish creator template",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))},containerColor=MaterialTheme.colorScheme.surface,text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        SlotPreview(o);Text("Your alias, title, description, slot timing, transforms and supported effects will be public. The optional selected cover is public; original photos, video and audio are NOT uploaded.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
+        Text("Registry: "+server,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),maxLines=3,overflow=TextOverflow.Ellipsis)
         OutlinedTextField(token,{token=it},label={Text("Publisher credential")},visualTransformation=PasswordVisualTransformation(),singleLine=true,modifier=Modifier.fillMaxWidth())
         TextButton(enabled=!busy&&server.isNotBlank(),onClick={busy=true;scope.launch{try{token=withContext(Dispatchers.IO){TemplateCommunity.createPublisher(server).second};status="New publisher credential. Copy privately."}catch(e:Exception){status=e.message?:"Signup failed"}finally{busy=false}}}){Text("Create publisher access")}
         if(token.isNotBlank())TextButton(onClick={
@@ -321,25 +321,25 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
             clip.description.extras=android.os.PersistableBundle().apply{putBoolean("android.content.extra.IS_SENSITIVE",true)}
             clipboard.setPrimaryClip(clip)
         }){Text("Copy credential privately")}
-        Row(verticalAlignment=Alignment.CenterVertically){Checkbox(consent,{consent=it});Text("I consent to publishing this template publicly.",style=Type.Body,modifier=Modifier.weight(1f))}
-        if(status.isNotBlank())Text(status,style=Type.Small,color=Palette.Gold)
+        Row(verticalAlignment=Alignment.CenterVertically){Checkbox(consent,{consent=it});Text("I consent to publishing this template publicly.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f))}
+        if(status.isNotBlank())Text(status,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.tertiary)
     }},confirmButton={TextButton(enabled=consent&&!busy&&token.length>=24,onClick={val secret=token;busy=true;scope.launch{try{withContext(Dispatchers.IO){TemplateCommunity.publishSlots(server,secret,o)};publish=null;token="";status="Published";tab=0;search=""}catch(e:Exception){status=e.message?:"Publish failed"}finally{busy=false}}}){Text("Publish publicly")}},dismissButton={TextButton(enabled=!busy,onClick={publish=null;token=""}){Text("Cancel")}})}
-    report?.let{id->AlertDialog(onDismissRequest={report=null},title={Text("Report template",style=Type.Title)},containerColor=Palette.Panel,text={OutlinedTextField(reason,{reason=it.take(240)},label={Text("Reason")},modifier=Modifier.fillMaxWidth())},confirmButton={TextButton(enabled=reason.isNotBlank(),onClick={val why=reason;val origin=loadedOrigin;report=null;scope.launch{status=runCatching{withContext(Dispatchers.IO){TemplateCommunity.report(origin,id,why)}}.fold({"Reported"},{it.message?:"Report failed"})}}){Text("Report")}},dismissButton={TextButton(onClick={report=null}){Text("Cancel")}})}
+    report?.let{id->AlertDialog(onDismissRequest={report=null},title={Text("Report template",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))},containerColor=MaterialTheme.colorScheme.surface,text={OutlinedTextField(reason,{reason=it.take(240)},label={Text("Reason")},modifier=Modifier.fillMaxWidth())},confirmButton={TextButton(enabled=reason.isNotBlank(),onClick={val why=reason;val origin=loadedOrigin;report=null;scope.launch{status=runCatching{withContext(Dispatchers.IO){TemplateCommunity.report(origin,id,why)}}.fold({"Reported"},{it.message?:"Report failed"})}}){Text("Report")}},dismissButton={TextButton(onClick={report=null}){Text("Cancel")}})}
 }
 
-@Composable fun FillTemplateDialog(recipe:JSONObject,onDismiss:()->Unit,onFill:(List<Uri>,String)->Unit)=CapCraftTheme{
+@Composable fun FillTemplateDialog(recipe:JSONObject,onDismiss:()->Unit,onFill:(List<Uri>,String)->Unit)=CapCraftHomeTheme{
     val count=recipe.getJSONArray("slots").length()
     val picks=remember(recipe){mutableStateListOf<Uri?>().apply{repeat(count){add(null)}}}
     var picking by remember{mutableStateOf(-1)}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null&&picking in 0 until count)picks[picking]=uri;picking=-1}
-    AlertDialog(onDismissRequest=onDismiss,containerColor=Palette.Panel,title={Text("Use "+recipe.getString("title"),style=Type.Title,maxLines=2,overflow=TextOverflow.Ellipsis)},text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    AlertDialog(onDismissRequest=onDismiss,containerColor=MaterialTheme.colorScheme.surface,title={Text("Use "+recipe.getString("title"),style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),maxLines=2,overflow=TextOverflow.Ellipsis)},text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
         SlotPreview(recipe)
-        Text("Choose one photo or video for each slot. The timing and effects stay; shorter videos hold the last frame.",style=Type.Body)
-        Text("${picks.count{it!=null}} of $count slots selected",style=Type.Small,color=Palette.Mint)
+        Text("Choose one photo or video for each slot. The timing and effects stay; shorter videos hold the last frame.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
+        Text("${picks.count{it!=null}} of $count slots selected",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.primary)
         for(i in 0 until count){
             OutlinedButton(onClick={picking=i;picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))},modifier=Modifier.fillMaxWidth()){
                 val seconds=recipe.getJSONArray("slots").getJSONObject(i).getLong("duration_us")/1e6
-                Text("Slot ${i+1} • ${"%.2f".format(seconds)}s • "+if(picks[i]==null)"Choose" else "Selected ✓",color=Palette.Text)
+                Text("Slot ${i+1} • ${"%.2f".format(seconds)}s • "+if(picks[i]==null)"Choose" else "Selected ✓",color=MaterialTheme.colorScheme.onSurface)
             }
         }
     }},confirmButton={TextButton(enabled=picks.all{it!=null},onClick={onFill(picks.filterNotNull(),SlotTemplate.PREFIX+recipe.toString())}){Text("Create video")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})
@@ -352,16 +352,16 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
     var cover by remember{mutableStateOf<String?>(null)}
     var coverBusy by remember{mutableStateOf(false)}
     val coverPick=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null){coverBusy=true;scope.launch{val result=withContext(Dispatchers.IO){runCatching{coverOf(context,uri)}};result.onSuccess{cover=it;status="Public cover selected. Low-resolution copy only."}.onFailure{status=it.message?:"Cover failed"};coverBusy=false}}}
-    AlertDialog(onDismissRequest=onDismiss,containerColor=Palette.Panel,title={Text("Create reusable template",style=Type.Title)},text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text("The current edit becomes numbered photo/video slots. Your original media is excluded. Supported: contiguous main-track clips, transforms, keyframes, basic speeds and supported effects/transitions.",style=Type.Body)
+    AlertDialog(onDismissRequest=onDismiss,containerColor=MaterialTheme.colorScheme.surface,title={Text("Create reusable template",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface))},text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        Text("The current edit becomes numbered photo/video slots. Your original media is excluded. Supported: contiguous main-track clips, transforms, keyframes, basic speeds and supported effects/transitions.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
         OutlinedTextField(title,{title=it.take(64)},label={Text("Template title")},modifier=Modifier.fillMaxWidth(),singleLine=true)
         OutlinedTextField(author,{author=it.take(48)},label={Text("Public creator alias")},modifier=Modifier.fillMaxWidth(),singleLine=true)
         OutlinedTextField(description,{description=it.take(240)},label={Text("Description")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=4)
-        Row(verticalAlignment=Alignment.CenterVertically){Checkbox(consentAudio,{consentAudio=it});Text("Exclude the original soundtrack and clip audio; users can add their own sound.",style=Type.Body,modifier=Modifier.weight(1f))}
-        Text("Optional: choose a public cover you own. Only a 96×96 pixel preview is shared.",style=Type.Small)
+        Row(verticalAlignment=Alignment.CenterVertically){Checkbox(consentAudio,{consentAudio=it});Text("Exclude the original soundtrack and clip audio; users can add their own sound.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f))}
+        Text("Optional: choose a public cover you own. Only a 96×96 pixel preview is shared.",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant))
         OutlinedButton(enabled=!coverBusy,onClick={coverPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}){Text(if(cover==null)"Choose cover image" else "Replace cover image")}
         cover?.let{PublicCover(JSONObject().put("cover",it));TextButton(onClick={cover=null}){Text("Remove cover")}}
-        if(status.isNotBlank())Text(status,style=Type.Small,color=Palette.Gold)
+        if(status.isNotBlank())Text(status,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.tertiary)
     }},confirmButton={TextButton(enabled=!coverBusy,onClick={
         runCatching{
             require(vm.busy==null){"Wait for the current edit"}

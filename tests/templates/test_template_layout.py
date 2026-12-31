@@ -32,13 +32,16 @@ class LayoutRegression(unittest.TestCase):
         for width,want in ((320,1),(360,2),(400,2)):
             self.assertEqual((width-28+10)//(154+10),want)
     def test_explicit_dark_palette_contrast(self):
-        colors=dict(re.findall(r'val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)',THEME))
+        colors=dict(re.findall(r'val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)',THEME.split("object HomePalette",1)[0]))
         for fg,bg in (("Text","Black"),("TextSecondary","Black"),("Text","Card"),
                       ("TextSecondary","Card"),("OnAccent","Accent"),("Gold","Black"),("Mint","Black")):
             self.assertGreaterEqual(contrast(colors[fg],colors[bg]),4.5,(fg,bg))
         self.assertIn("style=Type.Title",SRC)
         self.assertIn("style=Type.Body",SRC)
-        self.assertIn("color=if(enabled)Palette.OnAccent else Palette.TextTertiary",SRC)
+        self.assertIn("color=if(enabled)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant",SRC)
+        home=dict(re.findall(r'val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)',THEME.split("object HomePalette",1)[1]))
+        for fg,bg in (("Ink","Background"),("Muted","Background"),("Muted","Tile"),("Accent","Background")):
+            self.assertGreaterEqual(contrast(home[fg],home[bg]),4.5,(fg,bg))
     def test_empty_and_connected_modes_are_distinct(self):
         for title in ("Community isn't connected yet","No public templates yet","No matches in loaded templates","No saved templates","Loading creator templates…"):
             self.assertIn(title,SRC)
@@ -46,11 +49,12 @@ class LayoutRegression(unittest.TestCase):
         self.assertNotIn("OutlinedTextField(server,",SRC)
         self.assertIn("Search loaded templates",SRC)
     def test_dialogs_scroll_and_keep_explicit_theme(self):
-        for name in ("CreatorTemplateHub","FillTemplateDialog","CreatorTemplateDialog"):
-            self.assertRegex(SRC,rf'fun {name}\([^\n]+\)=CapCraftTheme\{{')
+        for name in ("CreatorTemplateHub","FillTemplateDialog"):
+            self.assertRegex(SRC,rf'fun {name}\([^\n]+\)=CapCraftHomeTheme\{{')
+        self.assertRegex(SRC,r'fun CreatorTemplateDialog\([^\n]+\)=CapCraftTheme\{')
         self.assertGreaterEqual(SRC.count("verticalScroll(rememberScrollState())"),4)
         self.assertIn('picks.count{it!=null}',SRC)
         self.assertIn('modifier=Modifier.weight(1f)',SRC)
-        self.assertIn("containerColor=Palette.Panel",SRC)
+        self.assertIn("containerColor=MaterialTheme.colorScheme.surface",SRC)
 
 if __name__=="__main__":unittest.main()
