@@ -4,6 +4,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import wave
+import struct
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from pathlib import Path
@@ -55,6 +57,24 @@ class ProofTests(unittest.TestCase):
             self.assertFalse(P.fixture_visible(blank))
             with self.assertRaises(P.ProofFailure):P.png_image(b"fake png")
             with self.assertRaises(P.ProofFailure):P.png_image(image_bytes(poster))
+
+    def test_quiet_fixture_and_measurement_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/"quiet.wav";P.audio_fixture(f)
+            with wave.open(str(f),"rb") as w:
+                self.assertEqual((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes()),(1,2,16000,128000))
+                values=struct.unpack("<128000h",w.readframes(128000))
+            self.assertTrue(all(x==0 for x in values[:16000]+values[48000:64000]+values[112000:]))
+            self.assertGreater(max(values[16000:48000]),10000)
+            self.assertGreater(max(values[64000:112000]),10000)
+        def root(cut):
+            node=ET.Element("hierarchy")
+            for label in (cut,"Retained: 6.30s of 8.00s","1 internal quiet span(s)"):
+                ET.SubElement(node,"node",package=P.PACKAGE,text=label)
+            return node
+        result=P.quiet_measurement(root("Start −0.85s   End −0.85s"))
+        self.assertEqual(result["internal_pauses"],1)
+        with self.assertRaises(P.ProofFailure):P.quiet_measurement(root("Start −0.00s   End −0.85s"))
 
     def test_proof_report_discloses_incomplete(self):
         with tempfile.TemporaryDirectory() as d:

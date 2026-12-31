@@ -13,6 +13,8 @@ import math
 import re
 import subprocess
 import time
+import wave
+import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageStat
@@ -39,6 +41,30 @@ def fixture(path: Path):
     d.polygon([(28,602),(126,423),(180,494),(268,361),(341,602)],fill=(19,34,68))
     for x in (30,70,110,150,190,230,270,310):d.rectangle((x,22,x+12,38),fill=(245,241,225))
     image.save(path,format="PNG")
+
+def audio_fixture(path: Path):
+    # Non-musical measurement signal: one second of silence at both ends and
+    # one internal quiet span. No soundtrack, speech, or protected material.
+    rate=16000
+    samples=(0 if i<rate or 3*rate<=i<4*rate or i>=7*rate
+             else int(12000*math.sin(2*math.pi*440*i/rate)) for i in range(8*rate))
+    with wave.open(str(path),"wb") as f:
+        f.setparams((1,2,rate,0,"NONE","not compressed"))
+        f.writeframes(b"".join(struct.pack("<h",v) for v in samples))
+
+def quiet_measurement(root):
+    text="\n".join(e.get("text","")+" "+e.get("content-desc","") for e in root.iter("node")
+                   if e.get("package")==PACKAGE)
+    edge=re.search(r"Start [−-](\d+\.\d+)s\s+End [−-](\d+\.\d+)s",text)
+    keep=re.search(r"Retained: (\d+\.\d+)s of (\d+\.\d+)s",text)
+    pause=re.search(r"(\d+) internal quiet span",text)
+    if not (edge and keep and pause):raise ProofFailure("Quiet trim measurement labels absent")
+    start,end=map(float,edge.groups());retained,duration=map(float,keep.groups())
+    count=int(pause.group(1))
+    if not (.55<=start<=1.05 and .55<=end<=1.05 and 7.95<=duration<=8.05
+            and abs(retained+start+end-duration)<=.04 and count>=1):
+        raise ProofFailure(f"Unexpected measured cuts: {start}, {end}, retained {retained}/{duration}, pauses {count}")
+    return dict(start_seconds=start,end_seconds=end,retained_seconds=retained,duration_seconds=duration,internal_pauses=count)
 
 def parse_bounds(value):
     m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",value or "")
@@ -136,7 +162,7 @@ class Runner:
     def raw_screen(self):
         return self.adb("exec-out","screencap","-p",binary=True,timeout=20)
 
-    def shot(self,name,labels,seconds=60,needs_fixture=False):
+    def shot(self,name,labels,seconds=60,needs_fixture=False,validate=None):
         deadline=time.monotonic()+seconds
         root=self.wait(labels,seconds)
         while True:
@@ -147,11 +173,13 @@ class Runner:
                 (self.diag/f"{name}-preview-unverified.png").write_bytes(data)
                 raise ProofFailure(f"{name}: editor preview fixture pixels absent: {preview_counts(im)}")
             time.sleep(1)
+        measured=validate(root) if validate else None
         # Screenshot bytes are untouched; UI trees and hashes are separate.
         (self.shots/f"{name}.png").write_bytes(data)
         (self.diag/f"{name}.xml").write_bytes(ET.tostring(root,encoding="utf-8"))
         record={"stage":name,"file":f"screenshots/{name}.png","sha256":hashlib.sha256(data).hexdigest(),
                 "required_ui":labels,"fixture_color_counts":preview_counts(im) if needs_fixture else None}
+        if measured is not None:record["measurement"]=measured
         self.completed.append(record);self.note("Verified "+name)
         return root,im
 
@@ -236,6 +264,53 @@ class Runner:
         self.shot("05-personal-preset",[preset_name,"Apply","Rename","Delete"],45)
         self.optional.append({"stage":"personal preset","status":"saved and shown","name":preset_name})
 
+    def fresh_feature_project(self):
+        self.shell("am","force-stop",PACKAGE)
+        self.shell("am","start","-W","-n",ACTIVITY,timeout=60)
+        self.wait(["New project"],90)
+        self.tap("New project")
+        self.tap("Photos")
+        self.tap("Select media")
+        self.tap("Add (1)")
+        self.wait(["Export","Play"],180)
+
+    def guide_proof(self):
+        self.tap("Composition guides")
+        self.tap("9:16 social")
+        self.tap("Done")
+        self.shot("06-composition-guides",["9:16 social • Guide only","Export","Play"],90,needs_fixture=True)
+        self.tap("Composition guides")
+        self.tap("Hide guides")
+
+    def quiet_trim_proof(self):
+        # Index a standalone 8-second WAV on the fresh emulator via Android's
+        # own media scanner. Refuse to pick any other audio.
+        local=self.diag/"EmoCut-Quiet-Proof.wav";audio_fixture(local)
+        remote="/sdcard/Music/EmoCut-Quiet-Proof.wav"
+        self.shell("mkdir","-p","/sdcard/Music")
+        self.adb("push",str(local),remote)
+        self.shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+remote,check=False)
+        deadline=time.monotonic()+50
+        while time.monotonic()<deadline:
+            rows=self.shell("content","query","--uri","content://media/external/audio/media",
+                            "--projection","_id:_display_name:title:duration",check=False)
+            if "EmoCut-Quiet-Proof.wav" in rows:break
+            time.sleep(2)
+        else:raise ProofFailure("Synthetic WAV not indexed in Android audio MediaStore")
+        (self.diag/"quiet-media-query.txt").write_text(rows)
+        self.tap("Audio")
+        self.tap("Sounds")
+        self.tap("Device")
+        self.tap("EmoCut-Quiet-Proof",contains=True)
+        self.tap("Use")
+        self.wait(["Export","Play","Volume"],90)
+        self.tap("Volume")
+        self.tap("Smart quiet trim")
+        self.tap("Analyze audio")
+        self.wait(["Measured source waveform","Trim edges"],120)
+        # Require meaningful native measurements, not just the dialog heading.
+        self.shot("07-smart-quiet-trim",["Smart quiet trim","Measured source waveform","Trim edges"],90,validate=quiet_measurement)
+
     def run(self):
         boot=self.shell("getprop","ro.product.cpu.abi").strip()
         sdk=self.shell("getprop","ro.build.version.sdk").strip()
@@ -258,6 +333,32 @@ class Runner:
             self.note(f"Optional effect/preset journey not fully verified: {exc}")
             self.optional.append({"stage":"effects/presets","status":"not fully verified","reason":str(exc)})
             self.diagnostic("optional-journey-failure")
+        # Separate fresh project to avoid changing the successfully captured
+        # preset proof. Each feature is optional and independently reported.
+        try:
+            self.fresh_feature_project()
+        except Exception as exc:
+            self.optional.append({"stage":"beta24 feature project","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("feature-project-failure")
+            return
+        try:
+            self.guide_proof()
+            self.optional.append({"stage":"composition guides","status":"9:16 guide shown"})
+        except Exception as exc:
+            self.optional.append({"stage":"composition guides","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("guides-failure")
+            # Start a fresh editor to ensure no guide dialog blocks audio work.
+            try:self.fresh_feature_project()
+            except Exception as restart:
+                self.optional.append({"stage":"quiet trim","status":"not fully verified","reason":str(restart)})
+                return
+        try:
+            self.quiet_trim_proof()
+            self.optional.append({"stage":"quiet trim","status":"native measured review shown"})
+        except Exception as exc:
+            self.optional.append({"stage":"quiet trim","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("quiet-trim-failure")
+
 
     def write_report(self):
         status="required UI and fixture proved" if not self.failed else "required proof incomplete"
