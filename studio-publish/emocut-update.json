@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "0.0.8-beta.14",
-  "versionCode": 8142,
-  "size": 92009501,
-  "sha256": "caddc6d108d7a1a008b6ecfa6e70476491234bcece44bfeaed47021c80edf2ff",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.14/EmoCut-Studio-0.0.8-beta.14-Signed.apk",
-  "notes": "Permanent org.emocut.motion app identity. Install alongside the previous Studio package and keep its projects. 489 original presets, 505 effect covers and 264 animated previews. Secure in-app update popup, changelog, progress and Android installation confirmation. Future org.emocut.motion updates retain the current app data."
+  "versionName": "0.0.8-beta.15",
+  "versionCode": 8152,
+  "size": 92685749,
+  "sha256": "b53a1397b2072f468bce4648edd6cc9ae04e22c72f267a542331c4d56e841413",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.15/EmoCut-Studio-0.0.8-beta.15-Signed.apk",
+  "notes": "46 new native presets and 4 masked body looks. Diamond Zoom, Negative Pixels, Cross Split, 3D Card Zoom, RGB Split Drift, Neon Edge Spectrum, Glare Sweep II, HSL isolation and more. 535 presets, 555 covers and 302 animated previews. Same permanent app package and original signing certificate. Update directly; your existing org.emocut.motion projects stay on your device."
 }

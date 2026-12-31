@@ -1,0 +1,24 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.red-hue-isolation"
+name = "HSL Red Isolation"
+version = 1
+kind = "filter"
+category = "Cinema"
+order = 285
+description = "Retain reds and magentas with desaturated other colors."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 100
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"
