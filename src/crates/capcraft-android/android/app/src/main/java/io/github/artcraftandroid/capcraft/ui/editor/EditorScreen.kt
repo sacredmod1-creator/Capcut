@@ -99,6 +99,13 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     var studioDialog by remember { mutableStateOf(false) }
     var autoEdit by remember { mutableStateOf(false) }
     var templateDialog by remember { mutableStateOf(false) }
+    val guidePrefs=remember(app){app.getSharedPreferences("editor_composition_guides",android.content.Context.MODE_PRIVATE)}
+    var guideMode by remember{mutableStateOf(GuideMode.fromWire(guidePrefs.getString("mode",null)))}
+    var guideDialog by remember{mutableStateOf(false)}
+    fun chooseGuide(mode:GuideMode){
+        guideMode=mode
+        guidePrefs.edit().putString("mode",mode.wire).apply()
+    }
     var aiBridge by remember(path) { mutableStateOf<McpEditorBridge?>(null) }
     var aiKeepAlive by remember(path) { mutableStateOf(true) }
     fun stopAi() { aiBridge?.close(); aiBridge = null; McpConnectionService.stop(app) }
@@ -153,6 +160,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
 
     BackHandler {
         when {
+            guideDialog -> guideDialog = false
             aiDialog -> aiDialog = false
             studioDialog -> studioDialog = false
             autoEdit -> autoEdit = false
@@ -201,9 +209,9 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
                         },
                     ) {
                         // under the full-screen player it is hidden, and would make every frame a second time
-                        if (!vm.fullscreen) Preview(vm, Modifier.fillMaxSize())
+                        if (!vm.fullscreen) Preview(vm, Modifier.fillMaxSize(),guideMode)
                     }
-                    PlayBar(vm)
+                    PlayBar(vm,guideMode){guideDialog=true}
                     Box(Modifier.fillMaxWidth().height(timelineHeight)) {
                         Timeline(vm, Modifier.fillMaxSize())
                     }
@@ -218,9 +226,11 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
             ready = vm.session != null && vm.busy == null && !exporting,
             onAuto = { studioDialog = false; vm.stop(); autoEdit = true },
             onTemplates = { studioDialog = false; vm.stop(); templateDialog = true },
+            onGuides = { studioDialog = false; guideDialog = true },
             onRemote = { studioDialog = false; aiDialog = true },
             onDismiss = { studioDialog = false }
         )
+        if (guideDialog) CompositionGuideDialog(guideMode,::chooseGuide){guideDialog=false}
         if (autoEdit) AutoEditDialog(vm) { autoEdit = false }
         if (templateDialog) CreatorTemplateDialog(vm, onDismiss = { templateDialog = false })
         if (aiDialog) ConnectionDialog(
@@ -240,7 +250,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
         )
         if (vm.recording && vm.prompter.isNotBlank()) Teleprompter(vm.prompter)
         if (vm.toolSearch) ToolSearch(vm) { vm.toolSearch = false }
-        if (vm.fullscreen) FullscreenPreview(vm)
+        if (vm.fullscreen) FullscreenPreview(vm,guideMode)
         if (vm.exportSheet) ExportSheet(vm, onExport = ::export)
         if (vm.editingCover) CoverEditor(vm, onClose = { vm.editingCover = false })
         vm.busy?.let { Busy(it) }
@@ -317,7 +327,7 @@ private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit,
 @Composable
 private fun EditorStudioDialog(
     connected: Boolean, ready: Boolean,
-    onAuto: () -> Unit, onTemplates: () -> Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
+    onAuto: () -> Unit, onTemplates: () -> Unit, onGuides:()->Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -336,6 +346,7 @@ private fun EditorStudioDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StudioAction("Smart Edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
                 StudioAction("Templates", "Save your timeline as replaceable media slots", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
+                StudioAction("Composition guides","Preview framing and safe margins",LucideIcons.SquareDashed,Palette.Mint,ready,onGuides)
                 StudioAction(if (connected) "MCP Tunnel • active" else "MCP Tunnel",
                     if (connected) "Manage your temporary private link" else "Use a verified temporary HTTPS tunnel",
                     LucideIcons.Link2, Palette.Mint, ready || connected, onRemote)
@@ -374,7 +385,7 @@ fun resolutionLabel(short: Int): String = when {
  * frame (the newest wins); while playing, each frame of the timeline is drawn once, when the display reaches it.
  */
 @Composable
-fun Preview(vm: EditorViewModel, modifier: Modifier) {
+fun Preview(vm: EditorViewModel, modifier: Modifier,guideMode:GuideMode=GuideMode.OFF) {
     BoxWithConstraints(modifier.background(Palette.EditorTop), contentAlignment = Alignment.Center) {
         val t = vm.timeline
         if (t == null) {
@@ -384,8 +395,10 @@ fun Preview(vm: EditorViewModel, modifier: Modifier) {
         val density = LocalDensity.current
         val boxW = with(density) { maxWidth.toPx() }
         val boxH = with(density) { maxHeight.toPx() }
-        val aspect = t.width.toFloat() / t.height.toFloat().coerceAtLeast(1f)
-        val (shownW, shownH) = if (boxW / boxH > aspect) (boxH * aspect) to boxH else boxW to (boxW / aspect)
+        val monitor=GuideGeometry.fitCanvas(boxW.toDouble(),boxH.toDouble(),t.width.toDouble(),t.height.toDouble())
+            ?:return@BoxWithConstraints
+        val shownW=monitor.width.toFloat()
+        val shownH=monitor.height.toFloat()
         // Keep playback responsive; still preview returns to the display resolution.
         // Export uses its own dimensions and is unaffected.
         val context = LocalContext.current
@@ -401,6 +414,10 @@ fun Preview(vm: EditorViewModel, modifier: Modifier) {
                 .background(Color.Black),
         ) {
             image?.let { Image(it, contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()) }
+            // Composition guides are a local monitor layer, underneath editing
+            // handles and absent during tools that modify the image.
+            if(image!=null&&vm.panel==null&&!vm.editingCover&&!vm.recording)
+                CompositionGuideOverlay(guideMode,Modifier.fillMaxSize())
             // while drawing, the finger draws on the frame instead of moving what is on it
             // the eyedropper's tap goes to the picture, not into a stroke
             if (vm.panel == Panel.Draw && vm.pickColor == null) {
@@ -555,7 +572,7 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
 }
 
 @Composable
-private fun PlayBar(vm: EditorViewModel) {
+private fun PlayBar(vm: EditorViewModel,guideMode:GuideMode,onGuides:()->Unit) {
     val t = vm.timeline
     Row(
         Modifier.fillMaxWidth().height(EditorMetrics.PlayBarHeight).padding(horizontal = 10.dp),
@@ -564,6 +581,10 @@ private fun PlayBar(vm: EditorViewModel) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { vm.fullscreen = true }, contentAlignment = Alignment.Center) {
                 Glyph(LucideIcons.Expand, Palette.DockText, size = 24.dp, description = "Full screen")
+            }
+            Box(Modifier.size(36.dp).clickable(onClick=onGuides),contentAlignment=Alignment.Center){
+                Glyph(LucideIcons.SquareDashed,if(guideMode==GuideMode.OFF)Palette.DockText else Palette.Mint,
+                    size=22.dp,description="Composition guides")
             }
         }
         Box(Modifier.size(44.dp).clickable { vm.togglePlay() }, contentAlignment = Alignment.Center) {
@@ -640,9 +661,9 @@ private fun LinkageGlyph(on: Boolean) {
 }
 
 @Composable
-private fun FullscreenPreview(vm: EditorViewModel) {
+private fun FullscreenPreview(vm: EditorViewModel,guideMode:GuideMode) {
     Column(Modifier.fillMaxSize().background(Palette.Black).statusBarsPadding().navigationBarsPadding()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { Preview(vm, Modifier.fillMaxSize()) }
+        Box(Modifier.weight(1f).fillMaxWidth()) { Preview(vm, Modifier.fillMaxSize(),guideMode) }
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { vm.togglePlay() }, contentAlignment = Alignment.Center) {
                 Glyph(if (vm.playing) LucideIcons.Pause else LucideIcons.Play, Palette.Text, size = 26.dp)

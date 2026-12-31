@@ -1,0 +1,9 @@
+# Composition guides (monitor only)
+
+Open the dashed-square button beside fullscreen on the editor's playback bar, or AI Studio > Composition guides. Choose Off, Canvas safe, 9:16 social, 4:5 feed, 1:1 square, 16:9 landscape or Rule of thirds. The device remembers this preference. Choose Hide guides or Off to clear it. Fullscreen shares the same preference. Guides are hidden while a tool panel is active, while recording, or while editing a cover.
+
+The white outline is the centered target frame. A slightly shaded area is outside that suggested crop. The dashed white frame marks a 5% action-safe inset; the mint frame marks a 10% title-safe inset. The portrait social guide instead reserves 8% left, 18% right, 11% top and 22% bottom as a conservative editorial estimate. These margins are illustrative, not guaranteed official TikTok, Instagram, Facebook or YouTube UI specifications. Actual platform interfaces vary by device, captions and playback mode.
+
+Nothing is cropped, resized, or encoded by this guide. The outer render box uses the true fitted project aspect ratio, and the composable draws relative to the box's content dimensions, not the device screen. Letterbox/pillarbox regions are excluded. The overlay has no gesture handling and sits beneath the actual clip editing handles. It is not part of the native renderer or project document, and cannot change export frames, source assets or timeline revisions. It adds no background render job or per-frame animation.
+
+Host test: `bash scripts/test-guides-host.sh` validates the pure geometry used by the real Preview entry point, including orientation, letterboxing, portrait/square/feed/landscape crop, safe margins, invalid dimensions and mode persistence parsing. Device UI, touch handling and visual rendering remain to be verified on Android.
