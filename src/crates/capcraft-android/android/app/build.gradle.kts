@@ -249,7 +249,7 @@ abstract class LucideIconsTask : DefaultTask() {
 
 android {
     namespace = "io.github.artcraftandroid.capcraft"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
