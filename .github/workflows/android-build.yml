@@ -138,6 +138,7 @@ jobs:
           cp src/crates/capcraft-android/android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           unzip -l "$apk" | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
           unzip -l "$apk" | grep -F 'assets/licences/cloudflared-LICENSE.txt'
+          unzip -l "$apk" | grep -F 'assets/licences/EMOCUT_LICENSE.md'
           unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/index.json'

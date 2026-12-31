@@ -57,13 +57,35 @@ jobs:
         run: |
           set -euo pipefail
           tag="emocut-v${STUDIO_VERSION}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::Release already exists; no overwrite."
-            exit 1
+          # A failed network request may leave a draft and a correct tag. Resume only
+          # this verified target, never replace a published release.
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --slurp > /tmp/releases.json
+          python3 - <<'PY2' > /tmp/match.json
+          import json, os
+          tag="emocut-v"+os.environ["STUDIO_VERSION"]
+          releases=[r for page in json.load(open("/tmp/releases.json")) for r in page]
+          found=[r for r in releases if r["tag_name"]==tag]
+          assert len(found)<=1, "ambiguous release"
+          print(json.dumps(found[0] if found else {}))
+          PY2
+          release_id="$(python3 -c 'import json;print(json.load(open("/tmp/match.json")).get("id",""))')"
+          if [ -n "$release_id" ]; then
+            python3 - <<'PY2'
+          import json
+          r=json.load(open("/tmp/match.json"))
+          assert r["draft"] and not r["prerelease"],"Existing release is published or prerelease; refuse overwrite"
+          PY2
+            target="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)"
+            [ "$target" = "$STUDIO_COMMIT" ] || { echo "::error::Draft tag does not point to the tested commit"; exit 1; }
           fi
           if gh release view --json tagName --jq .tagName > /tmp/latest.txt 2>/dev/null; then
             python3 scripts/validate-studio-publication.py studio-publish/receipt.json studio-publish/emocut-update.json studio-publish/signed-delta.json --previous-tag "$(cat /tmp/latest.txt)" >/dev/null
           fi
           python3 -c "import json; print(json.load(open('dist/emocut-update.json'))['notes'])" > /tmp/notes.txt
-          gh release create "$tag" --target "$STUDIO_COMMIT" --title "EmoCut Studio $STUDIO_VERSION" --notes-file /tmp/notes.txt --latest dist/*.apk dist/emocut-update.json
+          if [ -z "$release_id" ]; then
+            gh release create "$tag" --target "$STUDIO_COMMIT" --title "EmoCut Studio $STUDIO_VERSION" --notes-file /tmp/notes.txt --draft
+          fi
+          # The only permissible replacement is a staging asset on this exact draft.
+          gh release upload "$tag" --clobber dist/*.apk dist/emocut-update.json
+          gh release edit "$tag" --draft=false --latest
           gh release view "$tag" --json tagName,isDraft,isPrerelease,url,assets

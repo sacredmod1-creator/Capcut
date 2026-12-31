@@ -207,6 +207,7 @@ fun HomeScreen(
     var renaming by remember { mutableStateOf<ProjectSummary?>(null) }
     var deleting by remember { mutableStateOf<ProjectSummary?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var legalInfo by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     /** 0 Edit, 1 Projects, 2 Me, 3 Templates, 4 AI Studio. */
     var tab by remember { mutableIntStateOf(0) }
@@ -500,7 +501,8 @@ fun HomeScreen(
                 }
             }
         }
-        if (about) AboutScreen(onBack = { about = false })
+        if (legalInfo) LegalInformation(onBack = { legalInfo = false })
+        else if (about) AboutScreen(onBack = { about = false }, onLegalInfo = { legalInfo = true })
         Toast(message) { message = null }
     }
 }
@@ -1154,12 +1156,13 @@ private fun SettingRow(label: String, value: String?, onClick: (() -> Unit)?) {
 
 /** A page over the tabs, with a back chevron and a title. */
 @Composable
-private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+private fun Page(title: String, onBack: () -> Unit, actions: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     androidx.activity.compose.BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().background(Home.Background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.Center) {
             Text(title, style = ink(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 52.dp),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (actions != null) Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) { actions() }
             Box(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).size(44.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Glyph(LucideIcons.ChevronLeft, Home.Ink, size = 24.dp, description = "Back")
             }
@@ -1171,69 +1174,34 @@ private fun Page(title: String, onBack: () -> Unit, content: @Composable () -> U
 /** Corresponding source remains accessible in Legal, as required by AGPL. */
 private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
-/** One scrollable About page; read-only notices require no menu or separate navigation. */
 @Composable
-private fun AboutScreen(onBack: () -> Unit) {
+private fun AboutScreen(onBack: () -> Unit, onLegalInfo: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
-    val files = remember { listOf(
-        "NOTICE.md" to "CapCraft",
-        "LICENSE.txt" to "GNU Affero General Public License",
-        "THIRD_PARTY_NOTICES.md" to "Engine third-party notices",
-        "LICENSE-lucide.txt" to "Lucide icons",
-        "LICENSE-material-symbols.txt" to "Material Symbols",
-        "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
-        "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
-        "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
-    ) }
-    val documents by produceState<List<Pair<String, String>>?>(null, context) {
-        value = withContext(kotlinx.coroutines.Dispatchers.IO) {
-            files.flatMap { (file, title) ->
-                val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("Document unavailable")
-                // Bound each layout to a small block. Preserve original text and avoid a giant
-                // text measurement when low-memory phones open the legal information page.
-                body.lineSequence().chunked(24).mapIndexed { i, lines ->
-                    (if (i == 0) title else "") to lines.joinToString("\n")
-                }.toList()
+    var showInfo by remember { mutableStateOf(false) }
+    Page("About EmoCut", onBack, actions = {
+        Box {
+            Box(Modifier.size(44.dp).clickable { showInfo = true }, contentAlignment = Alignment.Center) {
+                Glyph(LucideIcons.Ellipsis, Home.Muted, size = 20.dp, description = "About options")
+            }
+            androidx.compose.material3.DropdownMenu(expanded = showInfo, onDismissRequest = { showInfo = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text("Legal information") },
+                    onClick = { showInfo = false; onLegalInfo() },
+                )
             }
         }
-    }
-    Page("About EmoCut", onBack) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(24.dp))
-                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
-                    Text("EmoCut Studio", style = ink(26f, FontWeight.Bold))
-                    Spacer(Modifier.height(6.dp))
-                    Text("Version $version", style = ink(13f, color = Home.Muted),
-                        modifier = Modifier.fillMaxWidth(), maxLines = 1, softWrap = false,
-                        overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    Spacer(Modifier.height(20.dp))
-                    Text("Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
-                    Spacer(Modifier.height(20.dp))
-                }
-            }
-            item { Box(Modifier.fillMaxWidth().height(1.dp).background(Home.Hairline)) }
-            item { Text("Legal information", style = ink(15f, FontWeight.SemiBold)) }
-            item {
-                Column {
-                    Text("Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. No warranty. You may redistribute and modify under AGPL-3.0-or-later.", style = ink(13f, color = Home.Muted))
-                    androidx.compose.foundation.text.selection.SelectionContainer {
-                        Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
-                    }
-                }
-            }
-            val blocks = documents
-            if (blocks == null) item { Text("Loading information…", style = ink(12f, color = Home.Muted)) }
-            else items(blocks) { (title, body) ->
-                Column {
-                    if (title.isNotEmpty()) Text(title, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.padding(top = 12.dp, bottom = 5.dp))
-                    androidx.compose.foundation.text.selection.SelectionContainer {
-                        Text(body, style = ink(12f, color = Home.Muted).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
-                    }
-                }
-            }
+    }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(24.dp))
+            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
+            Text("EmoCut Studio", style = ink(26f, FontWeight.Bold))
+            Spacer(Modifier.height(6.dp))
+            Text("Version $version", style = ink(13f, color = Home.Muted),
+                modifier = Modifier.fillMaxWidth(), maxLines = 1, softWrap = false,
+                overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Spacer(Modifier.height(20.dp))
+            Text("Your projects stay on your device unless you choose to share them.", style = ink(14f, color = Home.Muted).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
         }
     }
 }
@@ -1261,6 +1229,72 @@ private fun clearCaches(context: android.content.Context): Long {
         java.io.File(p, "cache").listFiles().orEmpty().filterNot(::kept).forEach { freed += sizeOf(it); it.deleteRecursively() }
     }
     return freed
+}
+
+/** Separate project-level license statement and upstream/dependency information. */
+@Composable
+private fun LegalInformation(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var tab by remember { mutableIntStateOf(0) }
+    val projectFiles = remember { listOf(
+        "EMOCUT_LICENSE.md" to "EmoCut Studio license statement",
+        "LICENSE.txt" to "GNU Affero General Public License",
+    ) }
+    val upstreamFiles = remember { listOf(
+        "NOTICE.md" to "CapCraft and Concat",
+        "THIRD_PARTY_NOTICES.md" to "Engine third-party notices",
+        "LICENSE-lucide.txt" to "Lucide icons",
+        "LICENSE-material-symbols.txt" to "Material Symbols",
+        "cloudflared-LICENSE.txt" to "Cloudflare daemon (Apache-2.0)",
+        "cloudflared-dependency-notices.txt" to "Cloudflare dependency notices",
+        "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
+    ) }
+    val docs by produceState<Pair<Int,List<Pair<String,String>>>?>(null, context, tab) {
+        val selected = tab
+        value = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            selected to (if (selected == 0) projectFiles else upstreamFiles).flatMap { (file, title) ->
+                val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("Document unavailable")
+                body.lineSequence().chunked(24).mapIndexed { i, lines ->
+                    (if (i == 0) title else "") to lines.joinToString("\n")
+                }.toList()
+            }
+        }
+    }
+    Page("Legal information", onBack) {
+        Column(Modifier.fillMaxSize()) {
+            androidx.compose.material3.TabRow(selectedTabIndex = tab, containerColor = Home.Background, contentColor = Home.Ink) {
+                androidx.compose.material3.Tab(selected = tab == 0, onClick = { tab = 0 },
+                    text = { Text("EmoCut license", style = ink(13f, FontWeight.SemiBold)) })
+                androidx.compose.material3.Tab(selected = tab == 1, onClick = { tab = 1 },
+                    text = { Text("Third-party", style = ink(13f, FontWeight.SemiBold)) })
+            }
+            androidx.compose.runtime.key(tab) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        Column {
+                            Text(
+                                if (tab == 0) "EmoCut Studio modifications are distributed under AGPL-3.0-or-later. No warranty. You may redistribute and modify under the terms of that license."
+                                else "Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. Their notices and component licenses remain in force; the covered work is AGPL-3.0-or-later.",
+                                style = ink(13f, color = Home.Muted))
+                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
+                            }
+                        }
+                    }
+                    val blocks = docs?.takeIf { it.first == tab }?.second
+                    if (blocks == null) item { Text("Loading information…", style = ink(12f, color = Home.Muted)) }
+                    else items(blocks) { (title, body) ->
+                        Column {
+                            if (title.isNotEmpty()) Text(title, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.padding(top = 12.dp, bottom = 5.dp))
+                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                Text(body, style = ink(12f, color = Home.Muted).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // ── Sheets and dialogs ──
