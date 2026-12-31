@@ -1,198 +1,107 @@
 <p align="center">
-  <img src="docs/images/capcraft-512.png" alt="CapCraft's app icon" width="128">
+  <img src="docs/images/emocut-studio-512.png" alt="EmoCut Studio motion flash icon" width="120">
 </p>
 
-<h1 align="center">CapCraft for Android</h1>
+<h1 align="center">EmoCut Studio</h1>
+<p align="center"><strong>Make every moment move.</strong><br>
+Native Android video editing, motion effects, creator templates and assisted editing.</p>
 
 <p align="center">
-  <b>CapCraft-android is an open-source reimplementation of the CapCut android app.</b><br>
-  Many credits to the original maintainers, <a href="https://github.com/jub0t">jub0t</a> and the Concat contributors.
-</p>
-
-<p align="center">
-  <a href="https://github.com/artcraft-android/capcraft-android/releases"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/artcraft-android/capcraft-android"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60"></a>
+  <a href="https://github.com/sacredmod1-creator/Capcut/releases/latest"><img src="https://img.shields.io/badge/Download-Signed%20APK-087B98?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest signed APK"></a>
+  <a href="https://github.com/sacredmod1-creator/Capcut/actions/workflows/android-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/sacredmod1-creator/Capcut/android-build.yml?branch=main&style=for-the-badge&label=Android%20build" alt="Android build status"></a>
 </p>
 
 <p align="center">
-  <img alt="Rust engine" src="https://img.shields.io/badge/engine-Rust-lightblue?style=flat&logo=rust&logoColor=white">
-  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/UI-Kotlin%20%C2%B7%20Jetpack%20Compose-blue?style=flat">
-  <img alt="Minimum: Android 10 (API 29)" src="https://img.shields.io/badge/min-Android%2010%20%28API%2029%29-blue?style=flat">
-  <img alt="Target: Android 16 (API 36)" src="https://img.shields.io/badge/target-Android%2016%20%28API%2036%29-blue?style=flat">
-  <img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat">
-  <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-lightblue?style=flat">
+  <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
+  <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
+  <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
+  <img src="https://img.shields.io/badge/Status-Beta-087b98" alt="Beta">
 </p>
 
 <p align="center">
-  <a href="#editing">Editing</a> ·
-  <a href="#filters-effects-and-transitions">Filters, effects &amp; transitions</a> ·
-  <a href="#text-and-stickers">Text &amp; stickers</a> ·
-  <a href="#captions-and-sound">Captions &amp; sound</a> ·
-  <a href="#export-and-home">Export &amp; Home</a> ·
-  <a href="#planned-features">Planned features</a> ·
-  <a href="#building-instructions">Building</a>
+  <img src="docs/images/emocut-interface-preview.webp" width="100%" alt="Source-based illustration of EmoCut daylight home, AI Studio and dark timeline editor">
+  <br><sub>Source-based UI illustration using the bundled, licensed home photograph. Not an Android device screenshot.</sub>
 </p>
 
-<br>
+## Download and update
 
-<p align="center">
-  <img src="docs/images/editor.png" alt="The editor: a moving gradient test clip with the title Made with CapCraft on a pink plate and a yellow WOW sticker, the transport row, and the timeline with the main track, a sticker row, a Rainbow effect row and Add audio, over the tools Edit, Audio, Text, Effects, Overlay, Captions, Filters, Adjust and Stickers" width="250">
-  <br>
-  <sub>The editor: the preview, the transport row, a timeline with rows for text, stickers, effects and sound, and the tools.</sub>
-</p>
+1. Open [Latest release](https://github.com/sacredmod1-creator/Capcut/releases/latest).
+2. Download the versioned **EmoCut-Studio-…-Signed.apk** for ARM64 Android 10 or later.
+3. Open the APK and confirm installation in Android. Existing installations of the permanent package can be updated in place.
+4. Future versions are offered automatically when EmoCut opens or returns to the foreground. You can also select **Me → Check for updates**.
 
-<br>
+Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## Editing
+## What's new
 
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/clip-tools.png" alt="A clip selected on the main track with its trim handles and length, and the clip tools: Split, Volume, Animations, Effects, Delete, Speed, Beats and Crop" width="250"></td>
-<td align="center"><img src="docs/images/sounds.png" alt="The Sound FX panel: a search field, the kinds Swooshes, Pops, Bells, Booms, Game, Cartoon and Transition, and the sounds Whoosh, Swoosh down, Whip, Riser, Fall and Pop, each with its length and an add button" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>A clip selected: split, volume, animations, speed, crop and more</sub></td>
-<td align="center"><sub>Sound effects, made by the app</sub></td>
-</tr>
-</table>
+- Clean, responsive About layout; compact version labels and optional in-app updates.
+- Automatic update checks without interrupting timeline editing; verified APK download and the standard Android installer.
+- Original motion flash icon, light home and dark native editor, creator-template gallery and AI Studio.
+- 535 native preset manifests (297 video effects, 114 filters, 75 transitions and 49 audio presets), plus 20 mask-based body looks.
+- 555 static effect covers and 302 animated previews. Covers and preview textures are loaded on demand.
 
-<br>
+The beta.19 source removes the About overflow menu; required notices remain readable as part of About. Only a published, signed release is installable as an official update.
 
-## Filters, effects and transitions
+## Editing and creative tools
 
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/filters.png" alt="The Filters panel on the Cinematic shelf: None, Teal &amp; Orange, Moody (chosen) and Cool Blue, each a preview of the clip itself, and an intensity slider with Apply to all" width="250"></td>
-<td align="center"><img src="docs/images/effects.png" alt="The Video effects panel: the shelves Motion, Light, Distort, Retro, Stylize, Split and Blur, and the effects Shake, Flash, Pulse, Glitch, VHS, Old Film and Rainbow, each previewed on the frame" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>80+ filters, previewed on the clip</sub></td>
-<td align="center"><sub>Video effects, on a clip or on a row of their own</sub></td>
-</tr>
-</table>
-
-<p align="center">
-  <img src="docs/images/transitions.png" alt="The Transitions panel at a cut: None, Dissolve, Blur Dissolve, Film Burn, Zoom, Slide, Push, Spin, Swirl, Glitch, RGB Split, Linear Wipe, Iris, Shape Wipe, Light Leak and Cube, every tile animating with the two clips" width="250">
-  <br>
-  <sub>Transitions, every tile animated with your own clips.</sub>
-</p>
-
-<br>
-
-## Text and stickers
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/text.png" alt="The text sheet for Made with CapCraft: the Templates, Fonts, Styles, Effects, Animations and Bubbles tabs, and templates such as BIG NEWS, Weekend, SALE, Day One, WOW!, ROAD TRIP, Cheers, LIVE, TOP 5, Sunday, Oh no!, Ready?, vibes, Chapter 1 and THE END" width="250"></td>
-<td align="center"><img src="docs/images/stickers.png" alt="The Stickers panel on its Labels shelf: NEW, SALE, LIVE, WOW, OMG, LOL, HOT and TOP 10, with the WOW label placed on the preview" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Text: templates, fonts, styles, word art, animations and bubbles</sub></td>
-<td align="center"><sub>Stickers, labels and doodles, drawn by the app</sub></td>
-</tr>
-</table>
-
-<br>
-
-## Captions and sound
-
-<p align="center">
-  <img src="docs/images/captions.png" alt="Captions made on the phone from a speech test clip: The quick brown fox jumps over on a black plate, a row of caption clips on the timeline, and the tools Enter captions, Auto Captions, Caption templates, Auto lyrics and Import captions" width="250">
-  <br>
-  <sub>Captions, made on the phone from what is said.</sub>
-</p>
-
-<br>
-
-## Export and Home
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/export.png" alt="The export settings: Video, GIF and Photo tabs, and sliders for resolution (480p to 4k, set at 1080p), frame rate (24 to 60, set at 30) and bitrate, with the estimated file size" width="250"></td>
-<td align="center"><img src="docs/images/home.png" alt="Home: New video and Edit photo, a row of recent projects, and the tools AutoCut, Retouch, Photo tools, Shoot and record, Auto enhance, Cover maker, Auto captions, Remove background, Adjust speed and Audio tools" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Export at 480p to 4K, 24 to 60 fps, or as a GIF or photo</sub></td>
-<td align="center"><sub>Home: start a video or a photo, then your projects</sub></td>
-</tr>
-</table>
-
-<br>
-
-## Planned features
-
-CapCraft for Android is in beta.
-
-| Area | Status |
+| Area | Features |
 |---|---|
-| Projects from the phone's videos and photos, or shared to the app; autosave; rename, duplicate, delete | ✅ |
-| The timeline: trim, move, split, delete, duplicate, replace, multi-select, undo and redo; pinch to zoom | ✅ |
-| Speed and curves, freeze frame, reverse, volume and fades, crop, mask, chroma key, keyframes | ✅ |
-| Overlays and layers with blend modes, opacity, transform and animations | ✅ |
-| Filters, adjustments (HSL, curves, colour wheels), video effects, body effects and transitions | ✅ |
-| Text: templates, fonts, styles, word art, bubbles, animations and text to speech | ✅ |
-| Stickers, labels, shapes and drawing | ✅ |
-| Captions made on the phone, typed captions, caption templates and imported subtitles | ✅ |
-| Sound effects, voiceover, extract audio, voice effects, noise reduction and isolate voice | ✅ |
-| Remove background (a model downloaded once, run on the phone) | ✅ |
-| Aspect ratios, backgrounds, cover, AutoCut, collage | ✅ |
-| Export at 480p to 4K, 24 to 60 fps, GIF and photo, saved to the gallery and shared | ✅ |
-| A music library, downloadable effects and templates | ⬜ |
-| Generative AI, cloud storage, accounts | 🚫 CapCraft is a local app |
+| Timeline | Trim, split, move, duplicate, undo/redo, speed curves, keyframes, overlays and multiple tracks |
+| Visuals | Video effects, filters, transitions, body looks, HSL, masks, image adjustments and animations |
+| Audio | Voiceover, audio extraction, sound effects, beat detection and beat-synced Smart Edit |
+| Text | Titles, fonts, styles, caption tools, stickers and shapes |
+| Creator templates | Save reusable editing recipes with replaceable photo/video slots; import/export and community registry support |
+| Output | Video, GIF, photo, resolution, frame rate and conversion controls |
 
-<sub>✅ works today · 🚧 in progress · ⬜ not started · 🚫 not planned</sub>
+<p align="center">
+  <img src="docs/images/emocut-effect-library.webp" width="100%" alt="Selected effect covers extracted from EmoCut's shipped native preview atlases">
+  <br><sub>Actual bundled preview cover samples, not third-party effect artwork.</sub>
+</p>
 
-<br>
+<p align="center">
+  <img src="docs/images/emocut-filter-transition-render.webp" width="100%" alt="Original filters and transitions rendered on host test fixtures">
+  <br><sub>Selected native shader filter and transition outputs on synthetic test clips. Host renderer validation, not phone performance.</sub>
+</p>
 
-## Building Instructions
-*One Gradle command builds the app: it compiles the Rust engine with [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) and generates the Kotlin bindings. FFmpeg and sherpa-onnx are fetched and built first, once.*
+Explore the [effects catalogue and verification notes](docs/EMOCUT_EFFECTS_BETA15.md). The app implements its own original presets rather than reproducing another editor's proprietary assets. Body effects use subject masks; these are not facial-landmark tracking. HDR-style tools provide artistic tone effects rather than true HDR conversion.
 
-* Clone this repository
-* Make sure you have at least 10 GB of free disk space
-* In `src`, with `ANDROID_HOME` pointing at your Android SDK:
-  ```
-  scripts/ffmpeg-mobile.sh aarch64-linux-android
-  scripts/sherpa-mobile.sh aarch64-linux-android
-  eval "$(scripts/mobile-env.sh aarch64-linux-android)"
-  ```
-* then enter `src/crates/capcraft-android/android` and run `./gradlew assembleRelease`.
+## AI Studio and MCP
 
-Build time dependencies:
+Smart Edit analyzes user-supplied audio to propose cuts, transitions, motion and beat timing without inventing beats. Existing manual framing and project content are preserved when applying supported plans. For external AI editing:
 
-<details>
-  <summary>required tools</summary>
+1. Open a project.
+2. Tap **AI Studio → MCP Tunnel**.
+3. Review the project-scoped access warning, authorize the session and tap **Start tunnel**.
+4. Copy the verified private HTTPS URL into a trusted assistant's MCP configuration.
 
-  ```
-      Linux or macOS (on Windows, WSL)
-      rustup (it installs the Rust release rust-toolchain.toml names)
-      rustup target add aarch64-linux-android
-      cargo install cargo-ndk --version 4.1.2 --locked
-      Android SDK (API 37) and NDK 29.0.14206865
-      JDK 17 or newer
-      cmake, make, clang (libclang-dev), curl
-  ```
-</details>
+The temporary Cloudflare tunnel is built into the ARM64 app; Termux is not required. Keep the URL private, and tap **Stop** when finished. Sessions are limited in duration and the project remains under the user's control.
 
-*Builds are only tested in WSL Ubuntu on Windows 11.*
+- [Smart Edit documentation](docs/EMOCUT_AUTO_EDIT.md)
+- [MCP setup](docs/EMOCUT_SETUP.md)
+- [Creator slot templates](docs/CREATOR_SLOT_TEMPLATES.md)
+- [Community registry deployment](docs/COMMUNITY_CLOUDFLARE.md) — server implementation is available; an operator must deploy/configure the registry before a shared public feed works.
 
-<br>
+## Build from source
 
-## License
+Native Rust engine, Kotlin + Jetpack Compose, Android NDK 29.0.14206865, SDK 37, JDK 21, Rust 1.93.1, cargo-ndk 4.1.2 and Go 1.27.5. Retain the bundled notices because the build packages them into the APK.
 
-[AGPL-3.0-or-later](LICENSE), CapCraft for Android is not affiliated with, endorsed by or connected to ByteDance or CapCut.
+On a configured Linux development machine:
 
-<br>
+```sh
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+cd src
+rustup target add aarch64-linux-android
+cargo install cargo-ndk --version 4.1.2 --locked
+scripts/ffmpeg-mobile.sh aarch64-linux-android
+scripts/sherpa-mobile.sh aarch64-linux-android
+bash scripts/cloudflared-android.sh arm64-v8a
+eval "$(scripts/mobile-env.sh aarch64-linux-android)"
+cd crates/capcraft-android/android
+./gradlew :app:testDebugUnitTest :app:assembleDebug -Pcapcraft.abis=arm64-v8a --no-daemon
+```
 
-## Misc info for myself
+GitHub Actions runs native Android build, MCP protocol, template, updater and UI checks. The [signed publication workflow](docs/STUDIO_UPDATE_PUBLICATION.md) validates the intended package, version and signing certificate before an update becomes public. CI compilation and host tests do not prove physical device performance or installation on every Android phone.
 
-Try to use [semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index)
-messages. Use `feat:` / `fix:` / `chore:` / `docs:` / etc.
+## Project credits and license
 
-## AI connection — development checkpoint (0.0.5-beta)
-
-This continuation adds a local, project-scoped MCP bridge to the existing native
-editor. Background connection is opt-in; a visible notification can stop it.
-See [connection and build instructions](docs/AI_CONNECTION.md),
-[feature audit](docs/CAPCUT_FEATURE_AUDIT.md), and
-[verification limits](docs/CONTINUATION_REPORT.md). This checkpoint is source
-code, not a verified new APK release.
+EmoCut Studio builds on the work of [CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and [Concat](https://github.com/jub0t/concat). Distributed under [AGPL-3.0-or-later](LICENSE), with [notices](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md). EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.
