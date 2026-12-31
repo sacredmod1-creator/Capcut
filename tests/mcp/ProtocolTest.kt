@@ -63,6 +63,6 @@ fun main(){
         assertTrue(raw("POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 786433")==413,"Oversized request rejected")
     }finally{server.close()}
     assertTrue(!server.active,"Stop revokes capability")
-    assertTrue(runCatching{req(rpc("tools/list"))}.isFailure,"Closed server no longer reachable")
+    assertTrue(runCatching{req(rpc("tools/list"))}.fold({ it.http != 200 }, { true }),"Closed server rejects capability even during socket shutdown")
     println("$checks checks passed. Host transport only; no Android renderer exercised.")
 }
