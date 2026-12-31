@@ -1,0 +1,18 @@
+# 8x8 RGBA16Float software GPU at time zero, centre pixel. Native renderer probe still pending.
+
+[[probe]]
+name = "default, flat grey"
+input = [0.18, 0.18, 0.18, 1.0]
+expect = [0.180054, 0.180054, 0.180054, 1.000000]
+
+[[probe]]
+name = "min, flat grey"
+at = "min"
+input = [0.18, 0.18, 0.18, 1.0]
+expect = [0.180054, 0.180054, 0.180054, 1.000000]
+
+[[probe]]
+name = "max, flat grey"
+at = "max"
+input = [0.18, 0.18, 0.18, 1.0]
+expect = [0.180054, 0.180054, 0.180054, 1.000000]

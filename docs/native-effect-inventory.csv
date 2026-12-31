@@ -3,6 +3,7 @@ capcraft.adjust-plus,filter,More Adjustments,Adjust,src/crates/concat-effects/pa
 capcraft.air,audio,Air,Tone,src/crates/concat-effects/packages/capcraft.air/effect.toml,source present; not Android-verified
 capcraft.alien,audio,Alien,Voice,src/crates/concat-effects/packages/capcraft.alien/effect.toml,source present; not Android-verified
 capcraft.arcade,audio,Arcade,Tone,src/crates/concat-effects/packages/capcraft.arcade/effect.toml,source present; not Android-verified
+capcraft.beat-punch,effect,Beat Punch,Motion,src/crates/concat-effects/packages/capcraft.beat-punch/effect.toml,host shader smoke passed; Android unverified
 capcraft.berry,filter,Berry,Food,src/crates/concat-effects/packages/capcraft.berry/effect.toml,source present; not Android-verified
 capcraft.blinds,transition,Blinds,Wipe,src/crates/concat-effects/packages/capcraft.blinds/effect.toml,source present; not Android-verified
 capcraft.blink,effect,Blink,Light,src/crates/concat-effects/packages/capcraft.blink/effect.toml,source present; not Android-verified
@@ -26,10 +27,12 @@ capcraft.crisp,audio,Crisp,Tone,src/crates/concat-effects/packages/capcraft.cris
 capcraft.crt,effect,CRT,Screen,src/crates/concat-effects/packages/capcraft.crt/effect.toml,source present; not Android-verified
 capcraft.desert,filter,Desert,Cinematic,src/crates/concat-effects/packages/capcraft.desert/effect.toml,source present; not Android-verified
 capcraft.diamond,transition,Diamond,Mask,src/crates/concat-effects/packages/capcraft.diamond/effect.toml,source present; not Android-verified
+capcraft.directional-streak,effect,Directional Streak,Blur,src/crates/concat-effects/packages/capcraft.directional-streak/effect.toml,host shader smoke passed; Android unverified
 capcraft.disco-lights,effect,Disco Lights,Party,src/crates/concat-effects/packages/capcraft.disco-lights/effect.toml,source present; not Android-verified
 capcraft.doors,transition,Doors,Wipe,src/crates/concat-effects/packages/capcraft.doors/effect.toml,source present; not Android-verified
 capcraft.dream,audio,Dream,Space,src/crates/concat-effects/packages/capcraft.dream/effect.toml,source present; not Android-verified
 capcraft.dreamy,effect,Dreamy,Dreamy,src/crates/concat-effects/packages/capcraft.dreamy/effect.toml,source present; not Android-verified
+capcraft.embers,effect,Floating Embers,Nature,src/crates/concat-effects/packages/capcraft.embers/effect.toml,host shader smoke passed; Android unverified
 capcraft.fade-black,transition,Fade Black,Basic,src/crates/concat-effects/packages/capcraft.fade-black/effect.toml,source present; not Android-verified
 capcraft.fade-in,effect,Fade In,Intro & Outro,src/crates/concat-effects/packages/capcraft.fade-in/effect.toml,source present; not Android-verified
 capcraft.fade-out,effect,Fade Out,Intro & Outro,src/crates/concat-effects/packages/capcraft.fade-out/effect.toml,source present; not Android-verified
@@ -61,6 +64,7 @@ capcraft.light-leak,effect,Light Leak,Light,src/crates/concat-effects/packages/c
 capcraft.light-sweep,effect,Light Sweep,Light,src/crates/concat-effects/packages/capcraft.light-sweep/effect.toml,source present; not Android-verified
 capcraft.mic-echo,audio,Mic Echo,Space,src/crates/concat-effects/packages/capcraft.mic-echo/effect.toml,source present; not Android-verified
 capcraft.mirror,effect,Mirror,Split,src/crates/concat-effects/packages/capcraft.mirror/effect.toml,source present; not Android-verified
+capcraft.mist-drift,effect,Mist Drift,Nature,src/crates/concat-effects/packages/capcraft.mist-drift/effect.toml,host shader smoke passed; Android unverified
 capcraft.monster,audio,Monster,Voice,src/crates/concat-effects/packages/capcraft.monster/effect.toml,source present; not Android-verified
 capcraft.moonlight,filter,Moonlight,Night,src/crates/concat-effects/packages/capcraft.moonlight/effect.toml,source present; not Android-verified
 capcraft.muffled,audio,Muffled,Space,src/crates/concat-effects/packages/capcraft.muffled/effect.toml,source present; not Android-verified
@@ -73,6 +77,7 @@ capcraft.orbit,audio,Orbit,Voice,src/crates/concat-effects/packages/capcraft.orb
 capcraft.outline,effect,Outline Glow,Cutout,src/crates/concat-effects/packages/capcraft.outline/effect.toml,source present; not Android-verified
 capcraft.paper,effect,Paper,Texture,src/crates/concat-effects/packages/capcraft.paper/effect.toml,source present; not Android-verified
 capcraft.pastel,filter,Pastel,Vibe,src/crates/concat-effects/packages/capcraft.pastel/effect.toml,source present; not Android-verified
+capcraft.perspective-swing,effect,Perspective Swing,Distort,src/crates/concat-effects/packages/capcraft.perspective-swing/effect.toml,host shader smoke passed; Android unverified
 capcraft.phaser,audio,Phaser,Tone,src/crates/concat-effects/packages/capcraft.phaser/effect.toml,source present; not Android-verified
 capcraft.porcelain,filter,Porcelain,Portrait,src/crates/concat-effects/packages/capcraft.porcelain/effect.toml,source present; not Android-verified
 capcraft.pull-in,transition,Pull In,Zoom,src/crates/concat-effects/packages/capcraft.pull-in/effect.toml,source present; not Android-verified
@@ -94,6 +99,7 @@ capcraft.split-screen,effect,Split Screen,Split,src/crates/concat-effects/packag
 capcraft.spotlight,effect,Spotlight,Light,src/crates/concat-effects/packages/capcraft.spotlight/effect.toml,source present; not Android-verified
 capcraft.squeeze,transition,Squeeze,Slide,src/crates/concat-effects/packages/capcraft.squeeze/effect.toml,source present; not Android-verified
 capcraft.star,transition,Star,Mask,src/crates/concat-effects/packages/capcraft.star/effect.toml,source present; not Android-verified
+capcraft.storm-bolt,effect,Storm Bolt,Nature,src/crates/concat-effects/packages/capcraft.storm-bolt/effect.toml,host shader smoke passed; Android unverified
 capcraft.straighten,effect,Straighten,Cutout,src/crates/concat-effects/packages/capcraft.straighten/effect.toml,source present; not Android-verified
 capcraft.streetlamp,filter,Streetlamp,Night,src/crates/concat-effects/packages/capcraft.streetlamp/effect.toml,source present; not Android-verified
 capcraft.sub-boost,audio,Sub Boost,Tone,src/crates/concat-effects/packages/capcraft.sub-boost/effect.toml,source present; not Android-verified
