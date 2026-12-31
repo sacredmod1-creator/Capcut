@@ -104,6 +104,8 @@ jobs:
             echo "CAPCRAFT_KEY_PASSWORD=$STUDIO_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "artifact_name=EmoCut-Studio-ARM64-signed" >> "$GITHUB_OUTPUT"
           fi
+      - name: Creator template native command and persistence test
+        run: cd src && cargo +1.93.1 test -p concat-project creator_template_generated_json_is_native_and_survives_document_roundtrip --locked
       - name: Compile and test full Android app
         run: |
           cd src

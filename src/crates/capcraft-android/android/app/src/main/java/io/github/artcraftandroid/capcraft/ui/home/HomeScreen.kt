@@ -317,7 +317,7 @@ fun HomeScreen(
         pick(if (videoOnly) io.github.artcraftandroid.capcraft.ui.common.MediaKinds.VIDEO else io.github.artcraftandroid.capcraft.ui.common.MediaKinds.BOTH)
     }
 
-    var templatePick by remember { mutableStateOf<io.github.artcraftandroid.capcraft.templates.TemplateRecipe?>(null) }
+    var templatePick by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var audioTools by remember { mutableStateOf(false) }
     var photoTools by remember { mutableStateOf(false) }
     // Shoot and record: the phone's camera records into our cache, and what it records starts a project
@@ -397,7 +397,7 @@ fun HomeScreen(
                         onShowTrash = { showingTrash = it; managing = null },
                         onTrashMenu = { trashMenu = it },
                     )
-                    3 -> io.github.artcraftandroid.capcraft.templates.TemplateHub(onUse = { templatePick = it })
+                    3 -> io.github.artcraftandroid.capcraft.templates.CreatorTemplateHub(onUse = { templatePick = it }, onOpenCreator = { tab = 1 })
                     else -> MeTab(onAbout = { about = true }, onCleared = { message = it })
                 }
             }
@@ -418,27 +418,10 @@ fun HomeScreen(
         }
 
         templatePick?.let { recipe ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { templatePick = null },
-                title = { Text("Use " + recipe.title) },
-                text = {
-                    Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
-                        Text("Pick your own media or an existing project. Media, timing and unrelated edits stay.")
-                        androidx.compose.material3.TextButton(onClick = {
-                            templatePick = null
-                            tool = io.github.artcraftandroid.capcraft.templates.TemplateCodec.argument(recipe)
-                            newVideo()
-                        }) { Text("+ New project") }
-                        projects.orEmpty().forEach { project ->
-                            androidx.compose.material3.TextButton(onClick = {
-                                templatePick = null
-                                edit(project.path, emptyList(), io.github.artcraftandroid.capcraft.templates.TemplateCodec.argument(recipe))
-                            }) { Text(project.name) }
-                        }
-                    }
-                },
-                confirmButton = { androidx.compose.material3.TextButton(onClick = { templatePick = null }) { Text("Cancel") } },
-            )
+            io.github.artcraftandroid.capcraft.templates.FillTemplateDialog(recipe, onDismiss = { templatePick = null }) { uris, argument ->
+                templatePick = null
+                startProject(uris, argument)
+            }
         }
         if (audioTools) {
             ToolsSheet("Audio tools", AUDIO_TOOLS, onClose = { audioTools = false }) { id ->

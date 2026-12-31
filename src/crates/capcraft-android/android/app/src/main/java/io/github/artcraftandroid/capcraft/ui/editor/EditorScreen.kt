@@ -79,7 +79,7 @@ import io.github.artcraftandroid.capcraft.mcp.McpEditorBridge
 import io.github.artcraftandroid.capcraft.mcp.ConnectionDialog
 import io.github.artcraftandroid.capcraft.mcp.McpConnectionService
 import io.github.artcraftandroid.capcraft.templates.TemplateLaunchEffect
-import io.github.artcraftandroid.capcraft.templates.TemplateEditorDialog
+import io.github.artcraftandroid.capcraft.templates.CreatorTemplateDialog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -222,7 +222,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
             onDismiss = { studioDialog = false }
         )
         if (autoEdit) AutoEditDialog(vm) { autoEdit = false }
-        if (templateDialog) TemplateEditorDialog(vm, onDismiss = { templateDialog = false })
+        if (templateDialog) CreatorTemplateDialog(vm, onDismiss = { templateDialog = false })
         if (aiDialog) ConnectionDialog(
             bridge = aiBridge, ready = vm.session != null && vm.busy == null && !exporting,
             keepAlive = aiKeepAlive, onKeepAlive = { aiKeepAlive = it },
@@ -334,9 +334,9 @@ private fun EditorStudioDialog(
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                StudioAction("Smart edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
-                StudioAction("Templates", "Choose or share a reusable edit style", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
-                StudioAction(if (connected) "AI connection • active" else "Connect your assistant",
+                StudioAction("Smart Edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
+                StudioAction("Templates", "Save your timeline as replaceable media slots", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
+                StudioAction(if (connected) "MCP Tunnel • active" else "MCP Tunnel",
                     if (connected) "Manage your temporary private link" else "Use a verified temporary HTTPS tunnel",
                     LucideIcons.Link2, Palette.Mint, ready || connected, onRemote)
             }

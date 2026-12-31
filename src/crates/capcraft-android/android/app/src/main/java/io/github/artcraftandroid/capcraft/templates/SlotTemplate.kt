@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.artcraftandroid.capcraft.templates
+
+import org.json.JSONObject
+import org.json.JSONArray
+import kotlin.math.roundToLong
+
+/** Creator timeline recipes contain no original media, filenames, IDs or paths.
+ * All fractional engine values are encoded as millionths for portable strict JSON. */
+object SlotTemplate {
+    const val PREFIX = "emocut-slots:"
+    const val MAX_BYTES = 32768
+    private val slotEffects=TemplateCodec.effects.keys + setOf("capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan","capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent","capcraft.paper-fold","capcraft.neon-orbit")
+    private const val UNIT = 1_000_000.0
+    private val transform = listOf("scale","offsetX","offsetY","rotation","stretchX","stretchY","opacity")
+    private val bounds = listOf(0.05..8.0,-3.0..3.0,-3.0..3.0,-180.0..180.0,0.1..10.0,0.1..10.0,0.0..1.0)
+    private val props = listOf("scale","offsetX","offsetY","rotation","opacity")
+    private val forbiddenKeys = setOf("path","url","file","source","name","media","font","script","command")
+    private fun exact(o:JSONObject,vararg ks:String){require(o.keys().asSequence().toSet()==ks.toSet()){"Unexpected template fields"}}
+    private fun integer(v:Any?,minimum:Long,maximum:Long):Long{
+        require(v is Int || v is Long){"Invalid integer"}
+        return (v as Number).toLong().also{require(it in minimum..maximum){"Out of range"}}
+    }
+    private fun number(v:Any?,min:Double,max:Double):Long{
+        val n=(v as? Number)?.toDouble()?:error("Invalid setting")
+        require(n.isFinite()&&n in min..max){"Setting outside supported range"}
+        return (n*UNIT).roundToLong()
+    }
+    private fun real(v:Any)= (v as Number).toDouble()/UNIT
+    private fun text(o:JSONObject,k:String,max:Int):String{
+        val s=o.opt(k) as? String?:error("Invalid label")
+        require(s.isNotBlank()&&s.length<=max&&s.none{it.code<32||it.code==127||it.code in 0x202a..0x202e||it.code in 0x2066..0x2069}){"Invalid label"}
+        return s.trim()
+    }
+    private fun params(o:JSONObject,encode:Boolean):JSONObject{
+        require(o.length()<=16)
+        return JSONObject().apply{o.keys().forEach{k->
+            require(k.matches(Regex("[A-Za-z][A-Za-z0-9_]{0,31}"))&&k.lowercase() !in forbiddenKeys)
+            put(k,if(encode)number(o.get(k),-10000.0,10000.0) else real(integer(o.get(k),-10000000000L,10000000000L)))
+        }}
+    }
+    fun decode(raw:String):JSONObject{
+        require(raw.toByteArray(Charsets.UTF_8).size<=MAX_BYTES){"Template is too large"}
+        val o=JSONObject(raw)
+        exact(o,"schema","title","author","description","category","width","height","fps","slots","cover")
+        integer(o.get("schema"),2,2);text(o,"title",64);text(o,"author",48);text(o,"description",240)
+        require(o.getString("category") in TemplateCodec.categories)
+        for(k in listOf("width","height"))require(integer(o.get(k),64,2160)%2==0L)
+        integer(o.get("fps"),15,60)
+        if(!o.isNull("cover")){val cover=o.opt("cover") as? String?:error("Invalid cover");require(cover.length==24576&&cover.matches(Regex("[A-Za-z0-9+/]{24576}"))){"Invalid public cover"}}
+        val slots=o.getJSONArray("slots"); require(slots.length() in 1..16)
+        var total=0L
+        for(i in 0 until slots.length()){
+            val s=slots.getJSONObject(i)
+            exact(s,"duration_us","transform","effects","transition","keys","flip_h","flip_v","speed")
+            total+=integer(s.get("duration_us"),100000,30000000)
+            integer(s.get("speed"),62500,16000000)
+            require(s.get("flip_h") is Boolean&&s.get("flip_v") is Boolean)
+            val t=s.getJSONArray("transform");require(t.length()==7)
+            bounds.forEachIndexed{j,r->integer(t.get(j),(r.start*UNIT).roundToLong(),(r.endInclusive*UNIT).roundToLong())}
+            val effects=s.getJSONArray("effects");require(effects.length()<=8)
+            for(j in 0 until effects.length()){
+                val e=effects.getJSONObject(j);exact(e,"id","params","enabled")
+                require(e.getString("id") in slotEffects&&e.getString("id")!="none"&&e.get("enabled") is Boolean){"Unsupported effect"}
+                params(e.getJSONObject("params"),false)
+            }
+            if(!s.isNull("transition")){
+                val e=s.getJSONObject("transition");exact(e,"id","duration_us","params")
+                require(i>0&&e.getString("id") in TemplateCodec.transitions&&e.getString("id")!="none")
+                integer(e.get("duration_us"),1,minOf(s.getLong("duration_us"),slots.getJSONObject(i-1).getLong("duration_us")))
+                params(e.getJSONObject("params"),false)
+            }
+            val keys=s.getJSONArray("keys");require(keys.length()<=32)
+            for(j in 0 until keys.length()){
+                val k=keys.getJSONObject(j);exact(k,"property","at","value","ease")
+                val p=props.indexOf(k.getString("property"));require(p>=0)
+                val r=bounds[if(p==4)6 else p]
+                integer(k.get("at"),0,1000000);integer(k.get("value"),(r.start*UNIT).roundToLong(),(r.endInclusive*UNIT).roundToLong())
+                val ease=k.getJSONArray("ease");require(ease.length()==4)
+                for(q in 0..3)integer(ease.get(q),0,1000000)
+            }
+        }
+        require(total<=180000000L){"Template cannot exceed 3 minutes"}
+        return o
+    }
+
+    fun capture(title:String,author:String,description:String,width:Int,height:Int,fps:Int,clips:List<Pair<Long,JSONObject>>):JSONObject {
+        val slots=JSONArray()
+        clips.forEachIndexed{i,(duration,c)->
+            val bad=listOf("crop","mask","cutout","stabilize","enhanced","background","speedCurve")
+            require(bad.none{c.has(it)&&!c.isNull(it)}&&c.optJSONArray("filters")?.length().let{it==null||it==0}&&c.optString("blend").let{it.isBlank()||it=="normal"}){"Remove masks, crops, speed curves, custom backgrounds or audio filters before publishing this template."}
+            val fx=JSONArray();val list=c.optJSONArray("videoEffects")?:JSONArray()
+            for(j in 0 until list.length()){
+                val e=list.getJSONObject(j)
+                require(e.optJSONObject("keys")?.length().let{it==null||it==0}&&e.optJSONArray("keys")?.length().let{it==null||it==0}){"Animated effect controls are not supported in shared templates."}
+                fx.put(JSONObject().put("id",e.getString("id")).put("enabled",e.optBoolean("enabled",true)).put("params",params(e.optJSONObject("params")?:JSONObject(),true)))
+            }
+            val t=c.optJSONObject("transitionIn")
+            val tr=if(t!=null&&i>0)JSONObject().put("id",t.getString("id")).put("duration_us",number(t.opt("duration"),0.000001,30.0)).put("params",params(t.optJSONObject("params")?:JSONObject(),true)) else JSONObject.NULL
+            val values=JSONArray();transform.forEachIndexed{j,k->values.put(number(c.opt(k)?:if(j in listOf(0,4,5,6))1 else 0,bounds[j].start,bounds[j].endInclusive))}
+            val keys=JSONArray();val old=c.optJSONArray("keys")?:JSONArray()
+            for(j in 0 until old.length()){
+                val k=old.getJSONObject(j);val p=props.indexOf(k.getString("property"));require(p>=0){"Unsupported key property"}
+                val r=bounds[if(p==4)6 else p];val ease=k.optJSONArray("ease")?:JSONArray("[0,0,1,1]")
+                val out=JSONArray();for(q in 0..3)out.put(number(ease.get(q),0.0,1.0))
+                keys.put(JSONObject().put("property",k.getString("property")).put("at",number(k.get("at"),0.0,1.0)).put("value",number(k.get("value"),r.start,r.endInclusive)).put("ease",out))
+            }
+            slots.put(JSONObject().put("duration_us",duration).put("transform",values).put("effects",fx).put("transition",tr).put("keys",keys).put("flip_h",c.optBoolean("flipH")).put("flip_v",c.optBoolean("flipV")).put("speed",number(c.opt("speed")?:1,0.0625,16.0)))
+        }
+        return decode(JSONObject().put("schema",2).put("title",title).put("author",author).put("description",description).put("category","Motion").put("width",width).put("height",height).put("fps",fps).put("slots",slots).put("cover",JSONObject.NULL).toString())
+    }
+
+    fun commands(slot:JSONObject,id:String):JSONArray{
+        val t=slot.getJSONArray("transform")
+        val trans=JSONObject().put("op","setClipTransform").put("clipId",id)
+        transform.take(6).forEachIndexed{i,k->trans.put(k,real(t.get(i)))}
+        val effects=JSONArray();val list=slot.getJSONArray("effects")
+        for(i in 0 until list.length()){
+            val e=list.getJSONObject(i)
+            effects.put(JSONObject().put("id",e.getString("id")).put("enabled",e.getBoolean("enabled")).put("params",params(e.getJSONObject("params"),false)))
+        }
+        val patch=JSONObject().put("muted",true).put("opacity",real(t.get(6))).put("flipH",slot.getBoolean("flip_h")).put("flipV",slot.getBoolean("flip_v")).put("videoEffects",effects)
+        slot.optJSONObject("transition")?.let{e->patch.put("transitionIn",JSONObject().put("id",e.getString("id")).put("duration",real(e.get("duration_us"))).put("params",params(e.getJSONObject("params"),false)))}
+        val out=JSONArray().put(trans).put(JSONObject().put("op","updateClip").put("clipId",id).put("patch",patch))
+        val keys=slot.getJSONArray("keys")
+        for(i in 0 until keys.length()){
+            val k=keys.getJSONObject(i);val ease=JSONArray();for(q in 0..3)ease.put(real(k.getJSONArray("ease").get(q)))
+            out.put(JSONObject().put("op","setClipKey").put("clipId",id).put("property",k.getString("property")).put("at",real(k.get("at"))).put("value",real(k.get("value"))).put("ease",ease))
+        }
+        return out
+    }
+}

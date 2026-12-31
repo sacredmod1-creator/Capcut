@@ -33,5 +33,19 @@ fun main(){
     rejects("no cleartext"){TemplateCommunity.origin("http://example.com")}
     rejects("no token in URL"){TemplateCommunity.origin("https://secret@example.com")}
     ok("HTTPS origin normalized",TemplateCommunity.origin("https://example.com/")=="https://example.com")
+    val sample1=JSONObject("""{"id":"private-clip","mediaId":"private-media","name":"private.jpg","path":"/private.jpg","scale":1.3,"offsetX":0.12,"speed":1,"videoEffects":[{"id":"capcraft.pulse-ring","params":{"amount":64.5},"enabled":true}],"keys":[{"property":"scale","at":0.5,"value":1.7,"ease":[0,0,1,1]}]}""")
+    val sample2=JSONObject("""{"scale":1,"speed":1.25,"transitionIn":{"id":"capcraft.flash-zoom","duration":0.18,"params":{}}}""")
+    val native=SlotTemplate.capture("Creator cut","Creator","Two real slots",1080,1920,30,listOf(1250000L to sample1,750000L to sample2))
+    ok("two exact creator slot times",native.getJSONArray("slots").getJSONObject(0).getLong("duration_us")==1250000L && native.getJSONArray("slots").getJSONObject(1).getLong("duration_us")==750000L)
+    ok("private media names and paths excluded",!native.toString().contains("private"))
+    val cmd=SlotTemplate.commands(native.getJSONArray("slots").getJSONObject(0),"replacement")
+    ok("native transform and fractional effect parameter retained",cmd.getJSONObject(0).getDouble("scale")==1.3&&cmd.getJSONObject(1).getJSONObject("patch").getJSONArray("videoEffects").getJSONObject(0).getJSONObject("params").getDouble("amount")==64.5)
+    ok("authored key retained",cmd.getJSONObject(2).getDouble("at")==0.5&&cmd.getJSONObject(2).getDouble("value")==1.7)
+    ok("authored transition retained",SlotTemplate.commands(native.getJSONArray("slots").getJSONObject(1),"other").getJSONObject(1).getJSONObject("patch").getJSONObject("transitionIn").getDouble("duration")==0.18)
+    rejects("v2 rejects injected file path"){SlotTemplate.decode(JSONObject(native.toString()).put("path","/private").toString())}
+    rejects("v2 rejects unsupported creator effect"){SlotTemplate.decode(JSONObject(native.toString()).apply{getJSONArray("slots").getJSONObject(0).getJSONArray("effects").getJSONObject(0).put("id","untrusted")}.toString())}
+    rejects("v2 rejects malformed cover"){SlotTemplate.decode(JSONObject(native.toString()).put("cover","x").toString())}
+    ok("v2 accepts fixed pixel cover",SlotTemplate.decode(JSONObject(native.toString()).put("cover","A".repeat(24576)).toString()).getString("cover").length==24576)
+    rejects("v2 blocks unsupported mask"){SlotTemplate.capture("Title","Creator","Description",1080,1920,30,listOf(1250000L to JSONObject(sample1.toString()).put("mask",JSONObject())))}
     println("PASS total: "+passed)
 }

@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.neon-orbit"
+name = "Neon Orbit"
+version = 1
+kind = "effect"
+category = "Light"
+order = 126
+intensity = "amount"
+description = "Two glowing accent arcs travel around the edge of the picture, with adjustable width and hue; no recognition or subject tracing."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 0
+max = 100
+default = 45
+step = 1
+unit = "%"
+
+[[param]]
+key = "width"
+label = "Arc width"
+type = "int"
+min = 5
+max = 100
+default = 37
+step = 1
+unit = "%"
+
+[[param]]
+key = "hue"
+label = "Hue"
+type = "int"
+min = 0
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

@@ -1,5 +1,7 @@
 # EmoCut community on Cloudflare Workers + D1 (optional)
 
+**Current app:** see [Creator slot templates](CREATOR_SLOT_TEMPLATES.md). The legacy schema-1 style UI described here is for compatibility only. Schema 2 supports a creator-approved 96×96 public pixel cover and media-free timeline slots.
+
 This service is compatible with the existing v1 EmoCut Android Templates client. It is an alternative to the self-hosted Python registry. **No VPS, Termux, or always-running phone is required for the shared registry once the owner deploys it.** It is not the per-project Quick Tunnel MCP connection. No public service, account, database or URL has been created as part of this source update.
 
 ## Cost and hosting

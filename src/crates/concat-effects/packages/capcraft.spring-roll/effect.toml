@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.spring-roll"
+name = "Spring Roll"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 118
+intensity = "amount"
+description = "Rhythmic spring-loaded camera tilt, with crop compensation for landscape and portrait footage."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "bpm"
+label = "Tempo"
+type = "int"
+min = 60
+max = 180
+default = 128
+step = 1
+unit = "BPM"
+
+[[param]]
+key = "phase"
+label = "Phase"
+type = "int"
+min = 0
+max = 100
+default = 0
+step = 1
+unit = "%"
+
+[[param]]
+key = "twist"
+label = "Maximum tilt"
+type = "int"
+min = 2
+max = 18
+default = 10
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension, AGPL-3.0-or-later. No proprietary effect assets.
+[effect]
+id = "capcraft.corner-flash"
+name = "Corner Flash"
+version = 1
+kind = "effect"
+category = "Light"
+order = 123
+intensity = "amount"
+description = "A soft localized warm or cool flash sweeping in from the chosen direction every other beat; avoids full-frame white strobing."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "bpm"
+label = "Tempo"
+type = "int"
+min = 60
+max = 180
+default = 128
+step = 1
+unit = "BPM"
+
+[[param]]
+key = "phase"
+label = "Phase"
+type = "int"
+min = 0
+max = 100
+default = 0
+step = 1
+unit = "%"
+
+[[param]]
+key = "angle"
+label = "Direction"
+type = "int"
+min = 0
+max = 360
+default = 35
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

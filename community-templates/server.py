@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """EmoCut Community: media-free, authenticated style template registry."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import argparse, collections, hashlib, hmac, json, os, secrets, sqlite3, threading, time, uuid
+import re, argparse, collections, hashlib, hmac, json, os, secrets, sqlite3, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
-LIMIT=12288
+LIMIT=32768
 EFFECTS={"none","capcraft.beat-punch","capcraft.perspective-swing","capcraft.embers","capcraft.directional-streak","concat.vignette","capcraft.pulse-ring","capcraft.speed-rays","capcraft.anamorphic-flare","capcraft.crystal-bokeh","capcraft.aurora-veil","capcraft.echo-fan"}
 TRANSITIONS={"none","capcraft.flash-zoom","concat.blur-dissolve","concat.light-leak-flash","concat.fade-black","concat.zoom-transition","concat.dissolve"}
 CATEGORIES={"Beat","Cinematic","Motion"}
@@ -16,7 +16,52 @@ def label(value,limit):
     return value.strip()
 def integer(v,low,high):
     if type(v) is not int or not low<=v<=high: raise ValueError("Invalid number")
+SLOT_EFFECTS=EFFECTS|{"capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan","capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent","capcraft.paper-fold","capcraft.neon-orbit"}
+BOUNDS=[(50000,8000000),(-3000000,3000000),(-3000000,3000000),(-180000000,180000000),(100000,10000000),(100000,10000000),(0,1000000)]
+PROPS=["scale","offsetX","offsetY","rotation","opacity"]
+def knob_params(v):
+    if type(v) is not dict or len(v)>16:raise ValueError("Invalid params")
+    for k,n in v.items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,31}",k) or k.lower() in {"path","url","file","source","name","media","font","script","command"}:raise ValueError("Invalid param")
+        integer(n,-10000000000,10000000000)
+def slots_recipe(t):
+    exact(t,["schema","title","author","description","category","width","height","fps","slots","cover"])
+    integer(t["schema"],2,2)
+    for k,n in [("title",64),("author",48),("description",240)]:t[k]=label(t[k],n)
+    if t["category"] not in CATEGORIES:raise ValueError("Invalid category")
+    for k in ("width","height"):
+        integer(t[k],64,2160)
+        if t[k]%2:raise ValueError("Invalid dimension")
+    integer(t["fps"],15,60)
+    if t["cover"] is not None and (type(t["cover"]) is not str or not re.fullmatch(r"[A-Za-z0-9+/]{24576}",t["cover"])):raise ValueError("Invalid public cover")
+    if type(t["slots"]) is not list or not 1<=len(t["slots"])<=16:raise ValueError("Invalid slots")
+    total=0
+    for i,s in enumerate(t["slots"]):
+        exact(s,["duration_us","transform","effects","transition","keys","flip_h","flip_v","speed"])
+        integer(s["duration_us"],100000,30000000);total+=s["duration_us"]
+        integer(s["speed"],62500,16000000)
+        if type(s["flip_h"]) is not bool or type(s["flip_v"]) is not bool:raise ValueError("Invalid flip")
+        if type(s["transform"]) is not list or len(s["transform"])!=7:raise ValueError("Invalid transform")
+        for n,(a,b) in zip(s["transform"],BOUNDS):integer(n,a,b)
+        if type(s["effects"]) is not list or len(s["effects"])>8:raise ValueError("Invalid effects")
+        for e in s["effects"]:
+            exact(e,["id","params","enabled"])
+            if e["id"] not in SLOT_EFFECTS-{"none"} or type(e["enabled"]) is not bool:raise ValueError("Unsupported effect")
+            knob_params(e["params"])
+        if s["transition"] is not None:
+            e=s["transition"];exact(e,["id","duration_us","params"])
+            if i==0 or e["id"] not in TRANSITIONS-{"none"}:raise ValueError("Invalid transition")
+            integer(e["duration_us"],1,min(s["duration_us"],t["slots"][i-1]["duration_us"]));knob_params(e["params"])
+        if type(s["keys"]) is not list or len(s["keys"])>32:raise ValueError("Invalid keys")
+        for k in s["keys"]:
+            exact(k,["property","at","value","ease"]);j=PROPS.index(k["property"])
+            integer(k["at"],0,1000000);integer(k["value"],*BOUNDS[6 if j==4 else j])
+            if type(k["ease"]) is not list or len(k["ease"])!=4:raise ValueError("Invalid ease")
+            for n in k["ease"]:integer(n,0,1000000)
+    if total>180000000:raise ValueError("Too long")
+    return t
 def validate(t):
+    if type(t) is dict and t.get("schema")==2:return slots_recipe(t)
     exact(t,["schema","title","author","description","category","shots"])
     integer(t["schema"],1,1)
     for k,n in [("title",64),("author",48),("description",240)]: t[k]=label(t[k],n)
@@ -84,14 +129,16 @@ class Handler(BaseHTTPRequestHandler):
         if p.path=="/health":return self.response(200,{"status":"ok","schema":1,"open_signup":self.server.open_signup})
         if p.path=="/v1/templates":
             q=parse_qs(p.query)
-            if set(q)-{"category","limit","offset"} or any(len(x)!=1 for x in q.values()):return self.fail(400,"Invalid query")
+            if set(q)-{"category","limit","offset","schema"} or any(len(x)!=1 for x in q.values()):return self.fail(400,"Invalid query")
             cat=q.get("category",[""])[0]
+            schema=q.get("schema",["1"])[0]
+            if schema not in ("1","2"):return self.fail(400,"Invalid schema")
             if cat and cat not in CATEGORIES:return self.fail(400,"Invalid category")
-            try: limit=int(q.get("limit",["30"])[0]);offset=int(q.get("offset",["0"])[0])
+            try: limit=int(q.get("limit",["10" if schema=="2" else "30"])[0]);offset=int(q.get("offset",["0"])[0])
             except ValueError:return self.fail(400,"Invalid pagination")
-            if not 1<=limit<=50 or not 0<=offset<=10000:return self.fail(400,"Invalid pagination")
+            if not 1<=limit<=(10 if schema=="2" else 50) or not 0<=offset<=10000:return self.fail(400,"Invalid pagination")
             with sqlite3.connect(self.server.db) as c:
-                rows=c.execute("SELECT id,created,recipe FROM templates ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(limit+1,offset)).fetchall() if not cat else c.execute("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.category')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(cat,limit+1,offset)).fetchall()
+                rows=c.execute("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.schema')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(int(schema),limit+1,offset)).fetchall() if not cat else c.execute("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.schema')=? AND json_extract(recipe,'$.category')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(int(schema),cat,limit+1,offset)).fetchall()
             return self.response(200,{"templates":[{"id":i,"created":created,"recipe":json.loads(recipe)} for i,created,recipe in rows[:limit]],"next_offset":offset+limit if len(rows)>limit else None})
         if p.path=="/v1/admin/reports":
             if not self.auth(True):return self.fail(403,"Admin token required")

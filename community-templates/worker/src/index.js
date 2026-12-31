@@ -54,11 +54,11 @@ function intParam(url,k,def,min,max){const v=url.searchParams.get(k);if(v===null
 async function feed(request,env,url){
     if(!allowRead(request))return err(429,"Rate limit");
     const seen=new Set();
-    for(const [key] of url.searchParams){if(seen.has(key)||!["category","limit","offset"].includes(key))return err(400,"Invalid query");seen.add(key);}
-    let limit,offset,cat;
-    try{limit=intParam(url,"limit",30,1,50);offset=intParam(url,"offset",0,0,10000);cat=url.searchParams.get("category")||"";if(cat&&!CATEGORIES.has(cat))throw Error();}
+    for(const [key] of url.searchParams){if(seen.has(key)||!["category","limit","offset","schema"].includes(key))return err(400,"Invalid query");seen.add(key);}
+    let limit,offset,cat,schema;
+    try{schema=intParam(url,"schema",1,1,2);limit=intParam(url,"limit",schema===2?10:30,1,schema===2?10:50);offset=intParam(url,"offset",0,0,10000);cat=url.searchParams.get("category")||"";if(cat&&!CATEGORIES.has(cat))throw Error();}
     catch{return err(400,"Invalid query");}
-    const result=cat?await env.DB.prepare("SELECT id,created,recipe FROM templates WHERE category=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?").bind(cat,limit+1,offset).all():await env.DB.prepare("SELECT id,created,recipe FROM templates ORDER BY created DESC,id DESC LIMIT ? OFFSET ?").bind(limit+1,offset).all();
+    const result=cat?await env.DB.prepare("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.schema')=? AND category=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?").bind(schema,cat,limit+1,offset).all():await env.DB.prepare("SELECT id,created,recipe FROM templates WHERE json_extract(recipe,'$.schema')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?").bind(schema,limit+1,offset).all();
     const rows=result.results||[];
     return answer(200,{templates:rows.slice(0,limit).map(({id,created,recipe})=>({id,created,recipe:JSON.parse(recipe)})),next_offset:rows.length>limit?offset+limit:null});
 }

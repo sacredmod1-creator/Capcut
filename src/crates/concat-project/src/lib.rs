@@ -3968,6 +3968,33 @@ mod tests {
     }
 
     #[test]
+    fn creator_template_generated_json_is_native_and_survives_document_roundtrip() {
+        let (mut editor, media_id, _) = fixture();
+        let track_id = editor.project().active().tracks[0].id.clone();
+        let clip_id = lane(&mut editor, &media_id, &track_id, &[10.0])[0].clone();
+        let commands = serde_json::json!([
+            {"op":"setClipSpeed","clipId":clip_id,"speed":1.25,"ripple":true},
+            {"op":"trimClip","clipId":clip_id,"edge":"end","delta":-5.25,"ripple":true},
+            {"op":"setClipTransform","clipId":clip_id,"scale":1.3,"offsetX":0.12,"offsetY":0.0,"rotation":0.0,"stretchX":1.0,"stretchY":1.0},
+            {"op":"updateClip","clipId":clip_id,"patch":{"opacity":1.0,"flipH":false,"flipV":false,"muted":true,"videoEffects":[{"id":"capcraft.pulse-ring","enabled":true,"params":{"amount":64.5}}],"transitionIn":{"id":"capcraft.flash-zoom","duration":0.18,"params":{}}}},
+            {"op":"setClipKey","clipId":clip_id,"property":"scale","at":0.5,"value":1.7,"ease":[0.0,0.0,1.0,1.0]}
+        ]);
+        let commands: Vec<Command> = serde_json::from_value(commands).expect("native v2 commands");
+        editor.apply(Command::Batch{commands}).expect("creator template applied");
+        let clip = editor.project().active().clips.iter().find(|c| c.id == clip_id).unwrap();
+        assert!((clip.duration - 2.75).abs() < 1e-9);
+        assert_eq!(clip.start, 10.0);
+        assert_eq!(clip.video_effects[0].params["amount"], 64.5);
+        assert_eq!(clip.transition_in.as_ref().unwrap().duration, 0.18);
+        assert_eq!(clip.keys[0].value, 1.7);
+        assert_eq!(clip.muted, Some(true));
+        // The native writer/reader carry the same clip data across reopen.
+        let value = serde_json::to_value(clip).unwrap();
+        let restored: crate::model::Clip = serde_json::from_value(value).unwrap();
+        assert_eq!(restored, *clip);
+    }
+
+    #[test]
     fn a_slot_fills_in_place_keeping_the_template_timing() {
         let (mut editor, media_id, clip_id) = fixture();
         // Shape the clip the way a template slot looks: trimmed off the front,

@@ -1,5 +1,7 @@
 # EmoCut style templates
 
+**Current app:** see [Creator slot templates](CREATOR_SLOT_TEMPLATES.md). The legacy schema-1 style UI described here is for compatibility only. Schema 2 supports a creator-approved 96×96 public pixel cover and media-free timeline slots.
+
 The new Templates tab has Featured (seven original offline styles), My styles (local authoring, customization, JSON import/export), and Community. Home can open a new or existing project, then apply the chosen recipe; the editor's template dialog applies to the currently open project. The template is a style pack, not a copy of the creator's footage or soundtrack. Beat-punch tempo is a preset animation rate, not automatic beat detection; choose a matching BPM or use actual beat analysis/Auto Edit separately.
 
 ## Use on a phone

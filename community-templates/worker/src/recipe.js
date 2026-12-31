@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-export const MAX_BODY = 12288;
+export const MAX_BODY = 32768;
 export const EFFECTS = new Set(["none","capcraft.beat-punch","capcraft.perspective-swing","capcraft.embers","capcraft.directional-streak","concat.vignette","capcraft.pulse-ring","capcraft.speed-rays","capcraft.anamorphic-flare","capcraft.crystal-bokeh","capcraft.aurora-veil","capcraft.echo-fan"]);
 export const TRANSITIONS = new Set(["none","capcraft.flash-zoom","concat.blur-dissolve","concat.light-leak-flash","concat.fade-black","concat.zoom-transition","concat.dissolve"]);
 export const CATEGORIES = new Set(["Beat","Cinematic","Motion"]);
@@ -17,7 +17,40 @@ function integer(v,min,max){
     if(!Number.isSafeInteger(v)||v<min||v>max)throw Error("Invalid integer");
     return v;
 }
+const slotEffects=new Set([...EFFECTS,"capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan","capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent","capcraft.paper-fold","capcraft.neon-orbit"]);
+const bounds=[[50000,8000000],[-3000000,3000000],[-3000000,3000000],[-180000000,180000000],[100000,10000000],[100000,10000000],[0,1000000]];
+const props=["scale","offsetX","offsetY","rotation","opacity"];
+function knobs(v){
+    if(!v||typeof v!=="object"||Array.isArray(v)||Object.keys(v).length>16)throw Error("Invalid params");
+    for(const [k,n] of Object.entries(v)){
+        if(!/^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(k)||["path","url","file","source","name","media","font","script","command"].includes(k.toLowerCase()))throw Error("Invalid param");
+        integer(n,-10000000000,10000000000);
+    }
+}
+function slotRecipe(t){
+    exact(t,["schema","title","author","description","category","width","height","fps","slots","cover"]);
+    integer(t.schema,2,2);if(!CATEGORIES.has(t.category))throw Error("Invalid category");
+    for(const k of ["width","height"])if(integer(t[k],64,2160)%2)throw Error("Invalid dimension");
+    integer(t.fps,15,60);if(t.cover!==null&&(typeof t.cover!=="string"||!(/^[A-Za-z0-9+/]{24576}$/).test(t.cover)))throw Error("Invalid cover");
+    if(!Array.isArray(t.slots)||t.slots.length<1||t.slots.length>16)throw Error("Invalid slots");
+    let total=0;
+    for(const [i,s] of t.slots.entries()){
+        exact(s,["duration_us","transform","effects","transition","keys","flip_h","flip_v","speed"]);
+        total+=integer(s.duration_us,100000,30000000);integer(s.speed,62500,16000000);
+        if(typeof s.flip_h!=="boolean"||typeof s.flip_v!=="boolean")throw Error("Invalid flip");
+        if(!Array.isArray(s.transform)||s.transform.length!==7)throw Error("Invalid transform");
+        s.transform.forEach((v,j)=>integer(v,...bounds[j]));
+        if(!Array.isArray(s.effects)||s.effects.length>8)throw Error("Invalid effects");
+        for(const e of s.effects){exact(e,["id","params","enabled"]);if(e.id==="none"||!slotEffects.has(e.id)||typeof e.enabled!=="boolean")throw Error("Unsupported effect");knobs(e.params);}
+        if(s.transition!==null){const e=s.transition;exact(e,["id","duration_us","params"]);if(i===0||e.id==="none"||!TRANSITIONS.has(e.id))throw Error("Invalid transition");integer(e.duration_us,1,Math.min(s.duration_us,t.slots[i-1].duration_us));knobs(e.params);}
+        if(!Array.isArray(s.keys)||s.keys.length>32)throw Error("Invalid keys");
+        for(const k of s.keys){exact(k,["property","at","value","ease"]);const j=props.indexOf(k.property);if(j<0)throw Error("Invalid property");integer(k.at,0,1000000);integer(k.value,...bounds[j===4?6:j]);if(!Array.isArray(k.ease)||k.ease.length!==4)throw Error("Invalid ease");k.ease.forEach(v=>integer(v,0,1000000));}
+    }
+    if(total>180000000)throw Error("Too long");
+    return {...t,title:label(t.title,64),author:label(t.author,48),description:label(t.description,240)};
+}
 export function validateRecipe(t){
+    if(t?.schema===2)return slotRecipe(t);
     exact(t,["schema","title","author","description","category","shots"]);
     if(integer(t.schema,1,1)!==1 || !CATEGORIES.has(t.category)) throw Error("Invalid schema");
     if(!Array.isArray(t.shots)||t.shots.length<1||t.shots.length>8)throw Error("Use 1–8 shots");

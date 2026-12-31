@@ -166,7 +166,9 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     }
     val categories = remember(all, kind) { (if (kind == "effect") listOf("Featured", "All") else listOf("All")) + all.map { it.category }.distinct() }
     val featuredIds = remember(all) {
-        listOf("capcraft.beat-punch","capcraft.perspective-swing","capcraft.storm-bolt","capcraft.embers",
+        listOf("capcraft.impact-jolt","capcraft.spring-roll","capcraft.pixel-drop","capcraft.prism-scan",
+            "capcraft.orbit-focus","capcraft.zoom-smear","capcraft.corner-flash","capcraft.shadow-accent",
+            "capcraft.paper-fold","capcraft.neon-orbit","capcraft.beat-punch","capcraft.perspective-swing","capcraft.storm-bolt","capcraft.embers",
             "capcraft.pulse-ring","capcraft.anamorphic-flare","capcraft.echo-fan","capcraft.speed-rays",
             "capcraft.crystal-bokeh","capcraft.aurora-veil","capcraft.fluted-glass","capcraft.focus-band",
             "capcraft.film-gate","capcraft.lens-dew","capcraft.directional-streak","capcraft.mist-drift","capcraft.flash","concat.zoom-blur") +

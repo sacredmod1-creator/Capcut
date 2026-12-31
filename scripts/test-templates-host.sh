@@ -14,6 +14,6 @@ get org/jetbrains annotations 26.0.2
 (cd "$D"; sha256sum -c "$ROOT/tests/mcp/maven-sha256.txt")
 CP=$(printf '%s:' "$D"/*.jar); CP=${CP%:}
 P="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraftandroid/capcraft/templates"
-java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/tests.jar" "$P/TemplateRecipe.kt" "$P/TemplateCommunity.kt" "$ROOT/tests/templates/TemplateTest.kt"
+java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/tests.jar" "$P/TemplateRecipe.kt" "$P/SlotTemplate.kt" "$P/TemplateCommunity.kt" "$ROOT/tests/templates/TemplateTest.kt"
 java -cp "$D/tests.jar:$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar" io.github.artcraftandroid.capcraft.templates.TemplateTestKt
 python3 "$ROOT/tests/templates/test_registry.py"

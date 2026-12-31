@@ -24,7 +24,7 @@ object TemplateCommunity {
             }
             if(body!=null){
                 val bytes=body.toString().toByteArray(Charsets.UTF_8)
-                require(bytes.size<=TemplateCodec.MAX_BYTES)
+                require(bytes.size<=SlotTemplate.MAX_BYTES)
                 c.doOutput=true;c.setRequestProperty("Content-Type","application/json");c.setFixedLengthStreamingMode(bytes.size)
                 c.outputStream.use { it.write(bytes) }
             }
@@ -45,6 +45,19 @@ object TemplateCommunity {
         val next=if(data.isNull("next_offset"))null else data.getInt("next_offset").also { require(it>offset&&it<=10000) }
         return entries to next
     }
+    fun browseSlots(server:String,offset:Int=0):Pair<List<Pair<String,JSONObject>>,Int?> {
+        require(offset in 0..10000)
+        val data=request(server,"/v1/templates?schema=2&limit=10&offset=$offset")
+        val list=data.getJSONArray("templates");require(list.length()<=10)
+        val entries=(0 until list.length()).mapNotNull { n ->
+            val row=list.getJSONObject(n);val id=row.getString("id");require(id.matches(Regex("[a-f0-9]{32}")))
+            val recipe=row.getJSONObject("recipe")
+            if(recipe.optInt("schema")!=2)null else id to SlotTemplate.decode(recipe.toString())
+        }
+        return entries to if(data.isNull("next_offset"))null else data.getInt("next_offset").also{require(it>offset&&it<=10000)}
+    }
+    fun publishSlots(server:String,token:String,recipe:JSONObject):String =
+        request(server,"/v1/templates","POST",SlotTemplate.decode(recipe.toString()),token).getString("id").also{require(it.matches(Regex("[a-f0-9]{32}")))}
     /** Anonymous per-publisher credential. Open signup is an opt-in server setting. */
     fun createPublisher(server:String):Pair<String,String> {
         if(!request(server,"/health").optBoolean("open_signup",false)) error("This server requires an invite token")

@@ -35,6 +35,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(req("/v1/templates/"+i,"DELETE",token=pub)[0],403)
         self.assertEqual(req("/v1/templates/"+i,"DELETE",token=admin)[0],200)
         self.assertEqual(req("/v1/templates")[1]["templates"],[])
+        # isolate the v2 checks from the earlier v1 publish rate window
+        s.recent.clear()
+        slot={"duration_us":750000,"speed":1000000,"transform":[1000000,0,0,0,1000000,1000000,1000000],"effects":[{"id":"capcraft.impact-jolt","params":{"amount":50000000},"enabled":True}],"transition":None,"keys":[],"flip_h":False,"flip_v":False}
+        creator={"schema":2,"title":"Creator","author":"Creator","description":"Two slots","category":"Motion","width":1080,"height":1920,"fps":30,"slots":[slot,slot],"cover":"A"*24576}
+        code,created=req("/v1/templates","POST",creator,pub);self.assertEqual(code,201)
+        self.assertEqual(req("/v1/templates?schema=2&limit=10")[1]["templates"][0]["recipe"],creator)
+        for bad in [dict(creator,cover="bad"),dict(creator,media="private.jpg"),dict(creator,slots=[dict(slot,duration_us=0)])]:
+          self.assertEqual(req("/v1/templates","POST",bad,pub)[0],400)
+        self.assertEqual(req("/v1/templates/"+created["id"],"DELETE",token=admin)[0],200)
+        s.recent.clear()
         s.open_signup=True
         self.assertTrue(req("/health")[1]["open_signup"])
         code,publisher=req("/v1/publishers","POST",{})

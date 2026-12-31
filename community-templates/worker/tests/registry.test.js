@@ -12,7 +12,7 @@ const INVITE="test-invite-credential-000000000000";
 const RATE="test-rate-key-00000000000000000000";
 const recipe={schema:1,title:"Pulse City test",author:"Test artist",description:"Style-only preview",category:"Beat",shots:[{effect:"capcraft.pulse-ring",strength:64,bpm:128,transition:"capcraft.flash-zoom",transition_ms:180}]};
 
-async function runtime(t,open=true){
+async function runtime(t,open=true,seed=false){
     const mf=new Miniflare(convertV4MiniflareOptions({
         modules:[{type:"ESModule",path:fileURLToPath(new URL("../src/index.js",import.meta.url))},{type:"ESModule",path:fileURLToPath(new URL("../src/recipe.js",import.meta.url))}],
         modulesRoot:fileURLToPath(new URL("../src/",import.meta.url)),
@@ -23,17 +23,25 @@ async function runtime(t,open=true){
     t.after(()=>mf.dispose());
     const db=await mf.getD1Database("DB");
     // D1 exec uses line-based SQL; execute complete statements, including trigger bodies.
-    const sql=await readFile(new URL("../migrations/0001_registry.sql",import.meta.url),"utf8");
-    let current="",trigger=false;
-    for(const line of sql.split("\n")){
-        if(!line.trim()||line.trimStart().startsWith("--"))continue;
-        if(!current)trigger=line.trimStart().startsWith("CREATE TRIGGER");
-        current+=line+"\n";
-        if((trigger&&line.trimEnd().endsWith("END;"))||(!trigger&&line.trimEnd().endsWith(";"))){
-            await db.prepare(current.trim()).run();current="";
+    async function migrate(filename){
+        const sql=await readFile(new URL("../migrations/"+filename,import.meta.url),"utf8");
+        let current="",trigger=false;
+        for(const line of sql.split("\n")){
+            if(!line.trim()||line.trimStart().startsWith("--"))continue;
+            if(!current)trigger=line.trimStart().startsWith("CREATE TRIGGER");
+            current+=line+"\n";
+            if((trigger&&line.trimEnd().endsWith("END;"))||(!trigger&&line.trimEnd().endsWith(";"))){
+                await db.prepare(current.trim()).run();current="";
+            }
         }
+        assert.equal(current,"");
     }
-    assert.equal(current,"");
+    await migrate("0001_registry.sql");
+    if(seed){
+        await db.prepare("INSERT INTO templates VALUES(?,?,?,?)").bind("a".repeat(32),1,"Beat",JSON.stringify(recipe)).run();
+        await db.prepare("INSERT INTO reports(template,reason,created) VALUES(?,?,?)").bind("a".repeat(32),"Preserve this report",1).run();
+    }
+    await migrate("0002_creator_slots.sql");
     async function req(path,{method="GET",body,credential,ip="203.0.113.7",raw}={}){
         const headers={"CF-Connecting-IP":ip};
         if(body!==undefined||raw!==undefined)headers["Content-Type"]="application/json";
@@ -110,4 +118,29 @@ test("signup disabled still permits invite publishing",async t=>{
     assert.equal((await req("/v1/publishers",{method:"POST",body:{}})).code,403);
     assert.equal((await req("/v1/templates",{method:"POST",body:recipe,credential:INVITE})).code,201);
     assert.equal((await req("/v1/templates")).body.templates.length,1);
+});
+
+test("creator slot registry v2 preserves timings and optional cover alongside v1",async t=>{
+    const slot={duration_us:750000,speed:1000000,transform:[1000000,0,0,0,1000000,1000000,1000000],effects:[{id:"capcraft.impact-jolt",params:{amount:50000000},enabled:true}],transition:null,keys:[],flip_h:false,flip_v:false};
+    const creator={schema:2,title:"Creator",author:"Creator",description:"Two slots",category:"Motion",width:1080,height:1920,fps:30,slots:[slot,slot],cover:"A".repeat(24576)};
+    assert.deepEqual(validateRecipe(creator),creator);
+    assert.throws(()=>validateRecipe({...creator,cover:"wrong"}));
+    assert.throws(()=>validateRecipe({...creator,path:"private.jpg"}));
+    assert.throws(()=>validateRecipe({...creator,slots:[{...slot,duration_us:0}]}));
+    const {req}=await runtime(t);
+    assert.equal((await req("/v1/templates",{method:"POST",body:recipe,credential:INVITE})).code,201);
+    assert.equal((await req("/v1/templates",{method:"POST",body:creator,credential:INVITE})).code,201);
+    const rows=(await req("/v1/templates")).body.templates.map(x=>x.recipe);
+    assert.ok(rows.every(r=>r.schema===1));
+    assert.deepEqual((await req("/v1/templates?schema=2")).body.templates.map(x=>x.recipe),[creator]);
+});
+
+test("D1 migration preserves existing v1 rows, reports and counters",async t=>{
+    const {db,req}=await runtime(t,true,true);
+    assert.deepEqual((await req("/v1/templates")).body.templates[0].recipe,recipe);
+    assert.equal((await req("/v1/admin/reports",{credential:ADMIN})).body.reports[0].reason,"Preserve this report");
+    assert.equal((await db.prepare("SELECT count FROM registry_counts WHERE kind='templates'").first()).count,1);
+    assert.equal((await db.prepare("SELECT count FROM registry_counts WHERE kind='reports'").first()).count,1);
+    await req("/v1/templates/"+"a".repeat(32),{method:"DELETE",credential:ADMIN});
+    assert.equal((await db.prepare("SELECT count FROM registry_counts WHERE kind='reports'").first()).count,0);
 });

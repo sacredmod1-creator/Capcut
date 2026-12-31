@@ -188,8 +188,47 @@ class EditorViewModel(app: Application, val path: String) : AndroidViewModel(app
                 incoming.isEmpty() -> {}
                 then == "collage" -> startCollage(incoming)
                 then == "autocut" -> startAutoCut(incoming)
+                then?.startsWith(io.github.artcraftandroid.capcraft.templates.SlotTemplate.PREFIX) == true -> startSlotTemplate(incoming, then)
                 else -> addToMain(incoming, atEnd = true) { openTool(then) }
             }
+        }
+    }
+
+    private fun startSlotTemplate(uris: List<Uri>, argument: String) {
+        val s=session?:return
+        viewModelScope.launch {
+            busy="Building template"
+            val result=withContext(Threads.commands){runCatching{
+                val recipe=io.github.artcraftandroid.capcraft.templates.SlotTemplate.decode(argument.removePrefix(io.github.artcraftandroid.capcraft.templates.SlotTemplate.PREFIX))
+                val slots=recipe.getJSONArray("slots")
+                require(uris.size==slots.length() && s.view().durationUs==0L)
+                val media=uris.map{uri->s.import(Media.importUri(getApplication(),path,uri).absolutePath).id}
+                var view=s.addToMain(media,0L)
+                val ids=view.rows.first{it.kind==RowKind.MAIN}.clips.sortedBy{it.startUs}.map{it.id}
+                require(ids.size==slots.length())
+                for(i in ids.indices){
+                    val slot=slots.getJSONObject(i);val id=ids[i]
+                    require(view.rows.first{it.kind==RowKind.MAIN}.clips.first{it.id==id}.kind in listOf("image","video"))
+                    val speed=slot.getLong("speed")/1e6
+                    if(speed!=1.0)view=s.applyBatch(JSONArray().put(JSONObject().put("op","setClipSpeed").put("clipId",id).put("speed",speed).put("ripple",true)).toString())
+                    val clip=view.rows.first{it.kind==RowKind.MAIN}.clips.first{it.id==id}
+                    view=s.trim(id,false,slot.getLong("duration_us")-clip.durationUs)
+                }
+                view=s.setCanvas(recipe.getInt("width").toUInt(),recipe.getInt("height").toUInt())
+                view=s.setFps(recipe.getInt("fps").toUInt())
+                val batch=JSONArray()
+                for(i in ids.indices){
+                    val commands=io.github.artcraftandroid.capcraft.templates.SlotTemplate.commands(slots.getJSONObject(i),ids[i])
+                    for(j in 0 until commands.length())batch.put(commands.getJSONObject(j))
+                }
+                view=s.applyBatch(batch.toString())
+                val made=view.rows.first{it.kind==RowKind.MAIN}.clips.sortedBy{it.startUs}
+                require(made.size==slots.length() && made.indices.all{kotlin.math.abs(made[it].durationUs-slots.getJSONObject(it).getLong("duration_us"))<=2}){"Template timing mismatch"}
+                s.save()
+                view
+            }}
+            busy=null
+            result.onSuccess{timeline=it;message="Template ready. Check preview before exporting."}.onFailure{timeline=withContext(Threads.commands){s.view()};fail(it)}
         }
     }
 
