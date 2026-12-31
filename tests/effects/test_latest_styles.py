@@ -29,5 +29,13 @@ class LatestStyles(unittest.TestCase):
             code=(PANELS/filename).read_text()
             self.assertIn('LatestStyleIds.ids',code)
             self.assertIn('"New",',code)
-            self.assertIn('category.contains(query.trim()',code)
+            if filename == 'Pickers.kt':
+                self.assertIn('VisualDiscovery.score(query, p.name, p.category, p.id)', code)
+                self.assertIn('My presets', code)
+                self.assertIn('Recent', code)
+                self.assertIn('VisualPresets.capture(p.presetSchema()', code)
+                self.assertIn('VisualPresets.apply(chain, preset, schema', code)
+                self.assertIn('this.apply(', code)
+            else:
+                self.assertIn('category.contains(query.trim()',code)
 if __name__=='__main__':unittest.main()

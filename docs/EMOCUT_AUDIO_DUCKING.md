@@ -1,0 +1,11 @@
+# Offline audio ducking
+
+Open an independent music clip, choose Volume > Audio ducking. Select a separate voice recording and music clip on different audible audio rows. Set reduction and peak threshold, analyze, inspect the timeline envelope, then Apply. The native batch adds only volume keys to the chosen background clip. The original gain and fades, source files and voice are not rewritten. Undo reverses the single batch; previous volume animation is refused rather than erased.
+
+The detector reads the native waveform (peak energy in ~80ms buckets), maps a trimmed constant-speed voice clip to timeline time and accounts for static source gain and fade envelopes. It discards isolated peaks shorter than 120 ms, merges speech-like activity separated by 450 ms or less and applies an attack/release ramp. It is not a speech-recognition/VAD model: music/noise on the narration track can trigger it, and processing effects after the source waveform are not analyzed. The planned key spacing exceeds the engine's .002 normalized key epsilon. Projects are limited to 120s, source audio to 600s and key count to 56 (host FFmpeg parser tested; larger plans refused with guidance). Existing volume keys on either clip, shared media, silent/muted audio or speed curves are protected by refusing analysis.
+
+Preview is a measured volume envelope, not simultaneous playback or a speculative edited media render. Applying commits one exact-revision Rust MobileSession batch; hear the result in the normal editor. Audio export uses the native volume curve path. Actual Android playback/export requires device verification.
+
+Run `bash scripts/test-ducking-host.sh` for deterministic synthetic peak fixtures. The host planner checks are independent of Android and do not prove decoder, UI or export behavior.
+
+Also run `python scripts/test-ducking-ffmpeg.py` to exercise the native-shaped 56-key linear expression in host FFmpeg with a synthetic tone and verify the sample count and varying gain. The host Kotlin script includes a source-shaped binding fixture that exercises NativeDucking's analysis/apply entry points, time mapping, stale revision and existing-key refusal (not actual Android). The 56-key cap avoids the native FFmpeg nested expression parser depth limit observed with larger curves.

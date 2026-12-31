@@ -59,6 +59,40 @@ pub fn list_projects() -> Result<Vec<ProjectSummary>, MobileError> {
     Ok(found)
 }
 
+/// Validates an editable backup document without opening a session or touching files.
+#[uniffi::export]
+pub fn validate_backup_project(document: String) -> Result<(), MobileError> {
+    if document.len() > 16 * 1024 * 1024 {
+        return Err(MobileError::Failed("Backup document is too large".into()));
+    }
+    let value: Value = serde_json::from_str(&document)
+        .map_err(|_| MobileError::Failed("Invalid backup project document".into()))?;
+    let project = concat_project::from_document(&value)
+        .ok_or_else(|| MobileError::Failed("This backup cannot be read by the native editor".into()))?;
+    // The native reader tidies malformed documents; reject backups which would
+    // silently lose media, fonts, tracks, clips or timelines during that process.
+    let count = |obj: &Value, key: &str| obj.get(key).and_then(Value::as_array).map(Vec::len);
+    let refused = || MobileError::Failed("Backup would lose project data when opened".into());
+    if count(&value, "media") != Some(project.media.len())
+        || count(&value, "fonts") != Some(project.fonts.len())
+        || count(&value, "timelines") != Some(project.timelines.len()) {
+        return Err(refused());
+    }
+    let timelines = value.get("timelines").and_then(Value::as_array).ok_or_else(refused)?;
+    for timeline in timelines {
+        let id = timeline.get("id").and_then(Value::as_str).ok_or_else(refused)?;
+        let restored = project.timelines.iter().find(|t| t.id == id).ok_or_else(refused)?;
+        if count(timeline, "tracks") != Some(restored.tracks.len())
+            || count(timeline, "clips") != Some(restored.clips.len()) {
+            return Err(refused());
+        }
+    }
+    if value.get("activeTimelineId").and_then(Value::as_str) != Some(project.active_timeline_id.as_str()) {
+        return Err(refused());
+    }
+    Ok(())
+}
+
 /// One project's summary.
 #[uniffi::export]
 pub fn project_summary(path: String) -> Result<ProjectSummary, MobileError> {
