@@ -38,14 +38,14 @@ class DaylightUI(unittest.TestCase):
         self.assertIn("private val HomeScheme = lightColorScheme(",THEME)
         self.assertGreater(luminance(HOME_COLORS["Background"]),.9)
         self.assertLess(luminance(COLORS["Black"]),.02)
-        for fg,bg in (("Ink","Background"),("Muted","Background"),("Muted","Tile"),("Accent","HeroTop"),("ActionInk","ActionFill"),("Accent","HeroBottom")):
+        for fg,bg in (("Ink","Background"),("Muted","Background"),("Muted","Tile"),("HeroCaption","HeroTop"),("HeroCaption","HeroMiddle"),("HeroCaption","HeroNav"),("ActionInk","ActionFill"),("ActionInk","HeroActionEnd"),("Accent","HeroBottom")):
             lo,hi=sorted([luminance(HOME_COLORS[fg]),luminance(HOME_COLORS[bg])]);v=(hi+.05)/(lo+.05)
             self.assertGreaterEqual(v,4.5,(fg,bg,v))
             print(f"Home {fg}/{bg}: {v:.2f}:1")
         self.assertNotIn("HeroArt(",HOME)
         self.assertNotIn("Canvas(",HOME)
         self.assertNotIn("isSystemInDarkTheme",HOME)
-        self.assertIn("DisposableEffect(activity)",HOME)
+        self.assertIn("DisposableEffect(activity, tab)",HOME)
     def test_home_actions_remain_connected(self):
         for marker in ['Text("New project"', 'onShortcut(tool)', 'items(projects.take(12)',
                        'CreatorTemplateHub(onUse','onOpenCreator = { tab = 1 }','ProjectsTab(','MeTab(',

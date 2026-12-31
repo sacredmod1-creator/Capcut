@@ -232,9 +232,9 @@ fun HomeScreen(
     // Light Home system bars, restored to dark when the editor takes over.
     // The dark MediaPicker overlay manages its own system bars.
     val activity = LocalContext.current as? ComponentActivity
-    DisposableEffect(activity) {
+    DisposableEffect(activity, tab) {
         activity?.enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            statusBarStyle = if (tab == 0) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
         )
         onDispose {
@@ -518,7 +518,7 @@ private fun EditTab(
     onAllProjects: () -> Unit,
     onSearch: () -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxSize().background(Home.Background).statusBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(HomePalette.HeroTop).statusBarsPadding().background(Home.Background), contentPadding = PaddingValues(bottom = 16.dp)) {
         item(key = "hero") {
             HomeHero(onNewVideo, onSearch)
         }
@@ -582,7 +582,7 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
     }
     // Two inexpensive static gradients, one bounded photo, no animated or overdrawn hero Canvas.
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
-        listOf(HomePalette.HeroTop, HomePalette.HeroMiddle, HomePalette.HeroBottom)))) {
+        0f to HomePalette.HeroTop, .64f to HomePalette.HeroMiddle, 1f to HomePalette.HeroBottom))) {
         // The portrait and header share the same hero space, as in the reference.
         // The model is decorative; actual navigation stays on top and the CTA below.
         Box(Modifier.fillMaxWidth().height(198.dp)) {
@@ -593,30 +593,32 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
                     Box(Modifier.align(Alignment.CenterStart).width(28.dp).fillMaxHeight()
                         .background(Brush.horizontalGradient(listOf(HomePalette.HeroMiddle, Color.Transparent))))
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(18.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroBottom))))
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, HomePalette.HeroMiddle))))
                 }
             }
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(.48f).padding(start=14.dp, end=4.dp, bottom=16.dp),
                 verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Text("MOTION STUDIO", style = ink(11f, FontWeight.SemiBold, HomePalette.Accent))
-                Text("Make it move.", style = ink(20f, FontWeight.Bold), maxLines = 2)
+                Text("Motion studio", style = ink(12f, FontWeight.Medium, HomePalette.HeroCaption))
+                Text("Make it move.", style = ink(18f, FontWeight.Bold, HomePalette.HeroCaption), maxLines = 2)
             }
             Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Palette.Black), contentAlignment = Alignment.Center) {
-                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(28.dp))
+                Row(Modifier.clip(RoundedCornerShape(18.dp)).background(HomePalette.HeroNav).padding(horizontal = 9.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("EmoCut", style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))
                 }
-                Spacer(Modifier.width(8.dp))
-                Text("EmoCut", style = ink(18f, FontWeight.Bold), modifier = Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 Box(Modifier.size(40.dp).clip(CircleShape).background(HomePalette.HeroNav).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
-                    Glyph(LucideIcons.Search, Home.Ink, size = 21.dp, description = "Search projects")
+                    Glyph(LucideIcons.Search, HomePalette.HeroCaption, size = 20.dp, description = "Search projects")
                 }
             }
         }
         Row(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
                 .heightIn(min = 100.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.horizontalGradient(listOf(HomePalette.ActionFill, HomePalette.More)))
+                .background(Brush.horizontalGradient(listOf(HomePalette.ActionFill, HomePalette.HeroActionEnd)))
                 .clickable(onClick = onNewVideo).padding(18.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1070,7 +1072,7 @@ private fun BottomBar(tab: Int, onTab: (Int) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Box(Modifier.size(44.dp, 28.dp).clip(RoundedCornerShape(10.dp)).background(if(on) HomePalette.More else Color.Transparent), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp, 28.dp).clip(RoundedCornerShape(10.dp)).background(Color.Transparent), contentAlignment = Alignment.Center) {
                         Glyph(icon, if (on) HomePalette.Accent else Home.Muted, size = 21.dp)
                     }
                     Spacer(Modifier.height(3.dp))

@@ -60,7 +60,7 @@ def main():
         def txt(x,y,z,n=14,b=False,c=fg):q.text((x,y),z,font=font(n,b),fill=c)
         def card(x,y,w,h,fill,rad=12):q.rounded_rectangle((x,y,x+w,y+h),radius=rad,fill=fill)
         if screen=="HOME":
-            p.paste(grad(W,339,H["HeroTop"],H["HeroBottom"]),(0,0));q=ImageDraw.Draw(p)
+            p.paste(grad(W,222,H["HeroTop"],H["HeroMiddle"]),(0,0));p.paste(grad(W,117,H["HeroMiddle"],H["HeroBottom"]),(0,222));q=ImageDraw.Draw(p)
             portrait=Image.open(APP/"res/drawable-nodpi/home_hero_portrait.webp").convert("RGB");portrait=ImageOps.fit(portrait,(187,198),Image.Resampling.LANCZOS)
             p.paste(portrait,(173,24))
             left=Image.new("RGBA",(28,198));ld=ImageDraw.Draw(left)
@@ -68,13 +68,13 @@ def main():
             for x in range(28):ld.line((x,0,x,198),fill=(*mid,round(255*(1-x/27))))
             p.paste(left,(173,24),left)
             bottom=Image.new("RGBA",(187,18));bd=ImageDraw.Draw(bottom)
-            pale=tuple(int(H["HeroBottom"][n:n+2],16) for n in (1,3,5))
+            pale=tuple(int(H["HeroMiddle"][n:n+2],16) for n in (1,3,5))
             for y in range(18):bd.line((0,y,187,y),fill=(*pale,round(255*y/17)))
             p.paste(bottom,(173,204),bottom);q=ImageDraw.Draw(p)
-            txt(14,150,"MOTION STUDIO",11,True,H["Accent"]);txt(14,171,"Make it move.",20,True)
-            card(14,30,34,34,P["Black"],10);m=logo.resize((28,28));p.paste(m,(17,33),m)
-            txt(56,37,"EmoCut",18,True);card(306,27,40,40,H["HeroNav"],20);icon(q,316,37,"search",fg)
-            c=grad(100,332,H["ActionFill"],H["More"]).rotate(90,expand=True);p.paste(c,(14,231),rounded_photo(c,15));q=ImageDraw.Draw(p)
+            txt(14,153,"Motion studio",12,c=H["HeroCaption"]);txt(14,174,"Make it move.",18,True,H["HeroCaption"])
+            card(14,32,80,32,H["HeroNav"],16);m=logo.resize((20,20));p.paste(m,(21,38),m)
+            txt(45,41,"EmoCut",12,True,H["HeroCaption"]);card(306,27,40,40,H["HeroNav"],20);icon(q,316,37,"search",H["HeroCaption"])
+            c=grad(100,332,H["ActionFill"],H["HeroActionEnd"]).rotate(90,expand=True);p.paste(c,(14,231),rounded_photo(c,15));q=ImageDraw.Draw(p)
             card(99,267,28,28,H["ActionInk"],8);icon(q,103,271,"plus","#FFFFFF");txt(138,269,"New project",20,True,H["ActionInk"])
             p.paste(grad(W,178,H["HeroBottom"],H["Background"]),(0,339));q=ImageDraw.Draw(p)
             tools=[("AutoCut","auto"),("Retouch","retouch"),("Enhance\nquality","quality"),("Auto\ncaptions","caption"),("Photo\neditor","photo"),("Remove\nbackground","remove"),("Camera","camera"),("All tools","grid")]
@@ -99,13 +99,12 @@ def main():
             card(13,601,222,29,P["EffectClip"],5);txt(21,609,"Pulse ring",12);card(77,641,269,30,P["AudioClip"],5)
             for j in range(40):q.line((84+j*6,656-(j*11%10),84+j*6,656+(j*11%10)),fill=P["AudioWave"],width=1)
             q.line((175,514,175,699),fill=P["Text"],width=2)
-        txt(16,12,"9:41",12,True,fg);txt(303,12,"▮▮ •",12,c=fg)
+        txt(16,12,"9:41",12,True,H["HeroCaption"] if screen=="HOME" else fg);txt(303,12,"▮▮ •",12,c=H["HeroCaption"] if screen=="HOME" else fg)
         if not dark:
             # Pinned navigation is outside the scroll viewport.
             q.rectangle((0,739,W,Hh),fill=H["Background"]);q.line((0,739,W,739),fill=H["Divider"],width=1)
             for j,(name,ic) in enumerate([("Edit","scissors"),("Templates","template"),("AI Studio","wand"),("Projects","folder"),("Me","user")]):
                 active=j==(0 if screen=="HOME" else 2);c=H["Accent"] if active else H["Muted"];x=j*72+26
-                if active:card(j*72+14,746,44,29,H["More"],10)
                 icon(q,x,751,ic,c);txt(j*72+(72-q.textlength(name,font=font(10)))/2,778,name,10,active,c)
         else:
             for j,n in enumerate(("Edit","Audio","Text","Effects","Filters")):
