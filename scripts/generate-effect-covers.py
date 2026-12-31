@@ -179,7 +179,7 @@ fn {no}_texel()->vec2<f32>{{return vec2<f32>(1.0)/vec2<f32>(textureDimensions({n
             frames.append(display(a16))
         return frames
 
-def illustration(id,name,kind):
+def illustration(id,name,kind,root=ROOT):
     # Original semantic audio/body artwork. These are icons, NOT audio waveforms sampled from a recording or body model output.
     seed=int.from_bytes(hashlib.sha256(id.encode()).digest()[:4],"little");rng=random.Random(seed);N=SIZE*2
     hue=(seed%100)/100
@@ -188,31 +188,31 @@ def illustration(id,name,kind):
     im=Image.fromarray(np.uint8(a+f[:,:,None]*(b-a))).convert("RGB");d=ImageDraw.Draw(im)
     color=(90,238,218) if seed%3==0 else (235,149,239) if seed%3==1 else (255,207,137)
     if kind=="audio":
-        for rad in (32,49,67,85):d.ellipse((N/2-rad,N/2-rad,N/2+rad,N/2+rad),outline=(77,74,127),width=2)
-        # Words pick a graphic family; per-id seeded rhythm makes cards distinct.
         low=name.lower()
-        wave="robot" in low or "digital" in low or "8-bit" in low
-        echo=any(w in low for w in ("echo","reverb","hall","room","delay"))
-        for j in range(25):
-            x=20+j*7.6;amp=(.22+.78*math.sin(math.pi*j/24)**.8)*(rng.uniform(.3,1))
+        from PIL import ImageFont
+        # Distinct semantic symbols and studio waveforms, not audio analysis.
+        color=tuple(int(x) for x in color);dim=tuple(max(0,int(x*.33)) for x in color)
+        d.rounded_rectangle((12,12,N-12,N-12),radius=26,outline=dim,width=3)
+        if any(w in low for w in ("echo","reverb","hall","room","delay")):
+            for rad in (29,45,61,78):d.ellipse((N/2-rad,N/2-rad,N/2+rad,N/2+rad),outline=dim,width=3)
+        elif any(w in low for w in ("deep","bass","low","monster","sub")):
+            for rad in (36,62,85):d.ellipse((N/2-rad,N/2-rad,N/2+rad,N/2+rad),outline=dim,width=6)
+        elif any(w in low for w in ("robot","digital","8-bit","radio","phone")):
+            for j in range(8):d.line((20,24+j*25,N-20,24+j*25),fill=dim,width=2)
+        else:
+            d.arc((20,20,N-20,N-20),195,345,fill=dim,width=5)
+            d.arc((34,34,N-34,N-34),15,165,fill=dim,width=4)
+        wave=any(w in low for w in ("robot","digital","8-bit"))
+        for j in range(27):
+            x=20+j*(N-40)/27;amp=(.18+.82*max(0.,math.sin(math.pi*j/26))**.6)*rng.uniform(.25,1.)
             if wave:amp=round(amp*5)/5
-            h=int(7+amp*64);d.rounded_rectangle((x,N/2-h,x+4,N/2+h),radius=2,fill=color)
-        if echo:
-            for r in (91,102):d.arc((N/2-r,N/2-r,N/2+r,N/2+r),-60,90,fill=color,width=3)
-        if any(w in low for w in ("deep","bass","low","monster")):d.line((30,N*.80,N-30,N*.80),fill=color,width=7)
-        if any(w in low for w in ("high","child","girl","chip")):d.polygon([(N*.72,N*.26),(N*.83,N*.12),(N*.9,N*.26)],fill=color)
+            h=int(6+amp*69);c=color if j%3 else tuple(min(255,v+36) for v in color)
+            d.rounded_rectangle((x,N*.5-h,x+4.5,N*.5+h),radius=2,fill=c)
+        d.line((26,N*.5,N-26,N*.5),fill=(208,225,248),width=2)
+        font=ImageFont.truetype("DejaVuSans-Bold.ttf",N//17)
+        d.text((N*.09,N*.84),"AUDIO",font=font,fill=(207,224,244))
     else:
-        im=source(seed%2).convert("RGB").resize((N,N),Image.Resampling.BICUBIC)
-        d=ImageDraw.Draw(im); cx=N*.45 if seed%2==0 else N*.57
-        label=name.lower()
-        if "blur" in label or "focus" in label or "dream" in label:
-            base=im.filter(ImageFilter.GaussianBlur(8));mask=Image.new("L",(N,N));ImageDraw.Draw(mask).ellipse((cx-N*.18,N*.14,cx+N*.18,N*.83),fill=255);im=Image.composite(im,base,mask.filter(ImageFilter.GaussianBlur(5)));d=ImageDraw.Draw(im)
-        if "spot" in label:
-            im=Image.blend(im,Image.new("RGB",(N,N),(4,2,14)),.48); d=ImageDraw.Draw(im);d.ellipse((cx-43,40,cx+43,165),outline=color,width=5)
-        for k in range(2 if "prism" in label or "glitch" in label else 1):
-            r=13+k*7;d.arc((cx-N*.18-r,N*.14-r,cx+N*.18+r,N*.68+r),50,310,fill=color,width=4)
-        for _ in range(12 if "ember" in label or "aurora" in label else 5):
-            px=rng.randrange(N);py=rng.randrange(N);d.ellipse((px,py,px+4,py+4),fill=color)
+        return photo_cover_source.body_art(root,SIZE,id,name)
     return im.convert("RGB").resize((SIZE,SIZE),Image.Resampling.LANCZOS)
 
 def score(im,base,other=None):
@@ -230,17 +230,16 @@ def main():
     signature=hashlib.sha256(Path(__file__).read_bytes()+(root/"src/crates/concat-effects/src/shader.rs").read_bytes()).digest()
     for mf in sorted((root/PACKAGES).glob("*/effect.toml")):
         cfg=tomllib.loads(mf.read_text());e=cfg["effect"];id=e["id"];kind=e["kind"];name=e["name"];mode="shader";error=None
-        fixture=(Path(photo_cover_source.__file__).read_bytes()+(root/photo_cover_source.PHOTO).read_bytes()) if photo_cover_source.selected(root,id) else b""
+        fixture=Path(photo_cover_source.__file__).read_bytes()+(root/photo_cover_source.PHOTO).read_bytes()
         key=hashlib.sha256(signature+fixture+mf.read_bytes()+b"".join(f.read_bytes() for f in sorted(mf.parent.glob("*.wgsl")))).hexdigest()
         cached=args.cache/key if args.cache else None
         if cached is not None and cached.with_suffix(".png").exists() and cached.with_suffix(".json").exists():
             im=Image.open(cached.with_suffix(".png")).convert("RGB");metric=json.loads(cached.with_suffix(".json").read_text())
             rendered.append((id,name,kind,im));metrics.append(metric);continue
-        if kind=="audio":im=illustration(id,name,kind);mode="audio-illustration"
+        if kind=="audio":im=illustration(id,name,kind,root);mode="audio-illustration"
         else:
             card=cfg.get("card",{})
-            if photo_cover_source.selected(root,id):base=photo_cover_source.photo(root,SIZE,0);other=photo_cover_source.photo(root,SIZE,1)
-            else:base=source(0,e.get("category")=="Text",card.get("screen"));other=source(1)
+            base=photo_cover_source.fixture(root,SIZE,0,id,e.get("category",""),card.get("screen"));other=photo_cover_source.fixture(root,SIZE,1,id,e.get("category",""))
             times=[card["progress"]] if kind=="transition" and "progress" in card else [card["moment"]] if kind!="transition" and "moment" in card else [.32,.50,.68] if kind=="transition" else [.08,.27,.61,1.2,3.45,3.72,3.92]
             try:
                 frames=renderer.render(mf.parent,cfg,base,other,times)
@@ -259,7 +258,7 @@ def main():
                         strength=score(cand,base,other if kind=="transition" else None)
                         if strength>delta:im,delta=cand,strength
             except Exception as exc:
-                error=str(exc);mode="fallback-illustration";im=illustration(id,name,kind);delta=0
+                error=str(exc);mode="fallback-illustration";im=illustration(id,name,kind,root);delta=0
                 print("FALLBACK",id,error.splitlines()[0],flush=True)
         rendered.append((id,name,kind,im));metric={"id":id,"name":name,"kind":kind,"mode":mode,**({"visual_delta":round(delta,3)} if kind!="audio" else {}),**({"error":error[:500]} if error else {})};metrics.append(metric)
         if cached is not None:
@@ -267,14 +266,14 @@ def main():
         if len(rendered)%20==0:print("Rendered",len(rendered),flush=True)
     body=(root/ANDROID/"java/io/github/artcraftandroid/capcraft/ui/editor/panels/BodyEffects.kt").read_text()
     for key,name in re.findall(r'BodyLook\("([^"]+)","?\s*"([^"]+)"\)',body):
-        id="body."+key;rendered.append((id,name,"body",illustration(id,name,"body")));metrics.append({"id":id,"name":name,"kind":"body","mode":"body-illustration"})
+        id="body."+key;rendered.append((id,name,"body",illustration(id,name,"body",root)));metrics.append({"id":id,"name":name,"kind":"body","mode":"body-illustration"})
     # Stable catalogue order, one bounded atlas page per 64 cards; no thousands of assets.
     rendered.sort(key=lambda r:r[0]);count=len(rendered);index={};pages=[];N=PAGE_COLS*PAGE_ROWS
     for page,at in enumerate(range(0,count,N)):
         atlas=Image.new("RGB",(PAGE_COLS*SIZE,PAGE_ROWS*SIZE),(18,15,25));filename=f"atlas_{page:02d}.webp"
         for k,(id,name,kind,im) in enumerate(rendered[at:at+N]):
             x=(k%PAGE_COLS)*SIZE;y=(k//PAGE_COLS)*SIZE;atlas.paste(im,(x,y));index[id]={"page":filename,"x":x,"y":y,"size":SIZE}
-        atlas.save(out/filename,"WEBP",quality=84,method=6);pages.append(filename)
+        atlas.save(out/filename,"WEBP",quality=78,method=6);pages.append(filename)
     for stale in out.glob("atlas_*.webp"):
         if stale.name not in pages:stale.unlink()
     (out/"index.json").write_text(json.dumps({"version":1,"tile_size":SIZE,"cards":index},sort_keys=True,separators=(",",":"))+"\n")

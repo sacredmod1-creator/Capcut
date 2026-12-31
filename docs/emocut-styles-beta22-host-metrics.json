@@ -1,0 +1,44 @@
+{
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "id": "capcraft.prismatic-fold-reveal",
+      "kind": "transition",
+      "parameter_mean_delta": 0.027484178841114044,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.star-shutter-reveal",
+      "kind": "transition",
+      "parameter_mean_delta": 0.09551058863600095,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.rosewood-editorial",
+      "kind": "filter",
+      "parameter_mean_delta": 0.029960345029830932,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.jade-matte-film",
+      "kind": "filter",
+      "parameter_mean_delta": 0.06468926253418128,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    }
+  ]
+}

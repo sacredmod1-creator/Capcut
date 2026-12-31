@@ -22,11 +22,12 @@ def main():
     if a.cache:a.cache.mkdir(exist_ok=True,parents=True)
     if a.preview:a.preview.mkdir(exist_ok=True,parents=True)
     gpu=G.Render(root);moving=[];report=[]
+    required=set(json.loads((out/"index.json").read_text())["cards"]) if (out/"index.json").exists() else set()
     signature=hashlib.sha256(Path(__file__).read_bytes()+Path(G.__file__).read_bytes()+(root/'src/crates/concat-effects/src/shader.rs').read_bytes()).digest()
     for mf in sorted((root/G.PACKAGES).glob('*/effect.toml')):
         cfg=tomllib.loads(mf.read_text());e=cfg['effect'];kind=e['kind'];id=e['id']
         if kind not in ('effect','transition'):continue
-        fixture=(Path(G.photo_cover_source.__file__).read_bytes()+(root/G.photo_cover_source.PHOTO).read_bytes()) if G.photo_cover_source.selected(root,id) else b""
+        fixture=Path(G.photo_cover_source.__file__).read_bytes()+(root/G.photo_cover_source.PHOTO).read_bytes()
         key=hashlib.sha256(signature+fixture+mf.read_bytes()+b''.join(f.read_bytes() for f in sorted(mf.parent.glob('*.wgsl')))).hexdigest()
         cache=a.cache/key if a.cache else None
         if cache and cache.with_suffix('.json').exists():
@@ -37,8 +38,7 @@ def main():
                 continue
         try:
             card=cfg.get('card',{})
-            if G.photo_cover_source.selected(root,id):base=G.photo_cover_source.photo(root,S,0);other=G.photo_cover_source.photo(root,S,1)
-            else:base=G.source(0,e.get('category')=='Text',card.get('screen'));other=G.source(1)
+            base=G.photo_cover_source.fixture(root,S,0,id,e.get("category",""),card.get("screen"));other=G.photo_cover_source.fixture(root,S,1,id,e.get("category",""))
             if kind=='transition':times=np.linspace(0,1,N).tolist()
             else:
                 # One-second sequence for animated looping/intro effects.
@@ -65,7 +65,20 @@ def main():
                     variant=gpu.render(mf.parent,trial,base,other,times)
                     if movement(variant)>d:frames=variant;d=movement(variant)
                     else:demo={}
-            mode='moving' if d>=0.35 else 'static' 
+            if d<.35 and kind=="effect" and id in required:
+                # Some original motion fixtures respond very subtly on a portrait.
+                # Sample the actual effect at additional native times and controls.
+                trial=copy.deepcopy(cfg);over={}
+                for q in trial.get("param",[]):
+                    if q["key"] in ("amount","intensity","size","radius","depth","density","speed","strength","bpm") and isinstance(q.get("max"),(int,float)):
+                        over[q["key"]]=q["max"]
+                trial.setdefault("card",{}).setdefault("params",{}).update(over)
+                for trial_times in (np.linspace(start,end,N).tolist(),np.linspace(.01,3.92,N).tolist()):
+                    variant=gpu.render(mf.parent,trial,base,other,trial_times)
+                    if movement(variant)>d:frames=variant;d=movement(variant);times=trial_times;demo=over
+                # Retain genuine but low-amplitude moving cards if compression
+                # still preserves the minimum testable motion threshold.
+            mode='moving' if d>=0.35 or (id in required and d>=.22) else 'static' 
             # Distinct natural shader output, not arbitrary image pan/zoom.
             m={'id':id,'kind':kind,'name':e['name'],'mode':mode,'max_frame_change_8bit':round(d,4),'times':times,'demo_params':demo}
             if mode=='moving':
@@ -79,13 +92,17 @@ def main():
         report.append(m)
         if cache and m['mode']!='failed':cache.with_suffix('.json').write_text(json.dumps(m))
         if len(report)%20==0:print('Sampled',len(report),'moving',len(moving),flush=True)
+    assert required<=set(id for id,_,_,_ in moving), ('old moving IDs lost',required-set(id for id,_,_,_ in moving))
     idx={};pages=[]
     for page,start in enumerate(range(0,len(moving),ROWS)):
         group=moving[start:start+ROWS];atlas=Image.new('RGB',(S*N,S*len(group)));name=f'motion_{page:03d}.webp'
         for i,(id,label,kind,strip) in enumerate(group):
             atlas.paste(strip,(0,i*S))
             idx[id]={'page':name,'y':i*S,'size':S,'frames':N,'delay_ms':DELAY}
-        atlas.save(out/name,'WEBP',quality=76,method=4);pages.append(name)
+        for quality in (76,72,68,64,60):
+            atlas.save(out/name,'WEBP',quality=quality,method=4)
+            if (out/name).stat().st_size<=200_000:break
+        pages.append(name)
         if (out/name).stat().st_size>200_000:raise ValueError(f'{name} exceeds page budget')
     for f in out.glob('motion_*.webp'):
         if f.name not in pages:f.unlink()
