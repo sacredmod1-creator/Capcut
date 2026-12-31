@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.beat-gold-curtain"
+name = "Beat Gold Curtain"
+version = 1
+kind = "effect"
+category = "Light"
+order = 160
+intensity = "amount"
+description = "A beat-local diagonal gold veil sweeps across the image and decays."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "bpm"
+label = "Beat tempo"
+type = "int"
+min = 40
+max = 180
+default = 108
+step = 1
+unit = "BPM"
+
+[[param]]
+key = "width"
+label = "Width"
+type = "int"
+min = 5
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = 0
+max = 360
+default = 35
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

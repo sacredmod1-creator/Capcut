@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.github.artcraftandroid.capcraft.core.RowKind
+import io.github.artcraftandroid.capcraft.ui.Palette
 import io.github.artcraftandroid.capcraft.engine.Threads
 import io.github.artcraftandroid.capcraft.ui.editor.EditorViewModel
 import kotlinx.coroutines.Dispatchers
@@ -33,17 +34,17 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val bg=Color(0xFF10101A)
-private val card=Color(0xFF242238)
-private val muted=Color(0xFFB6B5CB)
-private val accent=Color(0xFFD3BBFF)
+private val bg=Palette.Black
+private val card=Palette.Card
+private val muted=Palette.TextSecondary
+private val accent=Palette.Accent
 
 @Composable
 private fun RecipeCard(r:TemplateRecipe,source:String,onUse:()->Unit,onMore:()->Unit){
     val tones=when(r.category){
-        "Beat"->listOf(Color(0xFF4932A4),Color(0xFFAB386E))
-        "Cinematic"->listOf(Color(0xFF3D284A),Color(0xFFB26739))
-        else->listOf(Color(0xFF233D70),Color(0xFF7154AC))
+        "Beat"->listOf(Color(0xFF1A3B36),Color(0xFF2D6A5C))
+        "Cinematic"->listOf(Color(0xFF343A3B),Color(0xFF8E5837))
+        else->listOf(Color(0xFF294953),Color(0xFF386B78))
     }
     Surface(color=card,shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()){
         Column{
@@ -260,7 +261,7 @@ private fun RecipeEditor(initial:TemplateRecipe,onClose:()->Unit,onSave:(Templat
                 HorizontalDivider()
             }
             TextButton(enabled=shots.size<8,onClick={shots=shots+ShotStyle("none",50,120,"concat.dissolve",250)}){Text("+ Add shot")}
-            if(error.isNotBlank())Text(error,color=Color(0xFFFF76B9))
+            if(error.isNotBlank())Text(error,color=Palette.Danger)
         }
     },confirmButton={TextButton(onClick={
         runCatching{TemplateCodec.decode(TemplateCodec.encode(TemplateRecipe(title,author,description,category,shots)))}

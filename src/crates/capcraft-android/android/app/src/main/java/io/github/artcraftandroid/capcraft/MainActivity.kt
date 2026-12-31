@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -114,7 +113,7 @@ private fun App(shared: List<Uri>, consumeShared: () -> Unit) {
 
 @Composable
 private fun Loading() {
-    Box(Modifier.fillMaxSize().background(Color(0xFF100E20)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Palette.Black), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(painterResource(R.drawable.ic_emocut_mark), contentDescription = "EmoCut motion flash", modifier = Modifier.size(108.dp))
             Spacer(Modifier.height(12.dp))

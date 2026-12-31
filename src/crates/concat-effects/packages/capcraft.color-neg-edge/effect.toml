@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.color-neg-edge"
+name = "Color Neg Edge"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 160
+intensity = "amount"
+description = "Localized solar negative only around strong contours, with selectable edge color."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "size"
+label = "Size"
+type = "int"
+min = 5
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[[param]]
+key = "hue"
+label = "Hue"
+type = "int"
+min = 0
+max = 360
+default = 190
+step = 1
+unit = "deg"
+
+[wgsl]
+entry = "effect.wgsl"

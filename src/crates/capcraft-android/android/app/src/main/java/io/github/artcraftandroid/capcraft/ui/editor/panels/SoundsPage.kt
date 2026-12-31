@@ -426,7 +426,7 @@ private fun SoundRow(
                 Box(
                     Modifier.size(30.dp).clip(RoundedCornerShape(6.dp)).background(Palette.Accent).clickable(onClick = onUse),
                     contentAlignment = Alignment.Center,
-                ) { Glyph(LucideIcons.Plus, Color.White, size = 18.dp, description = "Use") }
+                ) { Glyph(LucideIcons.Plus, Palette.OnAccent, size = 18.dp, description = "Use") }
             }
         }
         if (playing) {

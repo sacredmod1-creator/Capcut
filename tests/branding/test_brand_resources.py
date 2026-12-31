@@ -62,7 +62,7 @@ class Brand(unittest.TestCase):
         self.assertEqual(modern["android:windowSplashScreenBackground"],"@color/emocut_launch_background")
         self.assertEqual(modern["android:windowSplashScreenIconBackgroundColor"],"@color/emocut_launch_background")
         for theme in (legacy,modern):self.assertEqual(theme["android:windowLightStatusBar"],"false")
-        self.assertEqual(parse("values/colors.xml").find("color").text,"#100E20")
+        self.assertEqual(parse("values/colors.xml").find("color").text,"#101214")
         self.assertNotIn("windowSplashScreenAnimationDuration",str(modern))
         text=(JAVA/"MainActivity.kt").read_text()
         self.assertIn("R.drawable.ic_emocut_mark",text)

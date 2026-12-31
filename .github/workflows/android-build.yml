@@ -26,6 +26,7 @@ jobs:
           python3 tests/effects/test_effect_covers.py
           python3 tests/effects/test_latest_styles.py
           python3 tests/branding/test_brand_resources.py
+          python3 tests/ui/test_graphite_ui.py
       - name: Community template codec and local HTTP registry
         run: bash scripts/test-templates-host.sh
   android:
@@ -135,6 +136,8 @@ jobs:
           unzip -l "$apk" | grep -F 'assets/licences/cloudflared-LICENSE.txt'
           unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/index.json'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/motion_000.webp'
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/studio-cert.txt"
           if [ "$STUDIO_STABLE" = "true" ]; then

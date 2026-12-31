@@ -402,7 +402,14 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                             Glyph(LucideIcons.AudioWaveform, Color(0xCCFFFFFF), size = 26.dp)
                         } }
                     } else {
-                        EffectCover(p.id) { PreviewTile(vm, p.id) }
+                        // Built-in missing artwork stays a static marker; don't enqueue
+                        // a render of the user's timeline on each grid scroll.
+                        EffectCover(p.id) {
+                            if (p.id.startsWith("user.")) PreviewTile(vm,p.id)
+                            else Box(Modifier.fillMaxSize().background(tileBrush(p.id)),contentAlignment=Alignment.Center) {
+                                Glyph(LucideIcons.Sparkles,Palette.Accent,size=26.dp)
+                            }
+                        }
                     }
                     if (p.id in kept) KeptMark()
                     if (adjustable) {
@@ -415,6 +422,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                             Text("Adjust", style = Type.Small.copy(color = Color.White, fontSize = 11.sp))
                         }
                     }
+                    if (kind == "effect") MotionPreviewBadge(p.id,p.name,Modifier.align(Alignment.BottomEnd).padding(3.dp)) { vm.stop() }
                 }
             }
         }

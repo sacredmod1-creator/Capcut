@@ -39,6 +39,24 @@ class Covers(unittest.TestCase):
         self.assertEqual(set(pages),{x["page"] for x in cards.values()})
         bytes_=sum((COVERS/p).stat().st_size for p in pages)
         self.assertLess(bytes_,2_000_000);print("Assets",len(pages),"pages,",bytes_,"bytes")
+    def test_motion_atlas_catalogue(self):
+        motion=ANDROID/"assets/effect_motion"
+        cards=json.loads((motion/"index.json").read_text())["cards"]
+        manifests={e["id"]:e["kind"] for e in (tomllib.loads(p.read_text())["effect"] for p in (ROOT/"src/crates/concat-effects/packages").glob("*/effect.toml"))}
+        self.assertTrue({i for i,k in manifests.items() if k=="transition"} <= set(cards))
+        pages={p.name:dimensions(p) for p in motion.glob("motion_*.webp")}
+        self.assertLessEqual(len(pages),32)
+        bounds=set()
+        for i,e in cards.items():
+            self.assertIn(manifests[i],("effect","transition"))
+            self.assertIn(e["page"],pages)
+            w,h=pages[e["page"]];n=e["size"];y=e["y"]
+            self.assertTrue(48<=n<=96 and 4<=e["frames"]<=12 and 80<=e["delay_ms"]<=250)
+            self.assertTrue(w==n*e["frames"] and 0<=y<=h-n and y%n==0)
+            key=(e["page"],y);self.assertNotIn(key,bounds);bounds.add(key)
+        self.assertEqual(set(pages),{e["page"] for e in cards.values()})
+        self.assertTrue(all((motion/p).stat().st_size<=200000 for p in pages))
+        print("Motion atlas",len(cards),"cards",len(pages),"pages")
     def test_native_picker_integration(self):
         for filename in ("Pickers.kt","PanelHost.kt","AudioEffects.kt","BodyEffects.kt"):
             self.assertIn("EffectCover(",(PANELS/filename).read_text())

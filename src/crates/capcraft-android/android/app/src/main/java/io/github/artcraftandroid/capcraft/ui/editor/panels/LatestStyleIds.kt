@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor.panels
 
-/** Original styles first available in EmoCut Studio beta.6. */
+/** Beta.7 video styles and most recent beta.6 filter/transition additions. */
 internal object LatestStyleIds {
     val ids = setOf(
-        "capcraft.analog-cream", "capcraft.anamorphic-bars", "capcraft.anamorphic-focus", "capcraft.angel-dust",
-        "capcraft.aurora-horizon", "capcraft.beat-card-snap", "capcraft.beat-color-stamp", "capcraft.beat-dolly",
-        "capcraft.beat-iris-vignette", "capcraft.beat-lens-squeeze", "capcraft.beat-neon-trace", "capcraft.beat-panels-punch",
-        "capcraft.beat-photo-stack", "capcraft.beat-snap-turn", "capcraft.beat-split-glass", "capcraft.beat-tilt-slam",
-        "capcraft.cafe-amber", "capcraft.cherry-blossom", "capcraft.corner-mosaic", "capcraft.cyanotype",
-        "capcraft.exposure-negative-cut", "capcraft.focus-pull-cut", "capcraft.frame-stack", "capcraft.graphite-sketch",
-        "capcraft.interlace-break", "capcraft.iris-silver", "capcraft.lantern-paper", "capcraft.lantern-sparks",
-        "capcraft.macro-loupe", "capcraft.moving-cloudlight", "capcraft.ocean-afterglow", "capcraft.ocean-foam",
-        "capcraft.orbit-gate-cut", "capcraft.oscilloscope", "capcraft.overlap-envelope", "capcraft.pastel-chalk",
-        "capcraft.petal-reveal-cut", "capcraft.pixel-sort-ribbons", "capcraft.radial-shutter", "capcraft.rainbow-sunburst",
-        "capcraft.rectilinear-dewarp", "capcraft.ruby-night", "capcraft.scanline-rush-cut", "capcraft.screen-tear",
-        "capcraft.sequin-rain", "capcraft.shutter-trail", "capcraft.signal-snow", "capcraft.sliced-mirror",
-        "capcraft.split-diopter", "capcraft.spring-leaf", "capcraft.stained-pigment", "capcraft.thermal-palette",
-        "capcraft.tilt-miniature", "capcraft.triad-triptych", "capcraft.velvet-plum", "capcraft.watercolor-wash",
-        "capcraft.white-orchid", "capcraft.woodcut-print",
+        "capcraft.analog-cream", "capcraft.barrel-edge-bloom", "capcraft.beat-card-snap", "capcraft.beat-echo-outline",
+        "capcraft.beat-gold-curtain", "capcraft.beat-mirror-crash", "capcraft.beat-neon-trace", "capcraft.beat-orbit-zoom",
+        "capcraft.beat-panels-punch", "capcraft.beat-photo-stack", "capcraft.beat-shard-burst", "capcraft.beat-split-glass",
+        "capcraft.beat-tilt-slam", "capcraft.beat-tunnel-pulse", "capcraft.bubble-lens", "capcraft.cafe-amber",
+        "capcraft.chromatic-shear", "capcraft.color-neg-edge", "capcraft.crt-bend", "capcraft.crumpled-paper",
+        "capcraft.cube-viewport", "capcraft.cylinder-roll", "capcraft.engraved-lines", "capcraft.exposure-negative-cut",
+        "capcraft.floating-diamond", "capcraft.floating-lotus", "capcraft.focus-pull-cut", "capcraft.folding-fan",
+        "capcraft.glowing-orbs", "capcraft.halation-ring", "capcraft.hex-bokeh", "capcraft.iris-silver",
+        "capcraft.light-vortex", "capcraft.lightning-field", "capcraft.liquid-metal", "capcraft.mirror-tube",
+        "capcraft.mosaic-stained-glass", "capcraft.moving-spark-curtain", "capcraft.night-vision-scope", "capcraft.ocean-afterglow",
+        "capcraft.orbit-gate-cut", "capcraft.overlap-envelope", "capcraft.petal-reveal-cut", "capcraft.petal-ribbon",
+        "capcraft.photo-contact-sheet", "capcraft.pointillist", "capcraft.polarized-glass", "capcraft.rain-window-rivulets",
+        "capcraft.raster-fold", "capcraft.receding-floor", "capcraft.ribbon-wrap", "capcraft.ruby-night",
+        "capcraft.scanline-rush-cut", "capcraft.selective-hue-pop", "capcraft.shooting-stars", "capcraft.signal-lock",
+        "capcraft.spring-leaf", "capcraft.streaking-star", "capcraft.sunbeam-dust", "capcraft.velvet-plum",
+        "capcraft.volumetric-fog-bands", "capcraft.white-orchid",
     )
 }

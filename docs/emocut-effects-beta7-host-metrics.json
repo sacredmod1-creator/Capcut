@@ -1,0 +1,654 @@
+{
+  "test": "host actual WGSL shaders",
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "effect": "capcraft.beat-orbit-zoom",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 12.9779,
+      "default_mean_pixel_change_8bit": 4.4491,
+      "temporal_change_8bit": 10.6495,
+      "parameter_response_8bit": {
+        "bpm": 13.9127,
+        "depth": 12.345,
+        "angle": 2.2049
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.beat-shard-burst",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 11.8446,
+      "default_mean_pixel_change_8bit": 8.3486,
+      "temporal_change_8bit": 10.5578,
+      "parameter_response_8bit": {
+        "bpm": 12.7629,
+        "shards": 8.5943,
+        "depth": 10.4699
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.beat-echo-outline",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.5965,
+      "default_mean_pixel_change_8bit": 1.5154,
+      "temporal_change_8bit": 4.1522,
+      "parameter_response_8bit": {
+        "bpm": 5.0327,
+        "depth": 2.9376,
+        "hue": 2.5431
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.beat-gold-curtain",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 16.667,
+      "default_mean_pixel_change_8bit": 8.8267,
+      "temporal_change_8bit": 25.1846,
+      "parameter_response_8bit": {
+        "bpm": 26.1604,
+        "width": 24.4977,
+        "angle": 18.5346
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.beat-mirror-crash",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 7.1789,
+      "default_mean_pixel_change_8bit": 3.3815,
+      "temporal_change_8bit": 6.8842,
+      "parameter_response_8bit": {
+        "bpm": 10.7973,
+        "depth": 1.2782,
+        "bands": 3.7554
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.beat-tunnel-pulse",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 15.8691,
+      "default_mean_pixel_change_8bit": 5.0347,
+      "temporal_change_8bit": 12.7221,
+      "parameter_response_8bit": {
+        "bpm": 16.8691,
+        "depth": 1.3124,
+        "inset": 10.9132
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.ribbon-wrap",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 18.6803,
+      "default_mean_pixel_change_8bit": 12.9459,
+      "temporal_change_8bit": 11.5675,
+      "parameter_response_8bit": {
+        "speed": 21.3263,
+        "depth": 24.9977,
+        "angle": 23.566
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.cylinder-roll",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 6.4743,
+      "default_mean_pixel_change_8bit": 3.9778,
+      "temporal_change_8bit": 1.3523,
+      "parameter_response_8bit": {
+        "speed": 2.5796,
+        "depth": 8.7233,
+        "angle": 6.4636
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.cube-viewport",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 25.7467,
+      "default_mean_pixel_change_8bit": 12.6706,
+      "temporal_change_8bit": 13.7892,
+      "parameter_response_8bit": {
+        "speed": 11.3051,
+        "depth": 7.3939,
+        "angle": 19.0933
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.floating-diamond",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 25.9376,
+      "default_mean_pixel_change_8bit": 12.9869,
+      "temporal_change_8bit": 5.6452,
+      "parameter_response_8bit": {
+        "speed": 10.4261,
+        "size": 16.9936,
+        "hue": 13.0485
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.folding-fan",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 18.0418,
+      "default_mean_pixel_change_8bit": 12.6551,
+      "temporal_change_8bit": 6.7007,
+      "parameter_response_8bit": {
+        "speed": 8.2229,
+        "pleats": 16.399,
+        "depth": 25.594
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.receding-floor",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 21.2426,
+      "default_mean_pixel_change_8bit": 10.8175,
+      "temporal_change_8bit": 10.0439,
+      "parameter_response_8bit": {
+        "speed": 17.2921,
+        "depth": 10.2429,
+        "width": 1.5287
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.photo-contact-sheet",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 46.5299,
+      "default_mean_pixel_change_8bit": 23.2813,
+      "temporal_change_8bit": 42.8479,
+      "parameter_response_8bit": {
+        "speed": 41.9463,
+        "columns": 40.9831,
+        "width": 19.7708
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.halation-ring",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 1.4666,
+      "default_mean_pixel_change_8bit": 0.7329,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 2.0119,
+        "threshold": 0.6981,
+        "depth": 2.4311
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.streaking-star",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 8.9715,
+      "default_mean_pixel_change_8bit": 4.954,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 6.3451,
+        "angle": 2.68,
+        "depth": 13.0204
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.hex-bokeh",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 0.7256,
+      "default_mean_pixel_change_8bit": 0.4171,
+      "temporal_change_8bit": 0.4477,
+      "parameter_response_8bit": {
+        "speed": 0.7996,
+        "size": 1.6976,
+        "density": 1.2231
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.light-vortex",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 7.2609,
+      "default_mean_pixel_change_8bit": 3.7168,
+      "temporal_change_8bit": 14.2524,
+      "parameter_response_8bit": {
+        "speed": 14.1958,
+        "width": 10.5242,
+        "hue": 7.067
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.polarized-glass",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 26.0605,
+      "default_mean_pixel_change_8bit": 13.179,
+      "temporal_change_8bit": 10.4903,
+      "parameter_response_8bit": {
+        "speed": 24.8752,
+        "angle": 23.5207,
+        "hue": 32.244
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.barrel-edge-bloom",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 15.3127,
+      "default_mean_pixel_change_8bit": 9.9834,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "depth": 14.9639,
+        "width": 1.7301,
+        "hue": 11.8333
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.mirror-tube",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 16.7798,
+      "default_mean_pixel_change_8bit": 5.5562,
+      "temporal_change_8bit": 19.4193,
+      "parameter_response_8bit": {
+        "speed": 23.5006,
+        "size": 28.0255,
+        "angle": 20.2025
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.selective-hue-pop",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 8.0484,
+      "default_mean_pixel_change_8bit": 4.0461,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "hue": 12.9439,
+        "width": 12.0011,
+        "saturation": 4.7895
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.color-neg-edge",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 14.4875,
+      "default_mean_pixel_change_8bit": 7.3289,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 18.673,
+        "depth": 16.4786,
+        "hue": 2.8133
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.pointillist",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 88.0564,
+      "default_mean_pixel_change_8bit": 44.1213,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 37.7117,
+        "depth": 30.3795,
+        "paper": 10.1725
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.mosaic-stained-glass",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 16.7552,
+      "default_mean_pixel_change_8bit": 8.3725,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 23.1241,
+        "depth": 10.6738,
+        "angle": 20.8539
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.crumpled-paper",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.6552,
+      "default_mean_pixel_change_8bit": 1.8934,
+      "temporal_change_8bit": 0.647,
+      "parameter_response_8bit": {
+        "speed": 1.3713,
+        "size": 5.7731,
+        "depth": 2.3032
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.engraved-lines",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 39.9129,
+      "default_mean_pixel_change_8bit": 19.9758,
+      "temporal_change_8bit": 0.0,
+      "parameter_response_8bit": {
+        "size": 23.4177,
+        "angle": 23.1531,
+        "depth": 51.2748
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.liquid-metal",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 65.5394,
+      "default_mean_pixel_change_8bit": 32.7801,
+      "temporal_change_8bit": 22.6744,
+      "parameter_response_8bit": {
+        "speed": 53.9991,
+        "depth": 5.7544,
+        "hue": 33.0879
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.crt-bend",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 18.41,
+      "default_mean_pixel_change_8bit": 7.0776,
+      "temporal_change_8bit": 4.8614,
+      "parameter_response_8bit": {
+        "speed": 4.8313,
+        "depth": 19.1715,
+        "width": 3.7189
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.raster-fold",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 6.5954,
+      "default_mean_pixel_change_8bit": 4.0091,
+      "temporal_change_8bit": 2.4976,
+      "parameter_response_8bit": {
+        "speed": 3.9676,
+        "depth": 3.9758,
+        "rows": 6.7295
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.chromatic-shear",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 7.9771,
+      "default_mean_pixel_change_8bit": 2.8821,
+      "temporal_change_8bit": 6.0746,
+      "parameter_response_8bit": {
+        "speed": 9.5282,
+        "angle": 8.7884,
+        "depth": 10.6029
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.signal-lock",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 9.4344,
+      "default_mean_pixel_change_8bit": 6.4903,
+      "temporal_change_8bit": 12.9732,
+      "parameter_response_8bit": {
+        "speed": 10.9582,
+        "depth": 9.2059,
+        "width": 5.3304
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.night-vision-scope",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 30.6337,
+      "default_mean_pixel_change_8bit": 15.3135,
+      "temporal_change_8bit": 2.9011,
+      "parameter_response_8bit": {
+        "speed": 2.9065,
+        "size": 2.8769,
+        "depth": 3.6082
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.shooting-stars",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.9295,
+      "default_mean_pixel_change_8bit": 2.1075,
+      "temporal_change_8bit": 7.4477,
+      "parameter_response_8bit": {
+        "speed": 6.679,
+        "angle": 7.1176,
+        "size": 5.9041
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.lightning-field",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 9.3578,
+      "default_mean_pixel_change_8bit": 4.8411,
+      "temporal_change_8bit": 11.7924,
+      "parameter_response_8bit": {
+        "speed": 14.2348,
+        "width": 13.5171,
+        "hue": 5.9694
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.bubble-lens",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 2.479,
+      "default_mean_pixel_change_8bit": 1.2024,
+      "temporal_change_8bit": 4.6871,
+      "parameter_response_8bit": {
+        "speed": 4.858,
+        "size": 6.7077,
+        "density": 5.067
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.petal-ribbon",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 1.5368,
+      "default_mean_pixel_change_8bit": 0.7685,
+      "temporal_change_8bit": 3.059,
+      "parameter_response_8bit": {
+        "speed": 2.9967,
+        "size": 3.8904,
+        "hue": 1.571
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.rain-window-rivulets",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 2.8395,
+      "default_mean_pixel_change_8bit": 1.3272,
+      "temporal_change_8bit": 5.0375,
+      "parameter_response_8bit": {
+        "speed": 4.9986,
+        "size": 6.9858,
+        "density": 5.6372
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.floating-lotus",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 3.1889,
+      "default_mean_pixel_change_8bit": 1.5947,
+      "temporal_change_8bit": 4.6456,
+      "parameter_response_8bit": {
+        "speed": 6.1614,
+        "size": 7.7364,
+        "density": 6.7159
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.glowing-orbs",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 5.4122,
+      "default_mean_pixel_change_8bit": 2.7256,
+      "temporal_change_8bit": 6.1969,
+      "parameter_response_8bit": {
+        "speed": 9.1087,
+        "size": 10.4755,
+        "hue": 4.4573
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.sunbeam-dust",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 6.7291,
+      "default_mean_pixel_change_8bit": 3.4229,
+      "temporal_change_8bit": 0.7734,
+      "parameter_response_8bit": {
+        "speed": 0.77,
+        "angle": 7.155,
+        "density": 0.759
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.moving-spark-curtain",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 0.1712,
+      "default_mean_pixel_change_8bit": 0.0864,
+      "temporal_change_8bit": 0.309,
+      "parameter_response_8bit": {
+        "speed": 0.2815,
+        "size": 0.4694,
+        "density": 0.2829
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    },
+    {
+      "effect": "capcraft.volumetric-fog-bands",
+      "zero_intensity_max_error_8bit": 0,
+      "mean_pixel_change_8bit": 17.8471,
+      "default_mean_pixel_change_8bit": 8.924,
+      "temporal_change_8bit": 3.2243,
+      "parameter_response_8bit": {
+        "speed": 8.0477,
+        "width": 20.2407,
+        "hue": 12.0542
+      },
+      "landscape_float_finite": true,
+      "opaque_alpha_preserved": true,
+      "rgba16f_fixture_probes": 5
+    }
+  ],
+  "closest_preview_pair": {
+    "mean_pixel_difference_8bit": 1.174965262413025,
+    "names": [
+      "Hex Bokeh",
+      "Moving Spark Curtain"
+    ]
+  }
+}

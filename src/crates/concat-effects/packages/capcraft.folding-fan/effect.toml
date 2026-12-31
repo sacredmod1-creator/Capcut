@@ -1,0 +1,54 @@
+format = 2
+# Independently authored original EmoCut extension, AGPL-3.0-or-later.
+[effect]
+id = "capcraft.folding-fan"
+name = "Folding Fan"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 160
+intensity = "amount"
+description = "Perspective-like accordion fan pleats that rotate and narrow in rhythm."
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 0
+max = 100
+default = 50
+step = 1
+unit = "%"
+
+[[param]]
+key = "pleats"
+label = "Pleats"
+type = "int"
+min = 3
+max = 12
+default = 7
+step = 1
+unit = ""
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 0
+max = 100
+default = 60
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"
