@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.rose-leak-dissolve"
+name = "Rose Light Leak Cut"
+version = 1
+kind = "transition"
+category = "Light"
+order = 291
+description = "Dissolve under a slow warm light-leak wash."
+
+[[param]]
+key = "detail"
+label = "Detail"
+type = "int"
+min = 0
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

@@ -120,6 +120,32 @@ fn looks(kind: &str) -> Option<(Vec<Value>, Vec<Value>)> {
             vec![json!({"id": "capcraft.focus-band", "params": {"amount": 64, "center": 50, "width": 25, "angle": 0}})],
             Vec::new(),
         ),
+        // These looks reuse the existing automatic person cutout lane. They
+        // are not face tracking and must never be used as privacy guarantees.
+        "subjectgaussian" => (
+            vec![json!({"id": "concat.adjust", "params": {"exposure": -0.25}})],
+            vec![json!({"id": "concat.gaussian-blur", "params": {"radius": 24}})],
+        ),
+        "subjectmosaic" => (
+            vec![json!({"id": "concat.adjust", "params": {"exposure": -0.35}})],
+            vec![json!({"id": "capcraft.subject-mosaic-grid", "params": {"amount": 100, "speed": 75, "depth": 90}})],
+        ),
+        "phantomsilhouette" => (
+            vec![json!({"id": "concat.adjust", "params": {"exposure": -1.05, "saturation": -38}})],
+            vec![
+                json!({"id": "concat.silver", "params": {}}),
+                json!({"id": "capcraft.outline", "params": {"width": 14, "strength": 90, "hue": 202}}),
+            ],
+        ),
+        "backgroundswing" => (
+            vec![
+                // Blur the underlying picture first to reduce duplicate edges
+                // left by the original subject when the background swings.
+                json!({"id": "concat.gaussian-blur", "params": {"radius": 14}}),
+                json!({"id": "capcraft.background-swing-plane", "params": {"amount": 82, "speed": 75, "depth": 66}}),
+            ],
+            Vec::new(),
+        ),
         _ => return None,
     })
 }
@@ -331,11 +357,24 @@ mod tests {
         for kind in [
             "blur", "pop", "spot", "neon", "aura", "lines", "dream", "trippy", "glitch", "comic",
             "emberglow", "velvetlight", "auroraperson", "velocityhero", "prismglass", "focusstory",
+            "subjectgaussian", "subjectmosaic", "phantomsilhouette", "backgroundswing",
         ] {
             let (under, _) = looks(kind).expect("a look");
             assert!(!under.is_empty(), "{kind}");
         }
         assert!(looks("").is_none());
+    }
+
+    #[test]
+    fn new_body_looks_keep_subject_and_background_separate() {
+        for kind in ["subjectgaussian", "subjectmosaic", "phantomsilhouette"] {
+            let (under, person) = looks(kind).expect("body look");
+            assert!(!under.is_empty() && !person.is_empty(), "{kind}");
+        }
+        let (under, person) = looks("backgroundswing").expect("body look");
+        assert_eq!(under[0]["id"], "concat.gaussian-blur");
+        assert_eq!(under[1]["id"], "capcraft.background-swing-plane");
+        assert!(person.is_empty());
     }
 
     #[test]

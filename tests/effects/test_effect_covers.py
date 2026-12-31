@@ -30,7 +30,7 @@ class Covers(unittest.TestCase):
     def test_atlas_bounds_unique_and_compact(self):
         index=json.loads((COVERS/"index.json").read_text());size=index["tile_size"];cards=index["cards"]
         pages={p.name:dimensions(p) for p in COVERS.glob("atlas_*.webp")}
-        self.assertLessEqual(len(pages),8);rects=set()
+        self.assertEqual(len(pages),(len(cards)+63)//64);self.assertLessEqual(len(pages),16);rects=set()
         for id,c in cards.items():
             self.assertIn(c["page"],pages);self.assertEqual(c["size"],size)
             w,h=pages[c["page"]];self.assertEqual((w,h),(size*8,size*8));x,y=c["x"],c["y"]

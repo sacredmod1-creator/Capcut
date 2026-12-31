@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor.panels
 
-/** Beta.13 new video styles and previous recent styles. */
+/** Beta.15 reference-inspired styles and previous additions. */
 internal object LatestStyleIds {
     val ids = setOf(
+        "capcraft.diamond-zoom", "capcraft.negative-pixels", "capcraft.negative-pulse", "capcraft.negative-chromatic-echo",
+        "capcraft.solar-spectrum", "capcraft.cross-split", "capcraft.cross-split-mirror", "capcraft.parallax-card-zoom",
+        "capcraft.velocity-bend", "capcraft.velocity-whip-smear", "capcraft.shutter-vector-blur", "capcraft.shake-impact-recoil",
+        "capcraft.shake-side-wobble", "capcraft.tracking-rgb-separation", "capcraft.vhs-head-switch", "capcraft.vhs-color-bleed",
+        "capcraft.glitch-checker-collapse", "capcraft.glitch-analog-latch", "capcraft.neon-edge-spectrum", "capcraft.neon-outline-pulse",
+        "capcraft.background-swing-plane", "capcraft.subject-mosaic-grid", "capcraft.prism-dolly", "capcraft.dual-axis-punch",
+        "capcraft.zoom-prism-diamond", "capcraft.soft-glare-sweep", "capcraft.rose-light-leak", "capcraft.highlight-halo-roll",
+        "capcraft.echo-negative-ring", "capcraft.adaptive-contrast-breathe", "capcraft.teal-orange-soft", "capcraft.vintage-faded-print",
+        "capcraft.silver-noir-crisp", "capcraft.monochrome-infrared", "capcraft.cinematic-highlight-shoulder", "capcraft.red-hue-isolation",
+        "capcraft.blue-hue-isolation", "capcraft.gold-hue-isolation", "capcraft.diamond-zoom-cut", "capcraft.cross-split-cut",
+        "capcraft.glare-band-cut", "capcraft.rose-leak-dissolve", "capcraft.whip-motion-blur-cut", "capcraft.slow-negative-dissolve",
+        "capcraft.rgb-prism-cut", "capcraft.solar-luma-cut",
         "capcraft.velocity-tilt", "capcraft.elastic-punch", "capcraft.pendulum-lens", "capcraft.step-panels",
         "capcraft.spiral-zoom", "capcraft.perspective-bounce", "capcraft.rubber-frame", "capcraft.accordion-bend",
         "capcraft.diamond-warp", "capcraft.ripple-fold", "capcraft.liquid-swirl", "capcraft.glass-bricks",

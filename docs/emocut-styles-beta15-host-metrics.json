@@ -1,0 +1,128 @@
+{
+  "adapter": {
+    "vendor": "",
+    "architecture": "",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "description": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "stackgroup_min_size": 4,
+    "stackgroup_max_size": 128,
+    "vendor_id": 65541,
+    "device_id": 0,
+    "adapter_type": "CPU",
+    "backend_type": "OpenGL"
+  },
+  "packages": [
+    {
+      "id": "capcraft.diamond-zoom-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.12532979366679986,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.cross-split-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.021284152840574583,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.glare-band-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.10242436185479165,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.rose-leak-dissolve",
+      "kind": "transition",
+      "parameter_mean_delta": 0.08738780170679092,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.whip-motion-blur-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.0349456287920475,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.slow-negative-dissolve",
+      "kind": "transition",
+      "parameter_mean_delta": 0.34332298109928766,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.rgb-prism-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.053380636175473534,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.solar-luma-cut",
+      "kind": "transition",
+      "parameter_mean_delta": 0.03553082033991814,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.teal-orange-soft",
+      "kind": "filter",
+      "parameter_mean_delta": 0.03638468814703325,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.vintage-faded-print",
+      "kind": "filter",
+      "parameter_mean_delta": 0.054957515820860864,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.silver-noir-crisp",
+      "kind": "filter",
+      "parameter_mean_delta": 0.08697402360538642,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.monochrome-infrared",
+      "kind": "filter",
+      "parameter_mean_delta": 0.09815722920776655,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.cinematic-highlight-shoulder",
+      "kind": "filter",
+      "parameter_mean_delta": 0.026709340037001917,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.red-hue-isolation",
+      "kind": "filter",
+      "parameter_mean_delta": 0.020524693553646407,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.blue-hue-isolation",
+      "kind": "filter",
+      "parameter_mean_delta": 0.06831433936953545,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    },
+    {
+      "id": "capcraft.gold-hue-isolation",
+      "kind": "filter",
+      "parameter_mean_delta": 0.049311790292461716,
+      "endpoint_or_zero_amount_identity": true,
+      "fixture_probes": 3
+    }
+  ]
+}

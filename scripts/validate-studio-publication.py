@@ -34,7 +34,7 @@ if a.previous_tag:
 if a.apk:
     f=pathlib.Path(a.apk); assert f.stat().st_size==m['size']
     with f.open('rb') as stream: assert hashlib.file_digest(stream,'sha256').hexdigest()==m['sha256']
-    s=pathlib.Path(a.signers).read_text(); certs=re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})',s); assert [c.lower() for c in certs]==[CERT],"unexpected APK signer"
+    s=pathlib.Path(a.signers).read_text(); certs=re.findall(r'(?mi)^.*certificate SHA-256 digest:\s*([a-f0-9]{64})\s*$',s); assert certs and {c.lower() for c in certs}=={CERT},"unexpected APK signer"
     b=pathlib.Path(a.badging).read_text()
     assert f"package: name='{PACKAGE}' versionCode='{code}' versionName='{v}'" in b
     assert "native-code: 'arm64-v8a'" in b

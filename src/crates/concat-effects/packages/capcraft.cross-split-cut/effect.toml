@@ -1,0 +1,25 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.cross-split-cut"
+name = "Cross Split Reveal"
+version = 1
+kind = "transition"
+category = "Wipe"
+order = 289
+description = "Four old quadrants slide outward from central cross."
+
+[[param]]
+key = "detail"
+label = "Detail"
+type = "int"
+min = 0
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "fade"
+fallback = "cross-fade"

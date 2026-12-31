@@ -61,6 +61,10 @@ private val LOOKS = listOf(
     BodyLook("velocityhero", "Velocity hero"),
     BodyLook("prismglass", "Prism glass"),
     BodyLook("focusstory", "Focus story"),
+    BodyLook("subjectgaussian", "Gaussian body blur"),
+    BodyLook("subjectmosaic", "Body mosaic"),
+    BodyLook("phantomsilhouette", "Phantom silhouette"),
+    BodyLook("backgroundswing", "Background swing"),
 )
 
 /**
