@@ -65,7 +65,15 @@ try:
             assert page.locator('#legal').get_attribute('open') is not None
             assert 'corresponding source' in page.locator('#legal').inner_text().lower()
             assert 'github release host' in page.locator('#legal').inner_text().lower()
-            page.locator('#legal summary').click()
+            assert page.locator('#legal > summary').inner_text() == 'EmoCut License'
+            assert 'capcraft' not in page.locator('#legal').inner_text().lower()
+            assert page.locator('#legal a[href$="/EMOCUT_LICENSE.md"]').is_visible()
+            page.locator('#legal .software-notices > summary').click()
+            assert page.locator('#legal a[href$="/NOTICE"]').is_visible()
+            assert page.locator('#legal a[href$="/THIRD_PARTY_NOTICES.md"]').is_visible()
+            assert 'capcraft android and concat' in page.locator('#legal .software-notices').inner_text().lower()
+            page.locator('#legal .software-notices > summary').click()
+            page.locator('#legal > summary').click()
             page.locator('#release-details details summary').click()
             assert len(page.locator('#file-hash').inner_text())==64
             page.locator('#release-details details summary').click()

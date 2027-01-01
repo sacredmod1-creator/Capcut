@@ -166,6 +166,12 @@ jobs:
           unzip -l "$apk" | grep -F 'lib/arm64-v8a/libemocut_tunnel.so'
           unzip -l "$apk" | grep -F 'assets/licences/cloudflared-LICENSE.txt'
           unzip -l "$apk" | grep -F 'assets/licences/EMOCUT_LICENSE.md'
+          # Check contents as well as filenames: required original legal text must survive packaging byte-for-byte.
+          cmp LICENSE <(unzip -p "$apk" assets/licences/LICENSE.txt)
+          cmp NOTICE <(unzip -p "$apk" assets/licences/PROJECT_NOTICE.txt)
+          cmp THIRD_PARTY_NOTICES.md <(unzip -p "$apk" assets/licences/THIRD_PARTY_NOTICES.md)
+          cmp src/crates/capcraft-android/NOTICE.md <(unzip -p "$apk" assets/licences/NOTICE.md)
+          cmp EMOCUT_LICENSE.md <(unzip -p "$apk" assets/licences/EMOCUT_LICENSE.md)
           unzip -l "$apk" | grep -F 'assets/licences/PORTRAIT_EFFECT_COVER_CREDITS.md'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_09.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_028.webp'

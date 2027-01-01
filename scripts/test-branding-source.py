@@ -24,8 +24,11 @@ home=(JAVA/"ui/home/HomeScreen.kt").read_text()
 assert 'SettingRow(stringResource(R.string.about_title), null, onAbout)' in home
 assert 'Page(stringResource(R.string.about_title), onBack' in home
 assert 'Text(stringResource(R.string.app_name)' in home
-assert '"NOTICE.md" to "CapCraft and Concat"' in home
-assert 'Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors.' in home
+assert 'Text("EmoCut License")' in home
+assert '"PROJECT_NOTICE.txt" to "Upstream copyright notices"' in home
+assert '"NOTICE.md" to "Android software notices"' in home
+assert 'Text("Included software notices"' in home
+assert 'Page(if (showingNotices) "Software notices" else "EmoCut License"' in home
 assert 'Corresponding source (AGPL)' in home
 assert 'fun newProjectName' in home and 'SimpleDateFormat("MMdd", Locale.US)' in home
 entry=(JAVA/"MainActivity.kt").read_text()

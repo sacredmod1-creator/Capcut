@@ -270,13 +270,20 @@ private class Layout(
      * The transition buttons at the main track's cuts: the clip after each cut. A selected clip's
      * handles cover the cuts at its ends, so those have none.
      */
-    fun transitionButtons(selected: String?): List<Pair<Rect, ClipView>> {
+    fun transitionButtons(selected: String?, visibleOnly: Boolean = false): List<Pair<Rect, ClipView>> {
         val main = rows.firstOrNull() ?: return emptyList()
         val s = 20 * dp
         val cy = mainTop - vScroll + mainH / 2
-        return main.clips.zipWithNext().filter { (prev, next) -> prev.id != selected && next.id != selected }.map { (_, next) ->
-            val cx = x(next.startUs)
-            Rect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2) to next
+        if (visibleOnly && (cy + s / 2 < rulerH + 2 * dp || cy - s / 2 > height)) return emptyList()
+        // Avoid building lists of every adjacent pair and every offscreen cut on each draw.
+        return buildList {
+            for (i in 1 until main.clips.size) {
+                val next = main.clips[i]
+                if (next.id == selected || main.clips[i - 1].id == selected) continue
+                val cx = x(next.startUs)
+                if (visibleOnly && (cx + s / 2 < 0 || cx - s / 2 > width)) continue
+                add(Rect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2) to next)
+            }
         }
     }
 
@@ -318,7 +325,6 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
     /** A clip picked up by a long press. */
     var drag by remember { mutableStateOf<Drag?>(null) }
     val haptics = LocalHapticFeedback.current
-    val thumbsVersion = Thumbs.version.intValue
 
     val mainPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { uris ->
         if (uris.isNotEmpty()) vm.addToMain(uris)
@@ -348,6 +354,12 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
     }
     // a gesture reads the rows as they are now: a press that selects a clip opens its kind mid-gesture
     val currentRows = rememberUpdatedState(rows)
+    // Draw order changes when selection or the project changes, not on every playhead frame.
+    val selectedId = vm.selected
+    val drawRows = remember(rows, selectedId) {
+        if (selectedId == null) rows.map { it.clips }
+        else rows.map { row -> row.clips.sortedBy { it.id == selectedId } }
+    }
 
     Box(modifier) {
         Canvas(
@@ -549,7 +561,8 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                     }
                 },
         ) {
-            @Suppress("UNUSED_EXPRESSION") thumbsVersion
+            // A decoded thumbnail invalidates only the Canvas draw, not timeline composition.
+            @Suppress("UNUSED_EXPRESSION") Thumbs.version.intValue
             val pxPerUs = Track.DP_PER_SECOND * dp * zoom / 1_000_000f
             val layout = Layout(size.width, size.height, dp, vm.playhead, pxPerUs, vScroll.coerceAtMost(Float.MAX_VALUE), rows, openKinds(vm))
             drawRect(Palette.Timeline)
@@ -567,12 +580,17 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                     rows.forEachIndexed { index, row ->
                         if (index == 0 || row.kind == RowKind.OVERLAY) return@forEachIndexed
                         val top = layout.rowTop(index)
+                        if (top > size.height || top + layout.rowHeight(index) < layout.rulerH) return@forEachIndexed
                         drawRect(Palette.HintRow, Offset(layout.x(0), top), Size(size.width - layout.x(0), layout.rowHeight(index)))
                     }
                 }
                 rows.forEachIndexed { index, row ->
+                    // Offscreen lanes cannot contribute to the clipped Canvas. Dragged clips are
+                    // drawn separately below, even when their original lane is offscreen.
+                    val top = layout.rowTop(index)
+                    if (top - 8 * dp > size.height || top + layout.rowHeight(index) + 8 * dp < layout.rulerH + 2 * dp) return@forEachIndexed
                     // the selected clip last, so its handles lie over its neighbours
-                    row.clips.sortedBy { it.id == vm.selected }.forEach { clip ->
+                    drawRows[index].forEach { clip ->
                         var r = layout.clipRect(index, clip)
                         val t = trim
                         if (t != null && t.first == clip.id) {
@@ -603,8 +621,7 @@ fun Timeline(vm: EditorViewModel, modifier: Modifier) {
                     }
                 }
                 // transitions between main-track clips
-                layout.transitionButtons(vm.selected).forEach { (r, next) ->
-                    if (r.right < 0 || r.left > size.width) return@forEach
+                layout.transitionButtons(vm.selected, visibleOnly = true).forEach { (r, next) ->
                     val has = next.transitionId.isNotEmpty()
                     drawRoundRect(if (has) Palette.Accent else Palette.CardPressed, r.topLeft, r.size, CornerRadius(5 * dp))
                     if (has) {
@@ -1066,17 +1083,20 @@ private fun DrawScope.drawLabel(
 /** A clip's pictures: square tiles from a filmstrip of its stretch of the file. */
 private fun DrawScope.drawFrames(clip: ClipView, r: Rect, layout: Layout) {
     val tile = r.height
-    if (r.width <= 0f) return
+    if (r.width <= 0f || !r.width.isFinite() || tile <= 0f || !tile.isFinite()) return
+    val needed = ceil(r.width / tile).toInt().coerceAtLeast(1)
+    val visibleTiles = visibleTileIndices(r.left, tile, needed, layout.width)
+    if (visibleTiles.isEmpty()) return
     if (clip.kind == "image") {
         val pic = Thumbs.still(clip.path, 0, (tile * 1.2f).roundToInt()) ?: return
-        var x = r.left
-        while (x < r.right) {
-            if (x + tile > 0 && x < layout.width) drawCropped(pic, Rect(x, r.top, x + tile, r.bottom))
-            x += tile
+        // Index directly into the visible window: a long still at maximum zoom used to
+        // walk all preceding tiles, including thousands outside the display.
+        for (i in visibleTiles) {
+            val x = r.left + i * tile
+            if (x < r.right && x + tile > 0 && x < layout.width) drawCropped(pic, Rect(x, r.top, x + tile, r.bottom))
         }
         return
     }
-    val needed = ceil(r.width / tile).toInt().coerceAtLeast(1)
     // quantised so zooming does not ask for a new strip every frame
     val count = when {
         needed <= 4 -> needed
@@ -1090,9 +1110,8 @@ private fun DrawScope.drawFrames(clip: ClipView, r: Rect, layout: Layout) {
     val strip = Thumbs.strip(clip.path, from, to, count, (tile * 0.8f).roundToInt().coerceAtLeast(16)) ?: return
     val frameW = strip.width.toFloat() / count
     val img = strip.asImageBitmap()
-    for (i in 0 until needed) {
+    for (i in visibleTiles) {
         val x = r.left + i * tile
-        if (x + tile < 0 || x > layout.width) continue
         val src = min(count - 1, (i.toLong() * count / needed).toInt())
         val srcW = min(frameW, strip.height.toFloat())
         val srcX = src * frameW + (frameW - srcW) / 2
@@ -1114,11 +1133,12 @@ private fun DrawScope.drawWave(vm: EditorViewModel, clip: ClipView, r: Rect, lay
     val from = clip.sourceStartUs
     val to = clip.sourceStartUs + (clip.durationUs * clip.speed).toLong()
     val wave = Thumbs.wave(clip.path, vm.path, from, to, quant) ?: return
+    if (wave.isEmpty()) return
     val w = r.width / wave.size
     val mid = r.top + r.height / 2
-    for (i in wave.indices) {
+    for (i in visibleTileIndices(r.left, w, wave.size, layout.width)) {
         val x = r.left + i * w
-        if (x < -w || x > layout.width) continue
+        if (x < -w) continue
         val h = (wave[i] * (r.height - 6 * dp) * (clip.volume.toFloat().coerceIn(0f, 2f) / 2f + 0.5f)).coerceAtLeast(1 * dp)
         drawRect(Palette.AudioWave, Offset(x, mid - h / 2), Size(max(1f, w * 0.6f), h))
     }
