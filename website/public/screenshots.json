@@ -1,5 +1,10 @@
 [
   {
+    "file": "/assets/screenshots/prism-gyroscope-android.webp",
+    "caption": "Prism Gyroscope exact effect search and actual cover • Android x86 emulator",
+    "version": "1.0.6"
+  },
+  {
     "file": "/assets/screenshots/emocut-license-android.webp",
     "caption": "EmoCut License without a raw repository URL; source and notices remain accessible • actual Android x86 emulator",
     "version": "1.0.5"
