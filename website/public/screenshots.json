@@ -1,8 +1,8 @@
 [
   {
     "file": "/assets/screenshots/emocut-license-android.webp",
-    "caption": "EmoCut License with separately accessible included software notices • actual Android x86 emulator",
-    "version": "1.0.4"
+    "caption": "EmoCut License without a raw repository URL; source and notices remain accessible • actual Android x86 emulator",
+    "version": "1.0.5"
   },
   {
     "file": "/assets/screenshots/quick-creates-android.webp",

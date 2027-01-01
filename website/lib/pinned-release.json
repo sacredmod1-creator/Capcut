@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.4",
-  "versionCode": 10004992,
-  "size": 91916338,
-  "sha256": "2c7434c873166fdae7c002825efcf269afdd1e04a6e56af1f98d588a7497b077",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.4/EmoCut-Studio-1.0.4-Signed.apk",
-  "notes": "• Smoother timeline drawing for long projects: viewport-bounded filmstrips and audio waveforms, cached clip order and reduced thumbnail invalidation.\n• New EmoCut License screen with separately accessible required software notices.\n• Existing project format, effects, export settings and signing identity retained."
+  "versionName": "1.0.5",
+  "versionCode": 10005992,
+  "size": 91920434,
+  "sha256": "0fb46dff1c93008ff0496be0032dd2468961696a7f331f4d4765c2045d66b8ec",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.5/EmoCut-Studio-1.0.5-Signed.apk",
+  "notes": "• Cleaner EmoCut License screen: no raw repository URL displayed.\n• Corresponding source remains accessible through the clearly labeled button in Included software notices.\n• Existing project data, features and signing identity retained."
 }

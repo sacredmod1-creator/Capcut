@@ -198,6 +198,16 @@ class ProofTests(unittest.TestCase):
         inaccessible=root(*source,*copyright)
         next(e for e in inaccessible.iter("node") if e.get("text")==source[0]).set("clickable","false")
         with self.assertRaises(P.ProofFailure):P.license_measurement(inaccessible,notices=True)
+        nested=root(*source,*copyright)
+        child=next(e for e in nested.iter("node") if e.get("text")==source[0])
+        child.set("clickable","false")
+        child.set("bounds","[90,460][937,503]")
+        nested.remove(child)
+        row=ET.SubElement(nested,"node",package=P.PACKAGE,bounds="[53,413][1027,550]",enabled="true",clickable="true")
+        row.append(child)
+        self.assertTrue(P.license_measurement(nested,notices=True)["source_button_visible"])
+        row.set("bounds","[0,0][90,100]")
+        with self.assertRaises(P.ProofFailure):P.license_measurement(nested,notices=True)
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def license_proof(self):",1)[1].split("    def run(self):",1)[0]
         for step in ("Me","About EmoCut Studio","About options","EmoCut License","Included software notices"):

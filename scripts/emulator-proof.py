@@ -151,8 +151,19 @@ def license_measurement(root, *, notices=False):
         raise ProofFailure("Raw repository URL still visible in license UI")
     if notices:
         source = find_node(root, "Get corresponding source")
-        if source is None or source[1].get("clickable") != "true":
-            raise ProofFailure("Corresponding source button is not visible and actionable")
+        if source is None:
+            raise ProofFailure("Corresponding source button label is not visible")
+        bounds, node = source
+        # Compose can expose a TextView child within the actual clickable Row.
+        # Require either that exact label node, or its direct enclosing parent,
+        # to be enabled, clickable and bounded in the same app.
+        parent = next((p for p in root.iter("node") if node in list(p)), None)
+        action = node if node.get("clickable") == "true" else parent
+        action_bounds = parse_bounds(action.get("bounds")) if action is not None else None
+        if (action is None or action.get("package") != PACKAGE or action.get("enabled") == "false"
+                or action.get("clickable") != "true" or action_bounds is None
+                or not inside(bounds, action_bounds)):
+            raise ProofFailure("Corresponding source label is not inside an actionable control")
         if not find_node(root, "Free access to the corresponding source (AGPL)."):
             raise ProofFailure("Source access explanation is missing")
         if not (find_node(root, "Software notices") and find_node(root, "Upstream copyright notices")
