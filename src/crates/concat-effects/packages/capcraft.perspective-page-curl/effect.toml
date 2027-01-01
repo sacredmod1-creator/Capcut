@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.perspective-page-curl"
+name = "Perspective Page Curl"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 418
+description = "Bends the picture around an animated cylindrical page edge."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "curl"
+label = "Curl radius"
+type = "int"
+min = 12
+max = 65
+default = 32
+step = 1
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = -160
+max = 160
+default = 0
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

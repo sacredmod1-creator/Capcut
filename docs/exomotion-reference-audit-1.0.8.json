@@ -1,0 +1,2091 @@
+{
+  "schema": 1,
+  "source_repository": "sacredmod1-creator/ExoMotion",
+  "source_commit": "60037120d78836e833e7b3eacf090cc14b699147",
+  "studio_base": "7620c7ef383d40dd2e5586b0c4187f62a642a186",
+  "note": "Public repository effect descriptor names only; no private XML, source assets, or claims of render equivalence. Exact names do not establish behavior parity.",
+  "entries": [
+    {
+      "reference_key": "huesaturation",
+      "name": "Hue & Saturation",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hueshift",
+      "name": "Hue Shift",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "saturationvibrance",
+      "name": "Saturation / Vibrance",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hsl",
+      "name": "HSL",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "brightnesscontrast",
+      "name": "Brightness / Contrast",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "coloradjust",
+      "name": "Color Adjust",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "solid",
+      "name": "Solid Color",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "backdrop",
+      "name": "Copy Background",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "gradientoverlay",
+      "name": "Gradient Overlay",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fourcolor",
+      "name": "Four-color Gradient",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "colorbalance",
+      "name": "Color Balance",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "colorwheels",
+      "name": "Color Tune",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "splittone",
+      "name": "Hot Color",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "temperature",
+      "name": "Color Temperature",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "duotone",
+      "name": "Duotone",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "gradientmap",
+      "name": "Gradient Map",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spectralmap",
+      "name": "Spectral Map",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "exposure",
+      "name": "Exposure / Gamma",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "invert",
+      "name": "Invert",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.invert"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "levels",
+      "name": "Levels",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "posterize",
+      "name": "Posterize",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.posterize"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "cartoon",
+      "name": "Cartoon",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "sepia",
+      "name": "Sepia",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "threshold",
+      "name": "Threshold",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "tint",
+      "name": "Tint",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "colorize",
+      "name": "Colorize",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "palettemap",
+      "name": "Palette Map",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "retrodither",
+      "name": "Retro Dither",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ominodiffusion",
+      "name": "Omino Diffusion+",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spotcolor",
+      "name": "Spot Color",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "replacecolor",
+      "name": "Replace Color",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "channelremap",
+      "name": "Channel Remap (RGB)",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "channelremaphsv",
+      "name": "Channel Remap (HSV)",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "channelmixer",
+      "name": "RGB Mixer",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "difference",
+      "name": "Difference",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "blur",
+      "name": "Blur",
+      "category": "blur",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "boxblur",
+      "name": "Box Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "gaussianblur",
+      "name": "Gaussian Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.gaussian-blur"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "innerblur",
+      "name": "Inner Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "warmglow",
+      "name": "Warm Glow",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "directionalblur",
+      "name": "Directional Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "motionblur",
+      "name": "Motion Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.motion-blur"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "smear",
+      "name": "Smear",
+      "category": "blur",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "warpblur",
+      "name": "Warp Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "radialblur",
+      "name": "Zoom Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.zoom-blur",
+        "concat.zoom-blur-transition"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "chromaticzoomblur",
+      "name": "Chromatic Zoom Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "zoomstreaks",
+      "name": "Zoom Streaks",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spinstreaks",
+      "name": "Spin Streaks",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "linearstreaks",
+      "name": "Linear Streaks",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "streakstrips",
+      "name": "Streak Strips",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spinblur",
+      "name": "Spin Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "vortexblur",
+      "name": "Swirl Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lensblur",
+      "name": "Lens Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "maskblur",
+      "name": "Mask Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fillbehind",
+      "name": "Fill Behind",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "twirl",
+      "name": "Swirl",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.swirl"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "bulge",
+      "name": "Pinch/Bulge",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.pinch-bulge-lens"
+    },
+    {
+      "reference_key": "puppet",
+      "name": "Puppet Pin",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "innerbulge",
+      "name": "Inner Pinch/Bulge",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "glitch",
+      "name": "Glitch",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [
+        "concat.glitch-transition",
+        "capcraft.glitch"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "noisedisplace",
+      "name": "Noise Displace",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ripple",
+      "name": "Ripple",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [
+        "capcraft.ripple"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "circularripple",
+      "name": "Circular Ripple",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "wavewarp",
+      "name": "Wave Warp",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "turbulentdisplace",
+      "name": "Turbulent Displace",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fractalwarp",
+      "name": "Fractal Warp",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "tiles",
+      "name": "Tiles",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hexagontiling",
+      "name": "Hexagon Tiling",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "tilerotate",
+      "name": "Tile Rotate",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "tileshift",
+      "name": "Tile Shift",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hexagontilerotate",
+      "name": "Hexagon Tile Rotate",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hexagontileshift",
+      "name": "Hexagon Tile Shift",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hexgrid",
+      "name": "Hexagon Array",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "squeeze",
+      "name": "Squeeze",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.squeeze"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "polar",
+      "name": "Polar Coordinates",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "viewer360",
+      "name": "360\u00ba Viewer",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.panorama-perspective-view"
+    },
+    {
+      "reference_key": "reorient360",
+      "name": "360\u00ba Reorient Sphere",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.panorama-sphere-reorient"
+    },
+    {
+      "reference_key": "stretch",
+      "name": "Stretch Segment",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "bend",
+      "name": "Bend",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "curl",
+      "name": "Curl",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "pagecurl",
+      "name": "Page Curl",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.perspective-page-curl"
+    },
+    {
+      "reference_key": "magnifybackground",
+      "name": "Magnify Background",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "glass",
+      "name": "Glass",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "brokenglass",
+      "name": "Broken Glass",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "displacementmap",
+      "name": "Displacement Map",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "polardisplacement",
+      "name": "Polar Displacement Map",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ominoglass",
+      "name": "Omino Glass",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "liquidglass",
+      "name": "Liquid Glass",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "glow",
+      "name": "Glow",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.glow"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "outline",
+      "name": "Outline",
+      "category": "drawing",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lightglow",
+      "name": "Light Glow",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "softglow",
+      "name": "Soft Glow",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "deepglow",
+      "name": "Deep Glow",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "innerglow",
+      "name": "Inner Glow",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "edgeglow",
+      "name": "Edge Glow",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "contourlines",
+      "name": "Contour Lines",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.contour-isoline-trace"
+    },
+    {
+      "reference_key": "contourgradient",
+      "name": "Contour Gradient",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "electricedges",
+      "name": "Electric Edges",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "contourstrips",
+      "name": "Contour Strips",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "glowscan",
+      "name": "Glow Scan",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ribbon",
+      "name": "Ribbon",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "edgedetect",
+      "name": "Find Edges",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "emboss",
+      "name": "Emboss",
+      "category": "drawing",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "smoothbevel",
+      "name": "Smooth Bevel",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "bumpmap",
+      "name": "Bump Map",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "bumpmap2",
+      "name": "Bump Map",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "roughenedges",
+      "name": "Roughen Edges",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "halftone",
+      "name": "Halftone Dots",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "halftonelines",
+      "name": "Halftone Lines",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.engraved-halftone-lines"
+    },
+    {
+      "reference_key": "cmykhalftone",
+      "name": "CMYK Halftone Dots",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ascii",
+      "name": "ASCII",
+      "category": "drawing",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lensflare",
+      "name": "Lens Flare",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "longshadow",
+      "name": "Long Shadow",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "dropshadow",
+      "name": "Drop Shadow",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "radialshadow",
+      "name": "Radial Shadow",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "pixelate",
+      "name": "Pixelate",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.pixelate"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "mosaic",
+      "name": "Mosaic",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "pixeltiles",
+      "name": "Pixel Tiles",
+      "category": "drawing",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "rgbsplit",
+      "name": "RGB Split",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.rgb-split-wipe"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "scanlines",
+      "name": "Scanlines",
+      "category": "procedural",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "stripes",
+      "name": "Stripes",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "voronoicells",
+      "name": "Voronoi Cells",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "star",
+      "name": "Star",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.star"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "checker",
+      "name": "Checker",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.procedural-checker-weave"
+    },
+    {
+      "reference_key": "grid",
+      "name": "Grid",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.procedural-grid-overlay"
+    },
+    {
+      "reference_key": "dots",
+      "name": "Dots",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "radialrays",
+      "name": "Radial Rays",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lightning",
+      "name": "Lightning",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "energybeam",
+      "name": "Energy Beam",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "iridescence",
+      "name": "Iridescence",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "rays",
+      "name": "Rays",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "starfield",
+      "name": "Starfield",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.procedural-starfield-flight"
+    },
+    {
+      "reference_key": "simplestarfield",
+      "name": "Simple Starfield",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "particles",
+      "name": "Particles",
+      "category": "procedural",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "sharpen",
+      "name": "Sharpen",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.sharpen"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "vignette",
+      "name": "Vignette",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.vignette"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "filmgrain",
+      "name": "Film Grain",
+      "category": "procedural",
+      "public_documented": false,
+      "matching_name_native_ids": [
+        "concat.film-grain"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "grunge",
+      "name": "Grunge",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "turbulence",
+      "name": "Turbulence",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "clouds",
+      "name": "Clouds",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fractalridges",
+      "name": "Fractal Ridges",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.fractal-ridge-texture"
+    },
+    {
+      "reference_key": "dissolve",
+      "name": "Dissolve",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.dissolve"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "blockdissolve",
+      "name": "Block Dissolve",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "blocknoise",
+      "name": "Block Noise",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "noise",
+      "name": "Noise",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "static",
+      "name": "Static",
+      "category": "procedural",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "blink",
+      "name": "Blink",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.blink"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "fade",
+      "name": "Fade In/Out",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "kaleidoscope",
+      "name": "Kaleidoscope",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.kaleidoscope"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "mirror",
+      "name": "Mirror",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.mirror"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "tile",
+      "name": "Tile",
+      "category": "repeat",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "chromakey",
+      "name": "Chroma Key",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.chroma-key"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "advancedchromakey",
+      "name": "Advanced Chroma Key",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spillclean",
+      "name": "Key Spill Cleaner",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lumakey",
+      "name": "Luma Key",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.luma-key"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "differencematte",
+      "name": "Difference Matte",
+      "category": "key",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lumastamp",
+      "name": "Luma Stamper",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "solidmatte",
+      "name": "Solid Matte",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "crop",
+      "name": "Crop",
+      "category": "key",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "wipe",
+      "name": "Wipe",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "feather",
+      "name": "Feather",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "radialwipe",
+      "name": "Radial Wipe",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "mattechoker",
+      "name": "Matte Choker",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fringeclean",
+      "name": "Matte Fringe",
+      "category": "matte",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "smoothedges",
+      "name": "Smooth Edges",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "unsharpmask",
+      "name": "Unsharp Mask",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "highlightshadow",
+      "name": "Highlights and Shadows",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "darkglow",
+      "name": "Dark Glow",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "denoise",
+      "name": "Denoise",
+      "category": "blur",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "flicker",
+      "name": "Flicker",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "autoshake",
+      "name": "Auto-Shake",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "randomdisplace",
+      "name": "Random Displacement",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "randomjitter",
+      "name": "Random Jitter",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "oscillate",
+      "name": "Oscillate",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "swing",
+      "name": "Swing",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.swing-cut",
+        "capcraft.swing"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "spin",
+      "name": "Spin",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.spin"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "pulsesize",
+      "name": "Pulse Size",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "pulseopacity",
+      "name": "Pulse Opacity",
+      "category": "opacity",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "stretchaxis",
+      "name": "Stretch Axis",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "offset",
+      "name": "Offset",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "rastertransform",
+      "name": "Raster Transform",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "movealongpath",
+      "name": "Move Along Path",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "scaleassist",
+      "name": "Scale Assist",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "parenthelper",
+      "name": "Parenting Helper",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "facetrack",
+      "name": "Face Tracking",
+      "category": "move",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "stabilizer",
+      "name": "Stabilizer",
+      "category": "move",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "echo",
+      "name": "Echo Keyframes",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "timequant",
+      "name": "Time Quantization",
+      "category": "other",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "shutterblur",
+      "name": "True Motion Blur",
+      "category": "blur",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatzoom",
+      "name": "Beat Zoom",
+      "category": "move",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatshake",
+      "name": "Beat Shake",
+      "category": "move",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatflash",
+      "name": "Beat Flash",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatblur",
+      "name": "Beat Blur",
+      "category": "blur",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatglow",
+      "name": "Beat Glow",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatrgbsplit",
+      "name": "Beat RGB Split",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatpulse",
+      "name": "Beat Pulse",
+      "category": "color",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatrotate",
+      "name": "Beat Rotate",
+      "category": "move",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "beatglitch",
+      "name": "Beat Glitch",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "vhs",
+      "name": "VHS",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [
+        "capcraft.vhs",
+        "concat.vhs"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "scatter3d",
+      "name": "3D Scatter",
+      "category": "3d",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fracture3d",
+      "name": "3D Fracture",
+      "category": "3d",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "cube",
+      "name": "Cube",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "concat.cube"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "box",
+      "name": "Box",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hollowbox",
+      "name": "Hollow Box",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "cylinder",
+      "name": "Cylinder",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ellipsoid",
+      "name": "Ellipsoid",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "torus",
+      "name": "Torus",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "ring",
+      "name": "Ring",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "pyramid",
+      "name": "Pyramid",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "octahedron",
+      "name": "Octahedron",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "hexprism",
+      "name": "Hexagonal Prism",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "starprism",
+      "name": "Star Prism",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "starpolyhedron",
+      "name": "Star Polyhedron",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "heart",
+      "name": "Heart",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.heart"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "cross",
+      "name": "Three-axis Cross",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "rasterextrude",
+      "name": "Raster Extrude",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "flip",
+      "name": "Flip Layer",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "spherize",
+      "name": "Spherize",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "tunnel",
+      "name": "Tunnel",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [
+        "capcraft.tunnel"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "repeat",
+      "name": "Repeat",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "videofeedback",
+      "name": "Video Feedback",
+      "category": "repeat",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "linearrepeat",
+      "name": "Linear Repeat",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.linear-repeat-strip"
+    },
+    {
+      "reference_key": "radialrepeat",
+      "name": "Radial Repeat",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "host-rendered-independent-family-not-equivalence",
+      "new_candidate_native_id": "capcraft.radial-repeat-sector"
+    },
+    {
+      "reference_key": "scatterrepeat",
+      "name": "Scatter Repeat",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "gridrepeat",
+      "name": "Grid Repeat",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "repeatalongpath",
+      "name": "Repeat Along Path",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "scatterfield",
+      "name": "Scatter Field",
+      "category": "repeat",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "datamosh",
+      "name": "Datamosh",
+      "category": "distort",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textprogress",
+      "name": "Text Progress",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "texttransform",
+      "name": "Text Transform",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textrandomizer",
+      "name": "Text Randomizer",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textshake",
+      "name": "Text Shake",
+      "category": "text",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "fontweight",
+      "name": "Font Weight",
+      "category": "text",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textspacing",
+      "name": "Text Spacing",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textblips",
+      "name": "Text Blips",
+      "category": "text",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "countupdown",
+      "name": "Count Up/Down",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "timecode",
+      "name": "Timecode",
+      "category": "text",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "textpath",
+      "name": "Text Along Path",
+      "category": "text",
+      "public_documented": false,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "drawingprogress",
+      "name": "Drawing Progress",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "stroketaper",
+      "name": "Stroke Taper",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "strokecolor",
+      "name": "Stroke Color",
+      "category": "drawing",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "lightsweep",
+      "name": "Light Sweep",
+      "category": "drawing",
+      "public_documented": false,
+      "matching_name_native_ids": [
+        "capcraft.light-sweep"
+      ],
+      "status": "name-match-only"
+    },
+    {
+      "reference_key": "chromaticvortexblur",
+      "name": "Chromatic Vortex Blur",
+      "category": "blur",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "gradientdisplace",
+      "name": "Gradient Displacement",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "growparts",
+      "name": "Grow Parts",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "morphpath",
+      "name": "Morph Path",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "rgbgamma",
+      "name": "RGB Gamma",
+      "category": "color",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "shakeparts",
+      "name": "Shake Parts",
+      "category": "transform",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "triprism",
+      "name": "Triangular Prism",
+      "category": "3d",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "volumetricclouds",
+      "name": "Volumetric Clouds",
+      "category": "procedural",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    },
+    {
+      "reference_key": "vrcombined",
+      "name": "VR Combined",
+      "category": "distort",
+      "public_documented": true,
+      "matching_name_native_ids": [],
+      "status": "needs-semantic-review"
+    }
+  ]
+}

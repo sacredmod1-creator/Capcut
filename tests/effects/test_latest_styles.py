@@ -12,10 +12,11 @@ class LatestStyles(unittest.TestCase):
         ids=re.findall(r'"([a-z][a-z0-9.\-]+)"',(PANELS/'LatestStyleIds.kt').read_text())
         self.assertEqual(len(ids),len(set(ids)))
         previous=json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text())
-        latest=json.loads((ROOT/"docs/studio-1.0.7-new-effect-ids.json").read_text())
+        motion107=json.loads((ROOT/"docs/studio-1.0.7-new-effect-ids.json").read_text())
+        latest=json.loads((ROOT/"docs/studio-1.0.8-new-effect-ids.json").read_text())+motion107
         self.assertEqual(ids[:len(latest)+len(previous)],latest+previous)
         self.assertEqual(len(previous),16)
-        self.assertEqual(len(latest),12)
+        self.assertEqual(len(latest),24)
         self.assertFalse(set(latest)&set(previous))
         for i in latest+previous:
             manifest=tomllib.loads((PACKAGES/i/"effect.toml").read_text())

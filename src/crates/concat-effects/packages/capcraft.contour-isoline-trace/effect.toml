@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.contour-isoline-trace"
+name = "Contour Isoline Trace"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 422
+description = "Draws animated luminance contour levels rather than ordinary object outlines."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "levels"
+label = "Contour levels"
+type = "int"
+min = 3
+max = 30
+default = 12
+step = 1
+
+[[param]]
+key = "width"
+label = "Line width"
+type = "int"
+min = 2
+max = 45
+default = 17
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

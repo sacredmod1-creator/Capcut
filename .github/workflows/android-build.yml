@@ -28,6 +28,7 @@ jobs:
           python3 tests/mcp/check_body_looks.py
           python3 tests/effects/test_effect_covers.py
           python3 tests/effects/test_latest_styles.py
+          python3 tests/effects/test_reference_audit.py
           python3 scripts/sync-template-catalog.py --check
           python3 tests/branding/test_brand_resources.py
           python3 scripts/test-branding-source.py
@@ -155,6 +156,8 @@ jobs:
         run: cd src && cargo +1.93.1 test -p concat-project --test motion_graph_property --locked
       - name: Motion design native registry and compositor pass integration
         run: cd src && cargo +1.93.1 test -p concat-effects --test studio_107_registry --locked -- --nocapture
+      - name: Reference expansion native registry and pass integration
+        run: cd src && cargo +1.93.1 test -p concat-effects --test studio_108_registry --locked -- --nocapture
       - name: Editable shape native renderer and project regression
         run: cd src && cargo +1.93.1 test -p concat-project -p concat-text --locked
       - name: Compile and test full Android app
@@ -190,6 +193,8 @@ jobs:
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_030.webp'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_11.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_031.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_12.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/motion_032.webp'
           unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/index.json'

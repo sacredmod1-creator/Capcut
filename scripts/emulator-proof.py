@@ -213,6 +213,23 @@ def catalogue_result_label(root, label):
     if len(candidates)!=1:raise ProofFailure("No unique actionable effect result text for "+label)
     return candidates[0]
 
+def shape_tile_bounds(root, label):
+    """Find a unique visible shape by description inside its actual clickable tile."""
+    candidates=set()
+    for e in root.iter("node"):
+        if (e.get("package")!=PACKAGE or e.get("class")=="android.widget.EditText"
+                or e.get("content-desc")!=label or e.get("enabled")=="false"):
+            continue
+        b=parse_bounds(e.get("bounds"))
+        parent=next((p for p in root.iter("node") if e in list(p)),None)
+        action=e if e.get("clickable")=="true" else parent
+        ab=parse_bounds(action.get("bounds")) if action is not None else None
+        if (b and ab and inside(b,ab) and action.get("package")==PACKAGE and
+                action.get("clickable")=="true" and action.get("enabled")!="false"):
+            candidates.add(ab)
+    if len(candidates)!=1:raise ProofFailure("No unique actionable native shape tile for "+label)
+    return next(iter(candidates))
+
 def png_image(data):
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):raise ProofFailure("adb did not produce a PNG")
     im=Image.open(BytesIO(data)).convert("RGB");im.load()
@@ -697,12 +714,12 @@ class Runner:
         self.choose_clip()
         self.tap("Effects")
         self.tap("Video effects")
-        self.type_catalogue_query("Orbital%sClone%sArray", "1 result")
-        self.shot("17-new-effect-search", ["1 result", "Orbital Clone Array"], 45)
-        self.tap_catalogue_result("Orbital Clone Array")
-        self.wait(["Save preset", "Orbital Clone Array"], 45)
-        self.shot("18-new-effect-applied", ["Orbital Clone Array", "Save preset"], 45)
-        self.optional.append({"stage":"new native effect","status":"Orbital Clone Array found and selected on an actual imported test clip"})
+        self.type_catalogue_query("Procedural%sGrid%sOverlay", "1 result")
+        self.shot("17-new-effect-search", ["1 result", "Procedural Grid Overlay"], 45)
+        self.tap_catalogue_result("Procedural Grid Overlay")
+        self.wait(["Save preset", "Procedural Grid Overlay"], 45)
+        self.shot("18-new-effect-applied", ["Procedural Grid Overlay", "Save preset"], 45)
+        self.optional.append({"stage":"new native effect","status":"Procedural Grid Overlay found and selected on an actual imported test clip"})
 
     def motion_graph_proof(self):
         self.fresh_feature_project()
@@ -772,13 +789,13 @@ class Runner:
         deadline=time.monotonic()+45
         while True:
             root=self.root()
-            tiles=[parse_bounds(e.get("bounds")) for e in root.iter("node") if
-                   e.get("package")==PACKAGE and e.get("content-desc")=="Rounded Rectangle"
-                   and e.get("clickable")=="true" and e.get("enabled")!="false" and parse_bounds(e.get("bounds"))]
-            if len(tiles)==1:break
-            if time.monotonic()>deadline:raise ProofFailure("No unique Rounded Rectangle native shape tile")
-            time.sleep(.8)
-        self.tap_bounds(tiles[0],"native Rounded Rectangle shape")
+            try:
+                tile=shape_tile_bounds(root,"Rounded Rectangle")
+                break
+            except ProofFailure:
+                if time.monotonic()>deadline:raise
+                time.sleep(.8)
+        self.tap_bounds(tile,"native Rounded Rectangle shape")
         self.dismiss_catalogue_ime()
         root=self.root()
         if not find_node(root,"Style") and find_node(root,"Done"):

@@ -35,7 +35,9 @@ class Covers(unittest.TestCase):
         added106=set(json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text()))
         added107=set(json.loads((ROOT/"docs/studio-1.0.7-new-effect-ids.json").read_text()))
         self.assertFalse(added106 & added107)
-        groups=[set(cards)-added106-added107,added106,added107]
+        added108=set(json.loads((ROOT/"docs/studio-1.0.8-new-effect-ids.json").read_text()))
+        self.assertFalse(added108 & (added106|added107))
+        groups=[set(cards)-added106-added107-added108,added106,added107,added108]
         used=set()
         for group in groups:
             own={cards[eid]["page"] for eid in group}
@@ -57,9 +59,10 @@ class Covers(unittest.TestCase):
         manifests={e["id"]:e["kind"] for e in (tomllib.loads(p.read_text())["effect"] for p in (ROOT/"src/crates/concat-effects/packages").glob("*/effect.toml"))}
         self.assertTrue({i for i,k in manifests.items() if k=="transition"} <= set(cards))
         added=set(json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text())) | set(json.loads((ROOT/"docs/studio-1.0.7-new-effect-ids.json").read_text()))
+        added |= set(json.loads((ROOT/"docs/studio-1.0.8-new-effect-ids.json").read_text()))
         self.assertTrue(added <= set(cards),"all new animated shaders need real motion previews")
         pages={p.name:dimensions(p) for p in motion.glob("motion_*.webp")}
-        self.assertLessEqual(len(pages),32)
+        self.assertLessEqual(len(pages),36)
         bounds=set()
         for i,e in cards.items():
             self.assertIn(manifests[i],("effect","transition"))
@@ -70,6 +73,7 @@ class Covers(unittest.TestCase):
             key=(e["page"],y);self.assertNotIn(key,bounds);bounds.add(key)
         self.assertEqual(set(pages),{e["page"] for e in cards.values()})
         self.assertTrue(all((motion/p).stat().st_size<=200000 for p in pages))
+        self.assertLessEqual(sum((motion/p).stat().st_size for p in pages),7_200_000)
         print("Motion atlas",len(cards),"cards",len(pages),"pages")
     def test_native_picker_integration(self):
         for filename in ("Pickers.kt","PanelHost.kt","AudioEffects.kt","BodyEffects.kt"):

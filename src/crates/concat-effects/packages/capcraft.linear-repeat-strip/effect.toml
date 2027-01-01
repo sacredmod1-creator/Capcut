@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.linear-repeat-strip"
+name = "Linear Repeat Strip"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 429
+description = "Repeats the picture along an adjustable axis instead of duplicating the whole canvas."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "copies"
+label = "Copies"
+type = "int"
+min = 2
+max = 12
+default = 4
+step = 1
+
+[[param]]
+key = "angle"
+label = "Axis angle"
+type = "int"
+min = -180
+max = 180
+default = 0
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

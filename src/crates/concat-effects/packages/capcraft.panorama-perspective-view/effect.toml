@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.panorama-perspective-view"
+name = "Panorama Perspective View"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 419
+description = "Maps an equirectangular image through a perspective camera with independent pitch and field of view."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "fov"
+label = "Field of view"
+type = "int"
+min = 35
+max = 125
+default = 80
+step = 1
+
+[[param]]
+key = "pitch"
+label = "Pitch"
+type = "int"
+min = -75
+max = 75
+default = 10
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

@@ -47,6 +47,14 @@ class ProofTests(unittest.TestCase):
         for bad in (tree.replace('My presets','Other panel'),tree.replace('focusable="true"','focusable="false"'),tree.replace('</hierarchy>','<node package="org.emocut.motion" class="android.widget.EditText" focusable="true" bounds="[10,10][100,100]"/></hierarchy>')):
             with self.assertRaises(P.ProofFailure):P.catalogue_search_box(ET.fromstring(bad))
 
+    def test_actual_compose_shape_description_inside_clickable_parent(self):
+        # Reduced form of the 1.0.7 actual device hierarchy, where the
+        # content description is not itself the clickable node.
+        tree = ET.fromstring("""<hierarchy><node package="org.emocut.motion" class="android.widget.EditText" text="Rounded Rectangle" clickable="true" bounds="[121,625][795,751]"/><node package="org.emocut.motion" class="android.view.View" clickable="true" bounds="[32,911][267,1146]"><node package="org.emocut.motion" class="android.view.View" content-desc="Rounded Rectangle" clickable="false" bounds="[32,911][267,1146]"/><node package="org.emocut.motion" class="android.widget.TextView" text="Rounded Rectangle" bounds="[40,1012][259,1138]"/></node></hierarchy>""")
+        self.assertEqual(P.shape_tile_bounds(tree,"Rounded Rectangle"),(32,911,267,1146))
+        tree[1].set("clickable","false")
+        with self.assertRaises(P.ProofFailure):P.shape_tile_bounds(tree,"Rounded Rectangle")
+
     def test_png_validation_and_fixture_gate(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/"original.png";P.fixture(f)
@@ -221,8 +229,8 @@ class ProofTests(unittest.TestCase):
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def new_effect_proof(self):",1)[1].split("    def license_proof(self):",1)[0]
         for step in ('self.fresh_feature_project()', 'self.choose_clip()', 'self.tap("Effects")', 'self.tap("Video effects")',
-                     'self.type_catalogue_query("Orbital%sClone%sArray", "1 result")', '"17-new-effect-search"',
-                     'self.tap_catalogue_result("Orbital Clone Array")', '"18-new-effect-applied"', '"Save preset"'):
+                     'self.type_catalogue_query("Procedural%sGrid%sOverlay", "1 result")', '"17-new-effect-search"',
+                     'self.tap_catalogue_result("Procedural Grid Overlay")', '"18-new-effect-applied"', '"Save preset"'):
             self.assertIn(step,flow)
         self.assertIn("self.new_effect_proof()",script.split("    def run(self):",1)[1])
 
@@ -255,7 +263,7 @@ class ProofTests(unittest.TestCase):
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def editable_shape_proof(self):",1)[1].split("    def license_proof",1)[0]
         for step in ('self.fresh_feature_project()', 'self.tap("Stickers")', '"Rounded%sRectangle"',
-                     'e.get("content-desc")=="Rounded Rectangle"', 'self.tap("Style")',
+                     'shape_tile_bounds(root,"Rounded Rectangle")', 'self.tap("Style")',
                      '["Fill","Outline"]','"20-editable-shape-fill"','"21-editable-shape-outline"'):
             self.assertIn(step,flow)
         self.assertIn("self.editable_shape_proof()",script.split("    def run(self):",1)[1])

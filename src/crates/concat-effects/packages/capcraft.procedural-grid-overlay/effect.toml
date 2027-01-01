@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.procedural-grid-overlay"
+name = "Procedural Grid Overlay"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 425
+description = "Draws a scrolling precision grid with independent cells and stroke width."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "cells"
+label = "Grid count"
+type = "int"
+min = 4
+max = 45
+default = 14
+step = 1
+
+[[param]]
+key = "stroke"
+label = "Stroke width"
+type = "int"
+min = 2
+max = 35
+default = 12
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

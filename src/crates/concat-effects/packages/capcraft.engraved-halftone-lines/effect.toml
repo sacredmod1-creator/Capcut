@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.engraved-halftone-lines"
+name = "Engraved Halftone Lines"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 423
+description = "Converts luminosity into variable-width engraved lines with controllable angle and density."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "density"
+label = "Line density"
+type = "int"
+min = 12
+max = 130
+default = 58
+step = 1
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = -180
+max = 180
+default = 30
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.7-087b98" alt="Version 1.0.7">
+  <img src="https://img.shields.io/badge/Version-1.0.8-087b98" alt="Version 1.0.8">
 </p>
 
 <p align="center">
@@ -31,6 +31,10 @@ Native Android video editing, motion effects, creator templates and assisted edi
 4. Future versions are offered automatically when EmoCut opens or returns to the foreground. You can also select **Me → Check for updates**.
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
+
+## What's new in 1.0.8
+
+- **Reference expansion:** 12 independent animated motion operators, including panorama remaps, page curl, pinch/bulge, contour lines, halftone, grids, stars, fractal ridges and repeat patterns. 647 static covers and 388 animated previews. [Reference coverage and limitations](docs/EMOCUT_EXOMOTION_REFERENCE_1_0_8.md).
 
 ## What's new in 1.0.7
 

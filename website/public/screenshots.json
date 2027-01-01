@@ -1,72 +1,82 @@
 [
   {
+    "file": "/assets/screenshots/orbital-clone-android.webp",
+    "caption": "Orbital Clone Array \u2022 applied on native editor test media",
+    "version": "1.0.7"
+  },
+  {
+    "file": "/assets/screenshots/motion-graph-property-android.webp",
+    "caption": "Per-property motion graph \u2022 Scale easing applied",
+    "version": "1.0.7"
+  },
+  {
     "file": "/assets/screenshots/prism-gyroscope-android.webp",
-    "caption": "Prism Gyroscope exact effect search and actual cover • Android x86 emulator",
+    "caption": "Prism Gyroscope exact effect search and actual cover \u2022 Android x86 emulator",
     "version": "1.0.6"
   },
   {
     "file": "/assets/screenshots/emocut-license-android.webp",
-    "caption": "EmoCut License without a raw repository URL; source and notices remain accessible • actual Android x86 emulator",
+    "caption": "EmoCut License without a raw repository URL; source and notices remain accessible \u2022 actual Android x86 emulator",
     "version": "1.0.5"
   },
   {
     "file": "/assets/screenshots/quick-creates-android.webp",
-    "caption": "Offline Quick creates starter templates • actual Android x86 emulator",
+    "caption": "Offline Quick creates starter templates \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/starter-slots-android.webp",
-    "caption": "Photo rhythm replacement slot picker • actual Android x86 emulator",
+    "caption": "Photo rhythm replacement slot picker \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/creator-export-android.webp",
-    "caption": "Quick export settings: selected 1080p at 30 fps • actual Android x86 emulator",
+    "caption": "Quick export settings: selected 1080p at 30 fps \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/effect-search-android.webp",
-    "caption": "Indexed effect search: exact matching result • actual Android x86 emulator",
+    "caption": "Indexed effect search: exact matching result \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/home-android.webp",
-    "caption": "Home screen • actual Android x86 emulator",
+    "caption": "Home screen \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/media-picker-android.webp",
-    "caption": "Native media grid with synthetic test image • actual Android x86 emulator",
+    "caption": "Native media grid with synthetic test image \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/timeline-android.webp",
-    "caption": "Timeline editor with imported test image • actual Android x86 emulator",
+    "caption": "Timeline editor with imported test image \u2022 actual Android x86 emulator",
     "version": "1.0.4"
   },
   {
     "file": "/assets/screenshots/effects-android.webp",
-    "caption": "Effect library and real covers • actual Android x86 emulator",
+    "caption": "Effect library and real covers \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/preset-android.webp",
-    "caption": "Saved effect preset shown • actual Android x86 emulator",
+    "caption": "Saved effect preset shown \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/composition-guides-android.webp",
-    "caption": "Preview-only 9:16 social safe-zone guide • actual Android x86 emulator",
+    "caption": "Preview-only 9:16 social safe-zone guide \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/smart-quiet-trim-android.webp",
-    "caption": "Measured synthetic test audio review • actual Android x86 emulator",
+    "caption": "Measured synthetic test audio review \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   },
   {
     "file": "/assets/screenshots/navigator-android.webp",
-    "caption": "Precise one-frame step • actual Android x86 emulator",
+    "caption": "Precise one-frame step \u2022 actual Android x86 emulator",
     "version": "1.0.3"
   }
 ]
