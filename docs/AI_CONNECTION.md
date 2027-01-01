@@ -1,61 +1,71 @@
-# CapCraft Native AI Connection — development milestone
+# EmoCut Studio: Remote AI editing
 
-This fork preserves the upstream Rust compositor, timeline model, rendering/decoding,
-UniFFI bridge, Android Compose editor and AGPL-3.0-or-later notices. It adds a
-project-scoped, local Streamable HTTP MCP HTTP endpoint. It is not a CapCut
-distribution or an EmoMotion/Vercel synchronizer.
+The native Android editor includes a project-scoped Streamable HTTP MCP endpoint
+(application ID `org.emocut.motion`). It is not a universal assistant account,
+anonymous editing service, or OAuth provider.
 
-## Build and install (not built in this handoff)
+## Connect a trusted client
 
-Use the repository's existing Android toolchain instructions with Android API 37,
-NDK 29.0.14206865, Rust 1.93.1, cargo-ndk 4.1.2 and JDK 21. The new
-`.github/workflows/android-build.yml` is a PR/main/manual build for ARM64.
-Run it in your own authorized repository. It downloads native prerequisites,
-runs the host protocol test and Android unit-test/compile tasks, and uploads
-`CapCraft-MCP-ARM64-debug.apk`. No hosted CI has been triggered in this handoff.
-The original `release.yml` remains available for user-signed releases.
-The debug variant has the upstream `.debug` application ID suffix; never
-uninstall an existing editor (or its projects) just to try a new signing key.
+1. Install the signed build containing the updated MCP code. Open a project,
+   then choose the editor’s **MCP Tunnel**.
+2. Read the permission text, authorize the temporary session, and select
+   **Start tunnel**. This starts the bundled Cloudflare Quick Tunnel on Android;
+   Termux is not required. Keep the app online. Enable the visible foreground
+   service option if switching apps. Android can still terminate the process.
+3. Wait until the public HTTPS endpoint is verified. Copy the private URL.
+   Its random 256-bit capability in the path is the access key. Never post
+   it publicly or share it with an untrusted provider.
+4. To connect a compatible Claude custom connector, enter that complete URL
+   in Claude's remote connector setup. If the product offers a no-sign-in
+   option, this refers to the absence of OAuth: the secret path still
+   authenticates every request. Account, workspace and transport restrictions
+   may prevent connection. For Claude Code or another compatible HTTP MCP
+   configuration importer, use **Copy MCP client config**.
+5. For an OpenAI Responses API application, **Copy OpenAI API tool** supplies
+   the MCP tool object for the API's `tools` array. It requires explicit tool
+   approval; do not disable approvals for unattended editing. This is not an
+   automatic consumer ChatGPT integration. Use a supported remote connector
+   in ChatGPT only where your account offers one and accepts this URL.
+6. Other AI clients must support remote Streamable HTTP MCP and accept a
+   capability URL without OAuth. JSON-RPC clients can use the protocol below.
+7. Verify with project_list and project_get. Only a returned actual project ID
+   and revision establishes editing access. Tap **Stop** when finished; leaving
+   the project also ends the scope. Remote sessions expire after 30 minutes.
+   Local-only is available for testing on the same device.
 
-## Connect your own assistant
+The app never displays the full capability in ordinary UI. Config/URL copies
+use the sensitive clipboard flag. Cloudflare relays the traffic; anyone who
+possesses the complete URL can read/change/export the open project until access
+ends. Native work already running may finish when Stop is tapped.
 
-1. Use the **modified APK after building it**, not a release of the upstream app.
-2. Open a project. Select the new **AI** button in its editor toolbar
-   (Settings → AI Connection also explains how).
-3. Select **Start**. Copy the private URL. Default: localhost port 8765,
-   with a fresh 256-bit random capability in its path. Only the selected
-   project is shared. Keep the token private; stop revokes it immediately.
-4. By default the connection stops when the editor backgrounds. If intentionally
-   switching to ChatGPT or another app on the same phone, enable “Keep
-   connection when switching apps” *before* Start. This requests a visible
-   foreground service with a Stop notification. Android may still terminate
-   the process; no automatic reconnect or grant persists across process death.
-   Leaving the project or tapping Stop revokes the connection. A native edit
-   already running can finish, but new requests cannot enter.
-5. Local clients can use the copied URL directly. A remote assistant cannot
-   reach Android localhost. To use remote access, the device owner must
-   independently authorize and start a secure HTTPS reverse tunnel to
-   `http://127.0.0.1:8765`. For example if Cloudflare Tunnel is already
-   installed in Termux, start `cloudflared tunnel --url http://127.0.0.1:8765`
-   before opening the editor, then choose the background option and Start.
-   Replace the localhost origin in the copied MCP URL with the resulting
-   authorized HTTPS hostname, keeping the private path exactly. Do not publish
-   the capability URL or expose the server publicly without the token.
-   Do not forward a phone filesystem, local shell or unrelated project.
-   No third-party service is automatically contacted by this feature.
-6. Verify from the connected client: `initialize`, `tools/list`, then
-   `project_list`, `project_get`. Only a returned actual project revision
-   establishes editing access. No simulated online state or Vercel queue.
+## Protocol implementation
 
-## Protocol
+- HTTP POST only, JSON-RPC 2.0, Content-Type application/json, Accept
+  application/json, text/event-stream. Responses are synchronous JSON.
+  GET/DELETE/SSE streaming is not supported; no session ID is issued.
+- Stateless 2026-07-28 supports server/discover, tools/list and tools/call.
+  Include MCP-Protocol-Version, Mcp-Method and matching protocol version and
+  client capabilities in params._meta. Supply Mcp-Name for tools/call.
+  No initialize/notifications in this branch. No task, sampling, prompts,
+  resources or request continuation support advertised.
+- Legacy 2025-11-25, 2025-06-18, 2025-03-26 use initialize, then
+  notifications/initialized, then tools/list and tools/call. The negotiated
+  version must be respected; invalid versions and routing mismatches cannot
+  mutate a project. Legacy initialized/cancelled notifications return 202.
+- Private path required on every call; arbitrary Origin requests, arbitrary
+  filesystem paths, shell commands, oversized payloads and invalid arguments
+  are rejected. Discovery is private and uncached at the MCP level. No OAuth
+  support or hosted-provider certification is claimed.
 
-POST JSON-RPC 2.0, content type application/json, MCP protocol 2025-03-26;
-Accept application/json, text/event-stream. Responses are JSON; notification
-acknowledgement is 202. GET returns 405; standalone server-pushed SSE is not
-implemented. No browser Origin is accepted. Token capability in the URL is
-mandatory for every call. It is not printed in logs; rotate by Stop/Start.
-No arbitrary shell, filesystem paths, external URLs or raw arbitrary engine
-commands are accepted. Body and chunk sizes are limited.
+Official references:
+- https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
+- https://modelcontextprotocol.io/specification/2026-07-28/server/discover
+- https://modelcontextprotocol.io/specification/2025-11-25/basic/transports
+- https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
+- https://developers.openai.com/api/docs/guides/tools-connectors-mcp
+- https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+
+## Editing contract
 
 * Call project_list: get opaque single-project ID and current revision.
 * All other project calls require project_id; edit calls also require revision
@@ -77,14 +87,16 @@ commands are accepted. Body and chunk sizes are limited.
   export_id, poll export_status until complete, then sequential export_download
   (up to 256 KiB per chunk); check bytes and EOF. Do not start a second export
   until finished. Export files are temporary; the remote client saves its copy.
-* effect_list/filter_list expose actual runtime packages; effect_get exposes
-  parameter limits. No cosmetic fake effects.
+* `effect_search` discovers real native effects by name, ID or category without
+  dumping the entire catalog. Example: `{"project_id":"<id>","kind":"effect",
+  "query":"blur","limit":20}`. Follow next_offset until null; inspect effect_get
+  before applying. Existing effect_list/filter_list remain available.
 * Audio onset analysis uses the existing engine and the exact local media.
   It does not fetch songs. Import user-owned or properly licensed audio.
 * Project creation/duplication still occurs in the native Home UI, not remote.
   Remote scope is intentionally restricted to the project the owner opened.
 
-See `McpTools.kt` for the actual 37 declared tools and schemas. The project has
+See `McpTools.kt` for the declared tools and schemas. The project has
 a native bridge implementation, not merely a tool-list/queued response.
 Android runtime parity of the bridge remains to be tested.
 
@@ -104,3 +116,13 @@ onsets, optionally applies a real catalog glow, fetches a real preview and
 exports/downloads MP4. Review the decoded output, audio, UI timeline,
 undo/redo, stop/restart, save/reopen and physical performance. The script is
 supplied but has **not** been run on Android in this handoff.
+
+## Verification
+
+`bash scripts/test-mcp-host.sh` exercises actual loopback HTTP and a disposable
+fixture. To also exercise an installed official Python MCP SDK:
+`EMOCUT_TEST_MCP_SDK=1 bash scripts/test-mcp-host.sh`.
+Use `scripts/mcp-smoke.py` with a fresh empty device project for physical
+Android acceptance; opt into writes only on that disposable project.
+Neither host fixture proves physical Android rendering, Cloudflare service
+availability, nor actual hosted Claude/ChatGPT account compatibility.

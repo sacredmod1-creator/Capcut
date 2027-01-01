@@ -1,0 +1,53 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.hollow-panel-constellation"
+name = "Hollow Panel Constellation"
+version = 1
+kind = "effect"
+category = "Comics"
+order = 417
+description = "Repeated animated hollow rectangles pulse and rotate independently over the current picture, with count and stroke controls."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "count"
+label = "Panel rows"
+type = "int"
+min = 3
+max = 10
+default = 5
+step = 1
+
+[[param]]
+key = "stroke"
+label = "Stroke thickness"
+type = "int"
+min = 4
+max = 28
+default = 13
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

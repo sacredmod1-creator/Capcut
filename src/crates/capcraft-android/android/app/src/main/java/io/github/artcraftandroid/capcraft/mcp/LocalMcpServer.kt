@@ -9,15 +9,35 @@ import java.io.EOFException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
+import java.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
+/** Supported wire revisions. The modern protocol is stateless; the three
+ *  earlier revisions use the optional-session handshake (we do not mint
+ *  session IDs). Authentication remains the existing private URL capability.
+ */
+internal object McpWire {
+    const val MODERN = "2026-07-28"
+    val LEGACY = listOf("2025-11-25", "2025-06-18", "2025-03-26")
+    val SUPPORTED = listOf(MODERN) + LEGACY
+    const val VERSION = "io.modelcontextprotocol/protocolVersion"
+    const val CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+    const val CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
+    const val SERVER_INFO = "io.modelcontextprotocol/serverInfo"
+    fun serverInfo() = JSONObject().put("name","EmoCut Native MCP").put("version","0.2.0")
+    fun capabilities() = JSONObject().put("tools",JSONObject().put("listChanged",false))
+    fun clientMeta(name:String) = JSONObject().put(VERSION,MODERN)
+        .put(CLIENT_CAPABILITIES,JSONObject()).put(CLIENT_INFO,JSONObject().put("name",name).put("version","0.2.0"))
+}
+
 /** Small dependency-free Streamable HTTP MCP server. Only loopback is bound.
- *  The bearer capability is required for every method, including discovery.
+ *  The secret URL capability is required for every method, including discovery.
  *  One request at a time, bounded bodies/headers, no file or shell capability.
  *  The caller supplies a project-scoped handler, not an arbitrary JSON command runner.
  */
@@ -74,8 +94,35 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
         }
         out.write(headers.toByteArray(StandardCharsets.US_ASCII)); out.write(bytes); out.flush()
     }
-    private fun error(id: Any?, code: Int, message: String) = JSONObject().put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL).put("error",JSONObject().put("code",code).put("message",message))
-    private fun result(id: Any?, value: JSONObject) = JSONObject().put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL).put("result",value)
+    private fun error(id: Any?, code: Int, message: String, data:JSONObject?=null) = JSONObject()
+        .put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL)
+        .put("error",JSONObject().put("code",code).put("message",message).apply { if(data!=null) put("data",data) })
+    private fun result(id: Any?, value: JSONObject, modern:Boolean=false, cacheable:Boolean=false):JSONObject {
+        if(modern) {
+            value.put("resultType","complete")
+            value.put("_meta",JSONObject().put(McpWire.SERVER_INFO,McpWire.serverInfo()))
+            // Project-specific capability: never encourage a shared or persistent cache.
+            if(cacheable) value.put("ttlMs",0).put("cacheScope","private")
+        }
+        return JSONObject().put("jsonrpc","2.0").put("id",id ?: JSONObject.NULL).put("result",value)
+    }
+    private fun unsupported(id:Any?,requested:String) = error(id,-32022,"Unsupported protocol version",
+        JSONObject().put("supported",JSONArray(McpWire.SUPPORTED)).put("requested",requested))
+    private fun headerMismatch(id:Any?) = error(id,-32020,"Missing, malformed or mismatched MCP routing header")
+    private fun strictUtf8(bytes:ByteArray):String=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    private fun nameHeader(value:String?):String? {
+        if(value==null || value.any { it !in ' '..'~' })return null
+        if(value.startsWith("=?base64?") && value.endsWith("?=")) {
+            return runCatching { strictUtf8(Base64.getDecoder().decode(value.removePrefix("=?base64?").removeSuffix("?="))) }.getOrNull()
+        }
+        return value
+    }
+    private val instructions = "EmoCut Studio is AGPL-3.0-or-later, based on CapCraft and Concat, with no warranty. " +
+        "Corresponding source: https://github.com/sacredmod1-creator/Capcut. " +
+        "Only the current project is accessible; discover its project_id using project_list. " +
+        "Read project_get before mutations and use the current revision. Do not retry a lost write blindly. " +
+        "Use effect_search for a compact page of installed native effects; inspect effect_get for parameters. " +
+        "Keep the private URL secret and stop the connection when finished."
     private fun toolResult(value: JSONObject, failed: Boolean = false): JSONObject {
         val image = value.optString("image_base64")
         val content = JSONArray()
@@ -135,23 +182,77 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
                 }
                 else -> { respond(out,400); return }
             }
-            val request = try { JSONObject(String(bytes,StandardCharsets.UTF_8)) } catch (_: Exception) { respond(out,400,error(null,-32700,"Parse error")); return }
+            val request = try { JSONObject(strictUtf8(bytes)) } catch (_: Exception) { respond(out,400,error(null,-32700,"Parse error")); return }
             val id = request.opt("id")
-            if (request.optString("jsonrpc") != "2.0" || !request.has("method") || request.opt("method") !is String || (id != null && id != JSONObject.NULL && id !is String && id !is Number)) { respond(out,400,error(null,-32600,"Invalid request")); return }
+            val idValid = id is String || (id is Number && id.toDouble().isFinite() &&
+                id.toDouble()%1.0==0.0 && kotlin.math.abs(id.toDouble())<=9_007_199_254_740_991.0)
+            if (request.optString("jsonrpc") != "2.0" || request.opt("method") !is String ||
+                (request.has("id") && !idValid)) { respond(out,400,error(null,-32600,"Invalid request")); return }
             val method = request.getString("method")
             if (request.has("params") && request.opt("params") !is JSONObject) { respond(out,400,error(id,-32602,"Invalid params")); return }
             val params = request.optJSONObject("params") ?: JSONObject()
-            if (id == null) {
-                // Notifications never initiate editing.
-                if (method == "notifications/initialized" || method == "notifications/cancelled") respond(out,202) else respond(out,400)
-                return
+            val meta = params.optJSONObject("_meta")
+            val versionHeader = headers["mcp-protocol-version"]
+            // The modern era must never silently downgrade on missing or mismatched metadata.
+            val modern = method=="server/discover" || headers.containsKey("mcp-method") ||
+                (meta?.has(McpWire.VERSION)==true) || (meta?.has(McpWire.CLIENT_CAPABILITIES)==true) ||
+                versionHeader==McpWire.MODERN
+            if(modern) {
+                val version = meta?.opt(McpWire.VERSION) as? String
+                if(version==null || versionHeader==null || headers["mcp-method"]!=method || version!=versionHeader) {
+                    respond(out,400,headerMismatch(id)); return
+                }
+                if(version!=McpWire.MODERN) { respond(out,400,unsupported(id,version)); return }
+                if(meta?.opt(McpWire.CLIENT_CAPABILITIES) !is JSONObject || (meta?.has(McpWire.CLIENT_INFO)==true && meta.opt(McpWire.CLIENT_INFO) !is JSONObject)) {
+                    respond(out,400,error(id,-32602,"Invalid or missing request metadata")); return
+                }
+                val routingField = when(method) { "tools/call","prompts/get" -> "name"; "resources/read" -> "uri"; else -> null }
+                if(routingField!=null || headers.containsKey("mcp-name")) {
+                    if(routingField==null || params.opt(routingField) !is String ||
+                        nameHeader(headers["mcp-name"])!=params.opt(routingField)) { respond(out,400,headerMismatch(id)); return }
+                }
+                // This core supports independent, synchronous JSON results only. Never
+                // treat an unsupported MRTR retry as a new project mutation.
+                if(params.has("inputResponses") || params.has("requestState") || params.has("task")) {
+                    respond(out,400,error(id,-32602,"Unsupported request continuation")); return
+                }
+                // Modern transport defines no client-to-server notifications.
+                if(id==null) { respond(out,400); return }
+            } else {
+                if(versionHeader!=null && versionHeader !in McpWire.LEGACY) {
+                    respond(out,400,unsupported(id,versionHeader)); return
+                }
+                if(id==null) {
+                    // Retain the old handshake notifications, but never let a notification edit.
+                    if(method=="notifications/initialized" || method=="notifications/cancelled") respond(out,202) else respond(out,400)
+                    return
+                }
+                if(params.has("task") || params.has("inputResponses") || params.has("requestState")) {
+                    respond(out,400,error(id,-32602,"Unsupported request continuation")); return
+                }
             }
             val response = when(method) {
-                "initialize" -> result(id,JSONObject().put("protocolVersion","2025-03-26").put("serverInfo",JSONObject().put("name","EmoCut Native MCP").put("version","0.1.0")).put("capabilities",JSONObject().put("tools",JSONObject().put("listChanged",false))).put("instructions","EmoCut Studio is AGPL-3.0-or-later, based on CapCraft and Concat, with no warranty. Corresponding source: https://github.com/sacredmod1-creator/Capcut"))
-                "ping" -> result(id,JSONObject())
-                "tools/list" -> result(id,JSONObject().put("tools",JSONArray(tools.map { it.json() })))
+                "initialize" -> if(modern) { respond(out,404,error(id,-32601,"Method not found")); return }
+                    else {
+                        // Old clients and the old tunnel probe may omit the version.
+                        // Known requested revisions are echoed; unknown versions offer the newest
+                        // supported handshake version instead of incorrectly always choosing 2025-03-26.
+                        val requested = params.opt("protocolVersion")
+                        if(requested!=null && requested !is String) { respond(out,400,error(id,-32602,"Invalid protocol version")); return }
+                        val negotiated = if(requested==null) McpWire.LEGACY.last()
+                            else if(requested is String && requested in McpWire.LEGACY) requested else McpWire.LEGACY.first()
+                        result(id,JSONObject().put("protocolVersion",negotiated).put("serverInfo",McpWire.serverInfo())
+                            .put("capabilities",McpWire.capabilities()).put("instructions",instructions))
+                    }
+                "server/discover" -> result(id,JSONObject().put("supportedVersions",JSONArray(McpWire.SUPPORTED))
+                    .put("capabilities",McpWire.capabilities()).put("instructions",instructions),modern=true,cacheable=true)
+                "ping" -> if(modern) { respond(out,404,error(id,-32601,"Method not found"));return } else result(id,JSONObject())
+                "tools/list" -> {
+                    if(params.has("cursor")) { respond(out,400,error(id,-32602,"No further tool pages")); return }
+                    result(id,JSONObject().put("tools",JSONArray(tools.map { it.json() })),modern,cacheable=modern)
+                }
                 "tools/call" -> {
-                    val name = params.optString("name")
+                    val name = params.opt("name") as? String
                     val tool = tools.firstOrNull { it.name == name }
                     val args = params.optJSONObject("arguments") ?: JSONObject()
                     if (tool == null) error(id,-32602,"Unknown tool")
@@ -159,14 +260,14 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
                         if (params.has("arguments") && params.opt("arguments") !is JSONObject) throw IllegalArgumentException("Arguments must be an object")
                         tool.validate(args)
                         check(running.get()) { "Connection stopped" }
-                        result(id,toolResult(invoke(name,args)))
+                        result(id,toolResult(invoke(tool.name,args)),modern)
                     } catch (e: Exception) {
                         // Avoid leaking absolute paths, stack traces or tokens.
                         val publicMessage = if(e is McpProblem) e.message ?: "Edit rejected" else if(e is IllegalArgumentException) "Invalid tool arguments" else "Operation failed; inspect the app"
-                        result(id,toolResult(JSONObject().put("message",publicMessage),true))
+                        result(id,toolResult(JSONObject().put("message",publicMessage),true),modern)
                     }
                 }
-                else -> error(id,-32601,"Method not found")
+                else -> if(modern) { respond(out,404,error(id,-32601,"Method not found"));return } else error(id,-32601,"Method not found")
             }
             respond(out,200,response)
         } catch (_: Exception) { runCatching { respond(out,400) } }
@@ -174,8 +275,14 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
 }
 
 class McpProblem(message: String) : RuntimeException(message)
-data class McpTool(val name: String, val description: String, val properties: JSONObject, val required: List<String>) {
-    fun json() = JSONObject().put("name",name).put("description",description).put("inputSchema",JSONObject().put("type","object").put("additionalProperties",false).put("properties",properties).put("required",JSONArray(required)))
+data class McpTool(val name: String, val description: String, val properties: JSONObject, val required: List<String>,
+                   val readOnly:Boolean=false) {
+    fun json() = JSONObject().put("name",name).put("description",description)
+        .put("annotations",JSONObject().put("readOnlyHint",readOnly).put("openWorldHint",false).apply {
+            // Never classify a state-changing operation as idempotent or read-only.
+            if(!readOnly) put("destructiveHint",true).put("idempotentHint",false)
+        })
+        .put("inputSchema",JSONObject().put("type","object").put("additionalProperties",false).put("properties",properties).put("required",JSONArray(required)))
     fun validate(args: JSONObject) {
         required.forEach { if(!args.has(it) || args.isNull(it)) throw McpProblem("Missing $it") }
         for (key in args.keys()) {

@@ -34,6 +34,7 @@ jobs:
           bash scripts/test-branding-host.sh
           python3 tests/ui/test_graphite_ui.py
           python3 tests/ui/test_media_picker.py
+          python3 tests/ui/test_motion_shapes.py
       - name: Community template codec and local HTTP registry
         run: |
           bash scripts/test-templates-host.sh
@@ -150,6 +151,12 @@ jobs:
         run: cd src && cargo +1.93.1 test -p concat-project --test starter_slot_roundtrip --locked
       - name: New native effect registry and compositor pass integration
         run: cd src && cargo +1.93.1 test -p concat-effects --test studio_106_registry --locked -- --nocapture
+      - name: Motion graph property isolation and native undo
+        run: cd src && cargo +1.93.1 test -p concat-project --test motion_graph_property --locked
+      - name: Motion design native registry and compositor pass integration
+        run: cd src && cargo +1.93.1 test -p concat-effects --test studio_107_registry --locked -- --nocapture
+      - name: Editable shape native renderer and project regression
+        run: cd src && cargo +1.93.1 test -p concat-project -p concat-text --locked
       - name: Compile and test full Android app
         run: |
           cd src
@@ -181,6 +188,8 @@ jobs:
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_10.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_029.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_030.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_11.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/motion_031.webp'
           unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/index.json'

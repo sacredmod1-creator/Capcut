@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor.panels
 
-/** Studio 1.0.6 additions first, then previous releases. */
+/** Studio 1.0.7 motion design additions first, then previous releases. */
 internal object LatestStyleIds {
     val ids = setOf(
+        "capcraft.orbital-clone-array", "capcraft.honeycomb-rotation-relay", "capcraft.offset-lattice-array", "capcraft.sine-ribbon-parade",
+        "capcraft.polar-canvas-unwrap", "capcraft.voronoi-glass-etude", "capcraft.corner-gradient-compass", "capcraft.edge-prism-scanner",
+        "capcraft.elastic-segment-track", "capcraft.figure-eight-camera-route", "capcraft.luma-shadow-cast", "capcraft.hollow-panel-constellation",
         "capcraft.prism-gyroscope", "capcraft.echo-zoom-stack", "capcraft.glitch-packet-cascade", "capcraft.digital-bitplane-scan",
         "capcraft.magnetic-ribbon-twist", "capcraft.cinematic-prism-curtain", "capcraft.super16-splice", "capcraft.film-chemistry-bloom",
         "capcraft.lenticular-gold-flare", "capcraft.spectral-gobo-dance", "capcraft.ink-wash-tide", "capcraft.paper-collage-rip",

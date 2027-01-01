@@ -4,7 +4,7 @@ and a new empty disposable project. Never logs the private connection URL.
 Usage: python3 scripts/mcp-smoke.py --write --out ./smoke-output
 Enter URL when prompted. No live test has been run in the handoff environment.
 """
-import argparse, base64, getpass, hashlib, io, json, math, struct, time, urllib.request, wave, zlib
+import argparse, base64, getpass, hashlib, io, json, math, re, struct, time, urllib.request, wave, zlib
 from pathlib import Path
 
 def png(w,h):
@@ -29,16 +29,39 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--write",action="store_true",help="Explicitly authorize writing to a disposable empty project")
     parser.add_argument("--out",type=Path,default=Path("mcp-smoke-output"))
+    parser.add_argument("--protocol",choices=["2026-07-28","2025-11-25","2025-06-18","2025-03-26"],default="2025-11-25")
     opt=parser.parse_args()
-    url=getpass.getpass("Private CapCraft MCP URL: ").strip()
+    url=getpass.getpass("Private EmoCut MCP URL: ").strip()
+    if not re.fullmatch(r"(?:https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com|http://127\.0\.0\.1:[0-9]{1,5})/s/[0-9a-f]{64}/mcp",url):
+        raise SystemExit("Invalid private capability URL")
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):
+            return None
+    opener=urllib.request.build_opener(NoRedirect)
+    wire=opt.protocol
     counter=0
     def rpc(method,params=None,notification=False):
         nonlocal counter
         counter+=1;body={"jsonrpc":"2.0","method":method}
         if params is not None:body["params"]=params
         if not notification:body["id"]=counter
-        req=urllib.request.Request(url,data=json.dumps(body).encode(),headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"},method="POST")
-        with urllib.request.urlopen(req,timeout=180) as r: raw=r.read()
+        headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"}
+        if wire=="2026-07-28":
+            body["params"]=dict(params or {},_meta={
+                "io.modelcontextprotocol/protocolVersion":wire,
+                "io.modelcontextprotocol/clientCapabilities":{},
+                "io.modelcontextprotocol/clientInfo":{"name":"emocut-smoke","version":"2"}
+            })
+            headers.update({"MCP-Protocol-Version":wire,"Mcp-Method":method})
+            if method=="tools/call":
+                headers["Mcp-Name"]=params["name"]
+        elif method!="initialize":
+            headers["MCP-Protocol-Version"]=wire
+        req=urllib.request.Request(url,data=json.dumps(body).encode(),headers=headers,method="POST")
+        try:
+            with opener.open(req,timeout=180) as r: raw=r.read()
+        except Exception:
+            raise RuntimeError("MCP request failed (URL suppressed)") from None
         if not raw:return {}
         v=json.loads(raw)
         if "error" in v:raise RuntimeError("MCP protocol error")
@@ -50,8 +73,15 @@ def main():
         for b in r.get("content",[]):
             if b.get("type")=="image":result["jpeg"]=b["data"]
         return result
-    rpc("initialize",{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"capcraft-smoke","version":"1"}})
-    rpc("notifications/initialized",notification=True)
+    if wire=="2026-07-28":
+        discovery=rpc("server/discover")
+        assert wire in discovery["supportedVersions"] and discovery["resultType"]=="complete"
+    else:
+        init=rpc("initialize",{"protocolVersion":wire,"capabilities":{},"clientInfo":{"name":"emocut-smoke","version":"2"}})
+        wire=init["protocolVersion"]
+        if wire not in {"2025-11-25","2025-06-18","2025-03-26"}:
+            raise RuntimeError("Incompatible negotiated legacy protocol")
+        rpc("notifications/initialized",notification=True)
     tools={t["name"] for t in rpc("tools/list")["tools"]}
     assert {"project_list","media_upload","project_preview","project_export"}<=tools
     projects=tool("project_list",{})["projects"]
@@ -84,7 +114,7 @@ def main():
     edit("media_layer_add",media_id=pic,time_us=0,track="main")
     edit("project_settings",width=720,height=1280,fps=30)
     edit("audio_track_add",media_id=sound,time_us=0)
-    edit("layer_add",kind="text",time_us=0,duration_us=1500000,text="CapCraft MCP test",font_size=.055,color="#ffffff")
+    edit("layer_add",kind="text",time_us=0,duration_us=1500000,text="EmoCut MCP test",font_size=.055,color="#ffffff")
     clips=[c for row in state["rows"] for c in row["clips"]]
     image=next(c for c in clips if c["media_id"]==pic);audio=next(c for c in clips if c["media_id"]==sound)
     edit("keyframe_add",clip_id=image["id"],time_us=0,property="scale",value=1.0)

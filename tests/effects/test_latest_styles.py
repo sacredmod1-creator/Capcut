@@ -11,14 +11,26 @@ class LatestStyles(unittest.TestCase):
     def test_native_visible_covered(self):
         ids=re.findall(r'"([a-z][a-z0-9.\-]+)"',(PANELS/'LatestStyleIds.kt').read_text())
         self.assertEqual(len(ids),len(set(ids)))
-        new=json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text())
-        self.assertEqual(ids[:len(new)],new)
-        self.assertEqual(len(new),16)
-        for i in new:
+        previous=json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text())
+        latest=json.loads((ROOT/"docs/studio-1.0.7-new-effect-ids.json").read_text())
+        self.assertEqual(ids[:len(latest)+len(previous)],latest+previous)
+        self.assertEqual(len(previous),16)
+        self.assertEqual(len(latest),12)
+        self.assertFalse(set(latest)&set(previous))
+        for i in latest+previous:
             manifest=tomllib.loads((PACKAGES/i/"effect.toml").read_text())
             self.assertEqual(manifest["effect"]["kind"],"effect")
             self.assertEqual(manifest["effect"]["intensity"],"amount")
-            self.assertEqual([p["key"] for p in manifest["param"]],["amount","speed","depth"])
+            keys=[p["key"] for p in manifest["param"]]
+            if i in previous:
+                self.assertEqual(keys,["amount","speed","depth"])
+            else:
+                self.assertEqual(keys[:2],["amount","speed"])
+                self.assertEqual(len(keys),4)
+                self.assertEqual(len(set(keys)),4)
+                for parameter in manifest["param"]:
+                    self.assertLessEqual(parameter["min"],parameter["default"])
+                    self.assertLessEqual(parameter["default"],parameter["max"])
             self.assertEqual(len(tomllib.loads((PACKAGES/i/"fixtures.toml").read_text())["probe"]),5)
         self.assertGreaterEqual(len(ids),30)
         packages={x['id']:x for x in (tomllib.loads(p.read_text())['effect'] for p in PACKAGES.glob('*/effect.toml'))}

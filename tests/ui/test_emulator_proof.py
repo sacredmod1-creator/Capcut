@@ -221,11 +221,44 @@ class ProofTests(unittest.TestCase):
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def new_effect_proof(self):",1)[1].split("    def license_proof(self):",1)[0]
         for step in ('self.fresh_feature_project()', 'self.choose_clip()', 'self.tap("Effects")', 'self.tap("Video effects")',
-                     'self.type_catalogue_query("Prism%sGyroscope", "1 result")', '"17-new-effect-search"',
-                     'self.tap("Prism Gyroscope")', '"18-new-effect-applied"', '"Save preset"'):
+                     'self.type_catalogue_query("Orbital%sClone%sArray", "1 result")', '"17-new-effect-search"',
+                     'self.tap_catalogue_result("Orbital Clone Array")', '"18-new-effect-applied"', '"Save preset"'):
             self.assertIn(step,flow)
         self.assertIn("self.new_effect_proof()",script.split("    def run(self):",1)[1])
 
+    def test_catalogue_result_excludes_duplicate_search_text(self):
+        root=ET.Element("hierarchy")
+        def node(parent,label,cls,bounds,clickable="false",focusable="false"):
+            return ET.SubElement(parent,"node",package=P.PACKAGE,text=label,**{"class":cls},
+                                 bounds=bounds,enabled="true",clickable=clickable,focusable=focusable)
+        node(root,"My presets","android.widget.TextView","[30,40][400,90]")
+        node(root,"Recent","android.widget.TextView","[420,40][750,90]")
+        field=node(root,"Prism Gyroscope","android.widget.EditText","[121,625][795,751]","true","true")
+        card=node(root,"","android.view.View","[32,956][267,1244]","true","true")
+        label=node(card,"Prism Gyroscope","android.widget.TextView","[32,1207][267,1244]")
+        self.assertEqual(P.catalogue_result_label(root,"Prism Gyroscope"),(32,1207,267,1244))
+        card.set("clickable","false")
+        with self.assertRaises(P.ProofFailure):P.catalogue_result_label(root,"Prism Gyroscope")
+        card.set("clickable","true");card.set("bounds","[32,956][267,1100]")
+        with self.assertRaises(P.ProofFailure):P.catalogue_result_label(root,"Prism Gyroscope")
+
+    def test_motion_graph_proof_uses_real_editor_keys(self):
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def motion_graph_proof(self):",1)[1].split("    def license_proof",1)[0]
+        for step in ('self.fresh_feature_project()', 'self.choose_clip()', 'self.tap("Add keyframe")',
+                     'self.tap("Jump to time")', 'self.tap("Scale")', 'self.tap("Ease in-out")',
+                     '"19-motion-graph-property"'):
+            self.assertIn(step,flow)
+        self.assertEqual(flow.count('self.tap("Add keyframe")'),2)
+        self.assertIn("self.motion_graph_proof()",script.split("    def run(self):",1)[1])
+    def test_shape_proof_uses_actual_native_shape_picker(self):
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def editable_shape_proof(self):",1)[1].split("    def license_proof",1)[0]
+        for step in ('self.fresh_feature_project()', 'self.tap("Stickers")', '"Rounded%sRectangle"',
+                     'e.get("content-desc")=="Rounded Rectangle"', 'self.tap("Style")',
+                     '["Fill","Outline"]','"20-editable-shape-fill"','"21-editable-shape-outline"'):
+            self.assertIn(step,flow)
+        self.assertIn("self.editable_shape_proof()",script.split("    def run(self):",1)[1])
     def test_exact_source_version_and_proof_abi(self):
         stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
         beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"

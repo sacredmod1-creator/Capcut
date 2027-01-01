@@ -37,8 +37,12 @@ object QuickTunnel {
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
-                c.setRequestProperty("Accept", "application/json")
-                val request = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""".toByteArray(StandardCharsets.UTF_8)
+                c.setRequestProperty("Accept", "application/json, text/event-stream")
+                c.setRequestProperty("MCP-Protocol-Version", McpWire.MODERN)
+                c.setRequestProperty("Mcp-Method", "server/discover")
+                val request = JSONObject().put("jsonrpc","2.0").put("id",1)
+                    .put("method","server/discover").put("params", JSONObject().put("_meta",McpWire.clientMeta("EmoCut Tunnel Probe")))
+                    .toString().toByteArray(StandardCharsets.UTF_8)
                 c.setFixedLengthStreamingMode(request.size)
                 c.outputStream.use { it.write(request) }
                 if (c.responseCode != 200) false else {
@@ -53,10 +57,28 @@ object QuickTunnel {
                         }
                     }
                     val response = JSONObject(bytes.toString("UTF-8"))
-                    response.optInt("id") == 1 &&
-                        response.optJSONObject("result")?.optJSONObject("serverInfo")?.optString("name") == "EmoCut Native MCP"
+                    validDiscovery(response)
                 }
             } finally { c.disconnect() }
         }.getOrDefault(false)
     }
+    internal fun validDiscovery(response:JSONObject):Boolean {
+        val result=response.optJSONObject("result") ?: return false
+        val versions=result.optJSONArray("supportedVersions") ?: return false
+        return response.opt("id")==1 && response.optString("jsonrpc")=="2.0" &&
+            result.optString("resultType")=="complete" &&
+            (0 until versions.length()).any { versions.optString(it)==McpWire.MODERN } &&
+            result.optJSONObject("_meta")?.optJSONObject(McpWire.SERVER_INFO)?.optString("name")=="EmoCut Native MCP" &&
+            result.optJSONObject("capabilities")?.optJSONObject("tools")!=null
+    }
+}
+
+/** Explicit clipboard exports; the URL is a capability, not public metadata. */
+object McpClientConfig {
+    private val remote=Regex("^https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.trycloudflare\\.com/s/[0-9a-f]{64}/mcp$")
+    private fun validate(url:String):String { require(remote.matches(url)){"Invalid private MCP endpoint"}; return url }
+    fun httpJson(url:String):String=JSONObject().put("mcpServers",JSONObject().put("emocut",
+        JSONObject().put("type","http").put("url",validate(url)))).toString(2)
+    fun openAiToolJson(url:String):String=JSONObject().put("type","mcp").put("server_label","emocut")
+        .put("server_url",validate(url)).put("require_approval","always").toString(2)
 }
