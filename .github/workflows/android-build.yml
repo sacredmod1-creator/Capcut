@@ -29,6 +29,8 @@ jobs:
           python3 tests/effects/test_effect_covers.py
           python3 tests/effects/test_latest_styles.py
           python3 tests/branding/test_brand_resources.py
+          python3 scripts/test-branding-source.py
+          bash scripts/test-branding-host.sh
           python3 tests/ui/test_graphite_ui.py
           python3 tests/ui/test_media_picker.py
       - name: Community template codec and local HTTP registry

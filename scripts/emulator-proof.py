@@ -8,6 +8,7 @@ UI XML + foreground application + fixture pixels are explicit proof gates.
 from __future__ import annotations
 import argparse
 import hashlib
+from fractions import Fraction
 import json
 import math
 import re
@@ -95,10 +96,13 @@ def quiet_measurement(root):
 def navigator_measurement(root):
     text="\n".join(e.get("text","")+" "+e.get("content-desc","") for e in root.iter("node")
                    if e.get("package")==PACKAGE)
-    m=re.search(r"Frame (\d+) of (\d+) • (\d+)/(\d+) fps",text)
+    m=re.search(r"Frame (\d+) of (\d+) • (\d+(?:/\d+|\.\d{2})) fps",text)
     clock=re.search(r"(\d{2}:\d{2}:\d{2}\.\d{3}) / (\d{2}:\d{2}:\d{2}\.\d{3})",text)
     if not (m and clock):raise ProofFailure("Navigator frame/time display missing")
-    frame,total,num,den=map(int,m.groups())
+    frame,total=map(int,m.groups()[:2])
+    try:rate=Fraction(m[3])
+    except (ValueError,ZeroDivisionError):raise ProofFailure("Invalid navigator frame rate")
+    num,den=rate.numerator,rate.denominator
     hh,mm,ss=clock[1].split(":")
     seconds=int(hh)*3600+int(mm)*60+float(ss)
     if not (frame==2 and total>1 and num>0 and den>0 and abs(seconds-den/num)<.0011):

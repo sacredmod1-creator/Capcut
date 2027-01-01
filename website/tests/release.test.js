@@ -57,10 +57,11 @@ test('stable 1.0.0 numeric code, release channel and exact asset',async()=>{
   assert.equal(versionCode('1.0.0'),10000992);
   assert.equal(releaseChannel('1.0.0'),'stable');
   assert.equal(releaseChannel('0.0.8-beta.24'),'earlier');
-  const stable={...pinned,versionName:'1.0.0',versionCode:10000992,url:apkUrl('1.0.0')};
+  const v=pinned.versionCode>10000992?pinned.versionName:'1.0.0';
+  const stable={...pinned,versionName:v,versionCode:versionCode(v),url:apkUrl(v)};
   const r=await fetchLive(fixture(undefined,undefined,undefined,stable).fetcher);
-  assert.equal(r.channel,'stable');assert.equal(r.versionName,'1.0.0');assert.equal(r.versionCode,10000992);
-  assert.equal(r.releaseUrl,'https://github.com/sacredmod1-creator/Capcut/releases/tag/emocut-v1.0.0');
+  assert.equal(r.channel,'stable');assert.equal(r.versionName,v);assert.equal(r.versionCode,versionCode(v));
+  assert.equal(r.releaseUrl,'https://github.com/sacredmod1-creator/Capcut/releases/tag/emocut-v'+v);
 });
 test('beta.98 valid but beta.99 never aliases stable',()=>{
   assert.equal(versionCode('1.0.0-beta.98'),10000982);

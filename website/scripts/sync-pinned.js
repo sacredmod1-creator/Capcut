@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Run only after a verified signed release manifest has replaced lib/pinned-release.json.
 import {readFileSync,writeFileSync} from 'node:fs';
-import {fallback,apkUrl} from '../lib/release.js';
+import {fallback} from '../lib/release.js';
 const r=fallback();
 const file=new URL('../public/index.html',import.meta.url);
 const old=readFileSync(file,'utf8');
@@ -25,7 +25,8 @@ text('download-label','Download saved release');
 text('release-state','Saved release '+r.versionName+' · live check unavailable');
 text('release-channel',stable?'STABLE RELEASE':'SIGNED RELEASE');text('channel-detail',stable?'Stable':'Earlier release');
 text('noscript-release','Signed saved release: '+r.versionName+'. JavaScript is required to check for updates.');
-link('download-main',apkUrl(r.versionName));link('direct-download',apkUrl(r.versionName));link('official-release',r.releaseUrl);
+const savedLink='/api/download?v='+encodeURIComponent(r.versionName)+'&saved=1';
+link('download-main',savedLink);link('saved-download',savedLink);text('saved-download','Download saved release '+r.versionName);link('official-release',r.releaseUrl);
 html=html.replace(/(id="release-pill" data-channel=")[^"]*(")/,(_,a,b)=>a+r.channel+b);
 html=html.replace(/(<ul id="whats-new">)[\s\S]*?(<\/ul>)/,(_,a,b)=>a+r.notes.map(x=>'<li>'+escape(x)+'</li>').join('')+b);
 if(process.argv.includes('--check')){

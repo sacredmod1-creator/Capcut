@@ -27,3 +27,12 @@ test('download rejects duplicates, version race and malicious versions',async()=
   }
 });
 test('download and latest reject POST',async()=>{for(const r of [downloadRoute,latestRoute]){const res=await invoke(r,'POST');assert.equal(res.statusCode,405);assert.equal(res.headers.allow,'GET, HEAD')}});
+
+test('explicit saved mode does not contact upstream and redirects only the exact pinned version',async()=>{
+ const v=fallback().versionName;globalThis.fetch=()=>{throw Error('Network must not be called')};
+ const res=await invoke(downloadRoute,'HEAD','/api/download?v='+v+'&saved=1');
+ assert.equal(res.statusCode,302);assert.equal(res.headers.location,apkUrl(v));assert.equal(res.headers['x-emocut-release-status'],'pinned');
+ for(const q of ['saved=1','v='+v+'&saved=0','v='+v+'&saved=1&saved=1','v='+v+'&saved=1&url=https%3A%2F%2Fevil.example','v=0.0.0&saved=1','v=https%3A%2F%2Fevil.example&saved=1']){
+ const bad=await invoke(downloadRoute,'GET','/api/download?'+q);assert.ok([400,409].includes(bad.statusCode));assert.equal(bad.headers.location,undefined);
+ }
+});

@@ -114,6 +114,10 @@ class ProofTests(unittest.TestCase):
             return n
         second=root("Frame 2 of 90 • 30/1 fps","00:00:00.033 / 00:00:03.000")
         self.assertEqual(P.navigator_measurement(second)["position"],"00:00:00.033")
+        actual=root("Frame 2 of 150 • 30.00 fps","00:00:00.033 / 00:00:05.000")
+        self.assertEqual(P.navigator_measurement(actual)["position"],"00:00:00.033")
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 2 of 150 • 30.00 fps","00:00:00.555 / 00:00:05.000"))
         with self.assertRaises(P.ProofFailure):
             P.navigator_measurement(root("Frame 1 of 90 • 30/1 fps","00:00:00.000 / 00:00:03.000"))
         with self.assertRaises(P.ProofFailure):

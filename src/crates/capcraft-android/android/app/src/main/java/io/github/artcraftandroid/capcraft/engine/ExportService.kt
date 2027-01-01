@@ -12,6 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import io.github.artcraftandroid.capcraft.R
 
 /**
  * Keeps the app alive while a video exports with the app in the background, as a foreground
@@ -41,9 +42,13 @@ class ExportService : Service() {
 
         private fun channel(context: Context) {
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
-            if (manager.getNotificationChannel(CHANNEL) == null) {
-                manager.createNotificationChannel(NotificationChannel(CHANNEL, "Exports", NotificationManager.IMPORTANCE_LOW))
-            }
+            // Re-registering the same channel updates its visible name on
+            // installed versions without changing the persisted channel ID
+            // or the user's notification importance/sound choices.
+            val name=context.getString(R.string.export_channel)
+            val existing=manager.getNotificationChannel(CHANNEL)
+            if(existing==null||existing.name.toString()!=name)
+                manager.createNotificationChannel(NotificationChannel(CHANNEL,name,NotificationManager.IMPORTANCE_LOW))
         }
 
         /** Opens the app where it was, from a notification. */
@@ -55,7 +60,7 @@ class ExportService : Service() {
 
         private fun running(context: Context, fraction: Float) = NotificationCompat.Builder(context, CHANNEL.also { channel(context) })
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("Exporting video")
+            .setContentTitle(context.getString(R.string.export_notification_title))
             .setContentText("${(fraction * 100).toInt()}%")
             .setProgress(100, (fraction * 100).toInt(), false)
             .setOngoing(true)

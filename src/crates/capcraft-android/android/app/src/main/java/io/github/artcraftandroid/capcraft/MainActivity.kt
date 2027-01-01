@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -115,9 +116,9 @@ private fun App(shared: List<Uri>, consumeShared: () -> Unit) {
 private fun Loading() {
     Box(Modifier.fillMaxSize().background(Palette.Black), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.ic_emocut_mark), contentDescription = "EmoCut motion flash", modifier = Modifier.size(108.dp))
+            Image(painterResource(R.drawable.ic_emocut_mark), contentDescription = stringResource(R.string.brand_mark_description), modifier = Modifier.size(108.dp))
             Spacer(Modifier.height(12.dp))
-            Text("EmoCut Studio", style = Type.Title.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.app_name), style = Type.Title.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold))
             Spacer(Modifier.height(6.dp))
             Text("Make every moment move.", style = Type.Small)
             Spacer(Modifier.height(28.dp))

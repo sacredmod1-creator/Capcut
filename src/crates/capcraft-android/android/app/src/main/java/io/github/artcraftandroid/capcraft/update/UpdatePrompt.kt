@@ -133,7 +133,7 @@ internal fun rememberUpdatePrompt(): () -> Unit {
                         try {
                             val file = ready ?: StudioUpdates.download(context, item) { progress = it }.also { ready = it; progress = 1f }
                             if (StudioUpdates.install(context, item, file)) status = "Confirm Update in Android's installer."
-                            else status = "Allow installs from EmoCut in Android settings, then return and tap Install update."
+                            else status = context.getString(io.github.artcraftandroid.capcraft.R.string.install_permission_hint)
                         } catch (e: CancellationException) {
                             status = "Download canceled. You can try again."
                             throw e

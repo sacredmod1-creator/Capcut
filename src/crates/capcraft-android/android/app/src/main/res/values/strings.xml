@@ -2,4 +2,11 @@
 <resources>
     <string name="app_name">EmoCut Studio</string>
     <string name="share_label">Edit in EmoCut Studio</string>
+    <string name="about_title">About EmoCut Studio</string>
+    <string name="brand_mark_description">EmoCut Studio motion mark</string>
+    <string name="ai_connection_channel">EmoCut Studio AI connection</string>
+    <string name="ai_connection_title">EmoCut Studio AI Connection</string>
+    <string name="export_channel">EmoCut Studio exports</string>
+    <string name="export_notification_title">EmoCut Studio — exporting video</string>
+    <string name="install_permission_hint">Allow installs from EmoCut Studio in Android settings, then return and tap Install update.</string>
 </resources>
