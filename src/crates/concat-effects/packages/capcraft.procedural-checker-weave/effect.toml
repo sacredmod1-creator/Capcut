@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.procedural-checker-weave"
+name = "Procedural Checker Weave"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 424
+description = "Generates a moving colored checker pattern over the picture."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "cells"
+label = "Grid count"
+type = "int"
+min = 3
+max = 42
+default = 12
+step = 1
+
+[[param]]
+key = "angle"
+label = "Angle"
+type = "int"
+min = -180
+max = 180
+default = 12
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

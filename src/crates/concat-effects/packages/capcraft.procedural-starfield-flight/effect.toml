@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.procedural-starfield-flight"
+name = "Procedural Starfield Flight"
+version = 1
+kind = "effect"
+category = "Light"
+order = 426
+description = "Generates an independent scrolling layered starfield."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "density"
+label = "Star density"
+type = "int"
+min = 8
+max = 42
+default = 24
+step = 1
+
+[[param]]
+key = "size"
+label = "Star size"
+type = "int"
+min = 5
+max = 45
+default = 16
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

@@ -1,0 +1,261 @@
+{
+  "portrait_source_sha256": "c67e0362a9cf83dbe896afba90947ddafad5261ca2759206f7fd50052e488347",
+  "old_static_pages_preserved": 12,
+  "old_motion_pages_preserved": 32,
+  "static_count": 647,
+  "motion_count": 388,
+  "new_styles": [
+    {
+      "id": "capcraft.perspective-page-curl",
+      "kind": "effect",
+      "static_delta_8bit": 12.4126,
+      "static_time": 0.17,
+      "motion_delta_8bit": 5.0042,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 7.0233
+    },
+    {
+      "id": "capcraft.panorama-perspective-view",
+      "kind": "effect",
+      "static_delta_8bit": 63.7552,
+      "static_time": 1.25,
+      "motion_delta_8bit": 54.187,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 54.4165
+    },
+    {
+      "id": "capcraft.panorama-sphere-reorient",
+      "kind": "effect",
+      "static_delta_8bit": 45.8616,
+      "static_time": 1.25,
+      "motion_delta_8bit": 38.3631,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 38.1942
+    },
+    {
+      "id": "capcraft.pinch-bulge-lens",
+      "kind": "effect",
+      "static_delta_8bit": 7.6235,
+      "static_time": 0.62,
+      "motion_delta_8bit": 2.6537,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 4.6267
+    },
+    {
+      "id": "capcraft.contour-isoline-trace",
+      "kind": "effect",
+      "static_delta_8bit": 34.4475,
+      "static_time": 0.62,
+      "motion_delta_8bit": 54.3089,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 57.3942
+    },
+    {
+      "id": "capcraft.engraved-halftone-lines",
+      "kind": "effect",
+      "static_delta_8bit": 50.4816,
+      "static_time": 0.9,
+      "motion_delta_8bit": 45.7391,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 50.8526
+    },
+    {
+      "id": "capcraft.procedural-checker-weave",
+      "kind": "effect",
+      "static_delta_8bit": 47.9447,
+      "static_time": 0.17,
+      "motion_delta_8bit": 52.2802,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 54.2754
+    },
+    {
+      "id": "capcraft.procedural-grid-overlay",
+      "kind": "effect",
+      "static_delta_8bit": 52.9404,
+      "static_time": 0.36,
+      "motion_delta_8bit": 70.8882,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 76.2704
+    },
+    {
+      "id": "capcraft.procedural-starfield-flight",
+      "kind": "effect",
+      "static_delta_8bit": 8.7118,
+      "static_time": 1.7,
+      "motion_delta_8bit": 7.3335,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 11.1516
+    },
+    {
+      "id": "capcraft.fractal-ridge-texture",
+      "kind": "effect",
+      "static_delta_8bit": 33.6173,
+      "static_time": 1.7,
+      "motion_delta_8bit": 10.8582,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 11.0289
+    },
+    {
+      "id": "capcraft.radial-repeat-sector",
+      "kind": "effect",
+      "static_delta_8bit": 38.4994,
+      "static_time": 1.25,
+      "motion_delta_8bit": 17.915,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 18.3259
+    },
+    {
+      "id": "capcraft.linear-repeat-strip",
+      "kind": "effect",
+      "static_delta_8bit": 37.7052,
+      "static_time": 0.62,
+      "motion_delta_8bit": 46.1103,
+      "motion_times": [
+        0.0,
+        0.10666666666666666,
+        0.21333333333333332,
+        0.31999999999999995,
+        0.42666666666666664,
+        0.5333333333333333,
+        0.6399999999999999,
+        0.7466666666666666,
+        0.8533333333333333,
+        0.96
+      ],
+      "demo_params": {},
+      "compressed_motion_delta_8bit": 45.2728
+    }
+  ]
+}

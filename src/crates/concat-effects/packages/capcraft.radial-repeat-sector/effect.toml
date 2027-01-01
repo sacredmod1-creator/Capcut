@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.radial-repeat-sector"
+name = "Radial Repeat Sector"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 428
+description = "Copies repeated angular sectors around the center with cycle count and radial zoom."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "copies"
+label = "Copies"
+type = "int"
+min = 2
+max = 20
+default = 7
+step = 1
+
+[[param]]
+key = "zoom"
+label = "Radial zoom"
+type = "int"
+min = 35
+max = 170
+default = 105
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

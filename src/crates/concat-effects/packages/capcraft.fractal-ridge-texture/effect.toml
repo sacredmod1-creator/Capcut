@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.fractal-ridge-texture"
+name = "Fractal Ridge Texture"
+version = 1
+kind = "effect"
+category = "Texture"
+order = 427
+description = "Layers ridged procedural noise at four octaves to produce an animated texture."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "scale"
+label = "Texture scale"
+type = "int"
+min = 3
+max = 24
+default = 9
+step = 1
+
+[[param]]
+key = "contrast"
+label = "Ridge contrast"
+type = "int"
+min = 10
+max = 90
+default = 48
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

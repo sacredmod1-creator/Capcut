@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.panorama-sphere-reorient"
+name = "Panorama Sphere Reorient"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 420
+description = "Rotates spherical equirectangular coordinates rather than sliding flat pixels."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "pitch"
+label = "Pitch"
+type = "int"
+min = -85
+max = 85
+default = 35
+step = 1
+
+[[param]]
+key = "roll"
+label = "Roll"
+type = "int"
+min = -170
+max = 170
+default = 20
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"

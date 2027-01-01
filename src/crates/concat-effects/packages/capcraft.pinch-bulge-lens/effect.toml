@@ -1,0 +1,49 @@
+format = 2
+[effect]
+id = "capcraft.pinch-bulge-lens"
+name = "Pinch Bulge Lens"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 421
+description = "Pinches or bulges an adjustable elliptical radius from the picture center."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 82
+step = 1
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+
+[[param]]
+key = "radius"
+label = "Radius"
+type = "int"
+min = 12
+max = 95
+default = 56
+step = 1
+
+[[param]]
+key = "power"
+label = "Pinch / bulge"
+type = "int"
+min = -90
+max = 90
+default = 55
+step = 1
+
+[wgsl]
+entry = "effect.wgsl"
