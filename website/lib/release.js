@@ -21,6 +21,10 @@ export function versionCode(v) {
 }
 export const releaseChannel = v => { versionCode(v); return v.includes('-beta.') ? 'earlier' : 'stable'; };
 export const apkUrl = v => RELEASE+'emocut-v'+v+'/EmoCut-Studio-'+v+'-Signed.apk';
+export function sourceArchiveUrl(v) {
+  versionCode(v);
+  return 'https://github.com/'+REPO+'/archive/refs/tags/emocut-v'+v+'.zip';
+}
 const manifestUrl = v => RELEASE+'emocut-v'+v+'/emocut-update.json';
 function exactAsset(release, name, url) {
   const list = release.assets.filter(a => a?.name===name);
@@ -49,8 +53,7 @@ export function selectNotes(notes) {
 function present(m, status) {
   return {schema:1, status, channel:releaseChannel(m.versionName), versionName:m.versionName, versionCode:m.versionCode,
     package:m.package, abi:m.abi, certificateSha256:m.certificateSha256,
-    size:m.size, sha256:m.sha256, notes:selectNotes(m.notes),
-    releaseUrl:'https://github.com/'+REPO+'/releases/tag/emocut-v'+m.versionName};
+    size:m.size, sha256:m.sha256, notes:selectNotes(m.notes)};
 }
 export function fallback() { return present(validateManifest(PINNED), 'pinned'); }
 

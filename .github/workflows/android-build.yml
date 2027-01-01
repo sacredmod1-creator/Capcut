@@ -28,6 +28,7 @@ jobs:
           python3 tests/mcp/check_body_looks.py
           python3 tests/effects/test_effect_covers.py
           python3 tests/effects/test_latest_styles.py
+          python3 scripts/sync-template-catalog.py --check
           python3 tests/branding/test_brand_resources.py
           python3 scripts/test-branding-source.py
           bash scripts/test-branding-host.sh
@@ -147,6 +148,8 @@ jobs:
         run: cd src && cargo +1.93.1 test -p concat-project --test smart_edit_safety --locked
       - name: Native starter template create and save/reopen
         run: cd src && cargo +1.93.1 test -p concat-project --test starter_slot_roundtrip --locked
+      - name: New native effect registry and compositor pass integration
+        run: cd src && cargo +1.93.1 test -p concat-effects --test studio_106_registry --locked -- --nocapture
       - name: Compile and test full Android app
         run: |
           cd src
@@ -175,6 +178,9 @@ jobs:
           unzip -l "$apk" | grep -F 'assets/licences/PORTRAIT_EFFECT_COVER_CREDITS.md'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_09.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/motion_028.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_10.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/motion_029.webp'
+          unzip -l "$apk" | grep -F 'assets/effect_motion/motion_030.webp'
           unzip -l "$apk" | grep -F 'assets/effect_covers/index.json'
           unzip -l "$apk" | grep -F 'assets/effect_covers/atlas_00.webp'
           unzip -l "$apk" | grep -F 'assets/effect_motion/index.json'

@@ -3,9 +3,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {apkUrl,API,versionCode} from '../lib/release.js';
+import {apkUrl,API,versionCode,sourceArchiveUrl} from '../lib/release.js';
 import latestRoute from '../api/latest.js';
 import downloadRoute from '../api/download.js';
+import sourceRoute from '../api/source.js';
 
 // Synthetic fixture, not a real published APK or a new pinned release.
 const original=JSON.parse(readFileSync(new URL('../lib/pinned-release.json',import.meta.url),'utf8'));
@@ -38,4 +39,17 @@ test('explicit saved mode preserves no-JS pinned download when a newer release i
  const r=await invoke(downloadRoute,'/api/download?v='+original.versionName+'&saved=1');
  assert.equal(r.statusCode,302);assert.equal(r.headers.location,apkUrl(original.versionName));assert.equal(r.headers['x-emocut-release-status'],'pinned');
  const bad=await invoke(downloadRoute,'/api/download?v='+versionName+'&saved=1');assert.equal(bad.statusCode,409);assert.equal(bad.headers.location,undefined);
+});
+
+test('source route follows exact checked live version and retains an explicit saved source option',async()=>{
+ const r=await invoke(sourceRoute,'/api/source?v='+versionName);
+ assert.equal(r.statusCode,302);assert.equal(r.headers.location,sourceArchiveUrl(versionName));
+ assert.equal(r.headers['x-emocut-release-status'],'live');
+ const saved=await invoke(sourceRoute,'/api/source?v='+original.versionName+'&saved=1');
+ assert.equal(saved.statusCode,302);assert.equal(saved.headers.location,sourceArchiveUrl(original.versionName));
+ assert.equal(saved.headers['x-emocut-release-status'],'pinned');
+ const stale=await invoke(sourceRoute,'/api/source?v='+original.versionName);
+ assert.equal(stale.statusCode,409);assert.equal(stale.headers.location,undefined);
+ const wrongSaved=await invoke(sourceRoute,'/api/source?v='+versionName+'&saved=1');
+ assert.equal(wrongSaved.statusCode,409);assert.equal(wrongSaved.headers.location,undefined);
 });

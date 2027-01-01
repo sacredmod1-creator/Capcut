@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.5-087b98" alt="Version 1.0.5">
+  <img src="https://img.shields.io/badge/Version-1.0.6-087b98" alt="Version 1.0.6">
 </p>
 
 <p align="center">
@@ -32,7 +32,13 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new in 1.0.5
+## What's new in 1.0.6
+
+- **Original effect expansion:** 16 new native animated effects, including Prism Gyroscope, Glitch Packet Cascade, Echo Zoom Stack, Super16 Splice, Holographic Mesh Fold and Aurora Spectrum Fog. Real shader-generated static and motion covers; all previous native packages retained. Publicly documented editing effect families informed the designs, not copied proprietary effect code or assets.
+- **Catalogue:** 623 static cover entries and 364 animated previews, including existing filters, transitions and body looks. The new shaders expose adjustable amount, speed and depth.
+- **Downloader website:** no raw repository links or host branding in the interface. Same-origin source download and legal document access remain available, with public release hosting still needed. The existing signed update identity is unchanged.
+
+## Highlights from 1.0.5
 
 - **License presentation:** replaced duplicate plain-text repository addresses on the license screen with a clearly labeled corresponding-source button under Included software notices. The original packaged license and notice texts, source rights, and source access remain intact.
 

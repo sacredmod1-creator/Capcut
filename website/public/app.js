@@ -5,6 +5,7 @@ const size = bytes => (bytes / (1024*1024)).toFixed(1)+' MiB';
 const validVersion = v => typeof v==='string' && /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.([1-9][0-9]*))?$/.test(v) && v.length<=48;
 const isStable = v => !v.includes('-beta.');
 const downloadUrl = (v,saved=false) => '/api/download?v='+encodeURIComponent(v)+(saved?'&saved=1':'');
+const sourceUrl = (v,saved=false) => '/api/source?v='+encodeURIComponent(v)+(saved?'&saved=1':'');
 const versionCode = v => {
   const m=/^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/.exec(v);
   if(!m)return NaN;
@@ -43,6 +44,9 @@ function show(r) {
   $('release-state').textContent=r.status==='live'?'Official release metadata verified':'Saved release '+r.versionName+' · live check unavailable';
   $('release-state').dataset.status=r.status;
   $('download-main').href=downloadUrl(r.versionName,r.status==='pinned');
+  $('source-main').href=sourceUrl(r.versionName,r.status==='pinned');
+  $('source-main').textContent='Get corresponding source · '+r.versionName;
+  $('source-saved').hidden=r.versionName===pinnedVersion;
   $('saved-option').hidden=true;
   $('copy-result').textContent='';
   const entries=r.notes.slice(0,3).map(x=>x.slice(0,220)).filter(x=>x.trim());
@@ -70,6 +74,9 @@ async function checkRelease() {
     // unreachable, offer the explicitly labeled bundled version instead of
     // silently downgrading or constructing arbitrary public asset URLs.
     $('download-main').href=downloadUrl(selectedVersion,isPinned);
+    $('source-main').href=sourceUrl(selectedVersion,isPinned);
+    $('source-main').textContent='Get corresponding source · '+selectedVersion;
+    $('source-saved').hidden=isPinned;
     $('saved-option').hidden=isPinned;
   } finally {clearTimeout(timeout);button.disabled=false;activeCheck=false;}
 }

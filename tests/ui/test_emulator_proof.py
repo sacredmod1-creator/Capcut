@@ -217,6 +217,15 @@ class ProofTests(unittest.TestCase):
         self.assertIn('"Get corresponding source"',flow)
         self.assertIn("self.license_proof()",script.split("    def run(self):",1)[1])
 
+    def test_new_effect_proof_uses_real_search_and_apply(self):
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def new_effect_proof(self):",1)[1].split("    def license_proof(self):",1)[0]
+        for step in ('self.fresh_feature_project()', 'self.choose_clip()', 'self.tap("Effects")', 'self.tap("Video effects")',
+                     'self.type_catalogue_query("Prism%sGyroscope", "1 result")', '"17-new-effect-search"',
+                     'self.tap("Prism Gyroscope")', '"18-new-effect-applied"', '"Save preset"'):
+            self.assertIn(step,flow)
+        self.assertIn("self.new_effect_proof()",script.split("    def run(self):",1)[1])
+
     def test_exact_source_version_and_proof_abi(self):
         stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
         beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"

@@ -544,8 +544,8 @@ class Runner:
         self.tap("Clear search")
         self.type_catalogue_query("Rainbow%sGlitter%sDrift","1 result")
         self.shot("11-effect-search-result", ["1 result", "Rainbow Glitter Drift"], 45)
-        self.tap("Clear search")
-        self.wait(["My presets", "Recent", "Rainbow Glitter Drift"], 45)
+        # Keep the exact result visible for the following preset test; newer
+        # effect cards may legitimately push this older look down the shelf.
         self.optional.append({"stage":"catalogue search","status":"actual empty and exact result verified"})
 
     def effect_and_preset(self):
@@ -553,7 +553,7 @@ class Runner:
         self.choose_clip()
         self.tap("Effects")
         self.tap("Video effects")
-        self.shot("04-effects",["My presets","Recent","Rainbow Glitter Drift"],90)
+        self.shot("04-effects",["My presets","Recent"],90)
         self.catalogue_search_proof()
         self.tap("Rainbow Glitter Drift")
         self.wait(["Save preset"],45)
@@ -657,6 +657,20 @@ class Runner:
         self.shot("14-starter-slots", ["Use Photo rhythm", "0 of 6 slots selected", "Create video"], 45)
         self.optional.append({"stage":"quick creates","status":"offline starter shelf and actual six-slot replacement dialog verified"})
 
+    def new_effect_proof(self):
+        # Use a disposable real editor project. A new native effect must be
+        # searchable from the actual shelf and selectable on a clip.
+        self.fresh_feature_project()
+        self.choose_clip()
+        self.tap("Effects")
+        self.tap("Video effects")
+        self.type_catalogue_query("Prism%sGyroscope", "1 result")
+        self.shot("17-new-effect-search", ["1 result", "Prism Gyroscope"], 45)
+        self.tap("Prism Gyroscope")
+        self.wait(["Save preset", "Prism Gyroscope"], 45)
+        self.shot("18-new-effect-applied", ["Prism Gyroscope", "Save preset"], 45)
+        self.optional.append({"stage":"new native effect","status":"Prism Gyroscope found and selected on an actual imported test clip"})
+
     def license_proof(self):
         # Use the real Home/Me/About route; do not inject a test-only activity
         # or substitute a host copy of the notices file.
@@ -747,6 +761,11 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"quick creates","status":"not fully verified","reason":str(exc)})
             self.diagnostic("quick-creates-failure")
+        try:
+            self.new_effect_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"new native effect","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("new-effect-proof-failure")
         try:
             self.license_proof()
         except Exception as exc:
