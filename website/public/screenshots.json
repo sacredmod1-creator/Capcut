@@ -1,5 +1,10 @@
 [
   {
+    "file": "/assets/screenshots/emocut-license-android.webp",
+    "caption": "EmoCut License with separately accessible included software notices • actual Android x86 emulator",
+    "version": "1.0.4"
+  },
+  {
     "file": "/assets/screenshots/quick-creates-android.webp",
     "caption": "Offline Quick creates starter templates • actual Android x86 emulator",
     "version": "1.0.3"
@@ -32,7 +37,7 @@
   {
     "file": "/assets/screenshots/timeline-android.webp",
     "caption": "Timeline editor with imported test image • actual Android x86 emulator",
-    "version": "1.0.3"
+    "version": "1.0.4"
   },
   {
     "file": "/assets/screenshots/effects-android.webp",
