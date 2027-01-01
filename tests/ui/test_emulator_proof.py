@@ -41,6 +41,12 @@ class ProofTests(unittest.TestCase):
         self.assertIsNone(P.parse_bounds("[0,0][0,12]"))
         self.assertIsNone(P.parse_bounds("[0,0][2000,3000]"))
 
+    def test_catalogue_search_box_uses_unique_blank_editable_node(self):
+        tree='''<hierarchy><node package="org.emocut.motion" text="My presets" bounds="[313,1602][490,1645]"/><node package="org.emocut.motion" text="Recent" bounds="[553,1602][664,1645]"/><node package="org.emocut.motion" class="android.widget.EditText" text="" content-desc="" focusable="true" enabled="true" bounds="[121,1445][895,1571]"/></hierarchy>'''
+        self.assertEqual(P.catalogue_search_box(ET.fromstring(tree)),(121,1445,895,1571))
+        for bad in (tree.replace('My presets','Other panel'),tree.replace('focusable="true"','focusable="false"'),tree.replace('</hierarchy>','<node package="org.emocut.motion" class="android.widget.EditText" focusable="true" bounds="[10,10][100,100]"/></hierarchy>')):
+            with self.assertRaises(P.ProofFailure):P.catalogue_search_box(ET.fromstring(bad))
+
     def test_png_validation_and_fixture_gate(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/"original.png";P.fixture(f)

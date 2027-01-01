@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.2-087b98" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/Version-1.0.3-087b98" alt="Version 1.0.1">
 </p>
 
 <p align="center">
@@ -32,7 +32,13 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new in 1.0.2
+## What's new in 1.0.3
+
+- **Quick creates:** five original offline portrait templates with replaceable photo or video slots, including photo rhythm, gaming highlights, before/after reveal, mini vlog and cinematic story. [Quick creates guide](docs/EMOCUT_QUICK_CREATES.md).
+- **Quick export:** one-tap 720p/30, 1080p/30 and 1080p/60 settings with honest portrait-framing guidance and native bitrate recommendation. [Export profiles](docs/STUDIO_CREATOR_EXPORT_PROFILES.md).
+- These tools help creators finish and share short-form edits; they do not guarantee popularity or automatically upload content.
+
+## Highlights from 1.0.2
 
 - **Smart Edit review:** measured audio hits, before/after cut map, per-shot review and explicit soundtrack selection. Safe, revision-checked retiming preserves independent soundtracks and remains one undo step. [Smart Edit review guide](docs/SMART_EDIT_REVIEW_UPDATE.md).
 - **Effects discovery:** indexed look search, stable lazy-grid keys, clear result counts and empty search state. [Catalogue changes](docs/STUDIO_CATALOGUE_SEARCH_1_0_2.md).
