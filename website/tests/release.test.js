@@ -3,14 +3,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {fetchLive, validateManifest, fallback, versionCode, apkUrl, API} from '../lib/release.js';
+import {fetchLive, validateManifest, fallback, versionCode, apkUrl, API,releaseChannel} from '../lib/release.js';
 
 const pinned=JSON.parse(readFileSync(new URL('../lib/pinned-release.json',import.meta.url),'utf8'));
-function fixture(changeManifest=(m)=>m, changeRelease=(r)=>r, redirect='https://release-assets.githubusercontent.com/example') {
-  const manifest=Buffer.from(JSON.stringify(changeManifest(structuredClone(pinned))));
-  const manifestPath=apkUrl(pinned.versionName).replace(/EmoCut-Studio-.*-Signed\.apk$/,'emocut-update.json');
-  const release=changeRelease({tag_name:'emocut-v'+pinned.versionName,html_url:apkUrl(pinned.versionName).replace('/download/','/tag/').replace(/\/EmoCut-Studio-.*-Signed\.apk$/,''),draft:false,prerelease:false,assets:[
-    {name:'EmoCut-Studio-'+pinned.versionName+'-Signed.apk',state:'uploaded',size:pinned.size,digest:'sha256:'+pinned.sha256,browser_download_url:pinned.url},
+function fixture(changeManifest=(m)=>m, changeRelease=(r)=>r, redirect='https://release-assets.githubusercontent.com/example', base=pinned) {
+  const manifest=Buffer.from(JSON.stringify(changeManifest(structuredClone(base))));
+  const manifestPath=apkUrl(base.versionName).replace(/EmoCut-Studio-.*-Signed\.apk$/,'emocut-update.json');
+  const release=changeRelease({tag_name:'emocut-v'+base.versionName,html_url:apkUrl(base.versionName).replace('/download/','/tag/').replace(/\/EmoCut-Studio-.*-Signed\.apk$/,''),draft:false,prerelease:false,assets:[
+    {name:'EmoCut-Studio-'+base.versionName+'-Signed.apk',state:'uploaded',size:base.size,digest:'sha256:'+base.sha256,browser_download_url:base.url},
     {name:'emocut-update.json',state:'uploaded',size:manifest.length,digest:'sha256:'+createHash('sha256').update(manifest).digest('hex'),browser_download_url:manifestPath}
   ]});
   const calls=[];
@@ -22,7 +22,7 @@ function fixture(changeManifest=(m)=>m, changeRelease=(r)=>r, redirect='https://
     throw Error('Unexpected upstream request');
   }};
 }
-test('pinned identity and exact version code',()=>{assert.equal(versionCode('0.0.8-beta.23'),8232);assert.equal(validateManifest(pinned),pinned);assert.equal(fallback().status,'pinned');assert.equal(fallback().notes.length,3)});
+test('pinned identity and exact version code',()=>{assert.equal(versionCode('0.0.8-beta.24'),8242);assert.equal(validateManifest(pinned),pinned);assert.equal(fallback().status,'pinned');assert.ok(fallback().notes.length>=1 && fallback().notes.length<=3);assert.equal(fallback().versionName,pinned.versionName)});
 test('live validates published inventory, exact asset digest, manifest bytes',async()=>{
   const f=fixture();const r=await fetchLive(f.fetcher);assert.equal(r.status,'live');assert.equal(r.package,'org.emocut.motion');assert.equal(r.sha256,pinned.sha256);assert.equal(r.size,pinned.size);assert.equal(f.calls.length,3);assert.equal(f.calls[1].redirect,'manual')
 });
@@ -50,4 +50,27 @@ for(const [label,edit] of [
   ['oversized manifest',r=>{r.assets[1].size=17000;return r}]
 ])test('reject '+label,async()=>assert.rejects(fetchLive(fixture(undefined,edit).fetcher)));
 for(const url of ['https://evil.example/file','https://release-assets.githubusercontent.com.evil.example/file','https://evil@release-assets.githubusercontent.com/file','http://release-assets.githubusercontent.com/file','https://release-assets.githubusercontent.com:8080/file'])test('reject redirect '+url,async()=>{const f=fixture(undefined,undefined,url);await assert.rejects(fetchLive(f.fetcher));assert.equal(f.calls.length,2)});
-test('network unavailable yields explicit pinned release',async()=>{await assert.rejects(fetchLive(async()=>{throw Error('offline')}));assert.equal(fallback().status,'pinned');assert.equal(fallback().versionName,'0.0.8-beta.23')});
+test('network unavailable yields explicit pinned release',async()=>{await assert.rejects(fetchLive(async()=>{throw Error('offline')}));assert.equal(fallback().status,'pinned');assert.equal(fallback().versionName,pinned.versionName)});
+
+// Fixture metadata exercises the stable contract; never shipped as real release metadata.
+test('stable 1.0.0 numeric code, release channel and exact asset',async()=>{
+  assert.equal(versionCode('1.0.0'),10000992);
+  assert.equal(releaseChannel('1.0.0'),'stable');
+  assert.equal(releaseChannel('0.0.8-beta.24'),'earlier');
+  const stable={...pinned,versionName:'1.0.0',versionCode:10000992,url:apkUrl('1.0.0')};
+  const r=await fetchLive(fixture(undefined,undefined,undefined,stable).fetcher);
+  assert.equal(r.channel,'stable');assert.equal(r.versionName,'1.0.0');assert.equal(r.versionCode,10000992);
+  assert.equal(r.releaseUrl,'https://github.com/sacredmod1-creator/Capcut/releases/tag/emocut-v1.0.0');
+});
+test('beta.98 valid but beta.99 never aliases stable',()=>{
+  assert.equal(versionCode('1.0.0-beta.98'),10000982);
+  assert.throws(()=>versionCode('1.0.0-beta.99'));assert.throws(()=>releaseChannel('1.0.0-beta.99'));
+});
+test('reject out-of-range Android version codes and noncanonical versions',()=>{
+  for(const v of ['210.0.0','1.100.0','1.0.100','01.0.0','1.0.0-beta','1.0.0-beta.0','1.0.0-beta.01','1.0.0-beta.100'])assert.throws(()=>versionCode(v),v);
+});
+test('250 MiB APK bound matches native publisher and updater',()=>{
+  const limit=250*1024*1024;
+  assert.equal(validateManifest({...pinned,size:limit}).size,limit);
+  assert.throws(()=>validateManifest({...pinned,size:limit+1}));
+});

@@ -7,7 +7,7 @@
 Native Android video editing, motion effects, creator templates and assisted editing.</p>
 
 <p align="center">
-  <a href="https://github.com/sacredmod1-creator/Capcut/releases/latest"><img src="https://img.shields.io/badge/Download-Signed%20APK-087B98?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest signed APK"></a>
+  <a href="https://emocut-downloader.vercel.app/"><img src="https://img.shields.io/badge/Download-Signed%20APK-087B98?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest signed APK"></a>
   <a href="https://github.com/sacredmod1-creator/Capcut/actions/workflows/android-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/sacredmod1-creator/Capcut/android-build.yml?branch=main&style=for-the-badge&label=Android%20build" alt="Android build status"></a>
 </p>
 
@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Status-Beta-087b98" alt="Beta">
+  <img src="https://img.shields.io/badge/Version-1.0.0-087b98" alt="Version 1.0.0">
 </p>
 
 <p align="center">
@@ -25,26 +25,26 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 ## Download and update
 
-1. Open [Latest release](https://github.com/sacredmod1-creator/Capcut/releases/latest).
+1. Open the [official EmoCut downloader](https://emocut-downloader.vercel.app/) or [latest signed GitHub release](https://github.com/sacredmod1-creator/Capcut/releases/latest).
 2. Download the versioned **EmoCut-Studio-…-Signed.apk** for ARM64 Android 10 or later.
 3. Open the APK and confirm installation in Android. Existing installations of the permanent package can be updated in place.
 4. Future versions are offered automatically when EmoCut opens or returns to the foreground. You can also select **Me → Check for updates**.
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new in beta.24
+## What's new in 1.0.0
 
-- **Smart Quiet Trim:** review real audio peaks, inspect pauses, and safely trim quiet audio edges in one undoable edit. [Workflow and limits](docs/EMOCUT_QUIET_TRIM.md).
-- **Composition guides:** preview social, feed, square, landscape and safe-area framing without altering exports. [Guide details](docs/EMOCUT_COMPOSITION_GUIDES.md).
-- **Official downloader:** mobile-friendly website source and validated signed-release API, ready for [Vercel deployment](website/README.md). Actual emulator screenshot proof is generated separately, not fabricated.
+- **Timeline Navigator:** jump by timecode, step frames precisely, browse clips and navigate edit points or selected keyframes; improved play/pause and end-frame preview. [Navigator guide](docs/EMOCUT_TIMELINE_NAVIGATOR.md).
+- **Secure updates:** canonical release versions, stricter download verification, clearer progress and cancellation, retaining the same package and signing certificate.
+- **Official downloader:** live release detection, verified download details and an improved responsive interface at [EmoCut Downloader](https://emocut-downloader.vercel.app/).
 
-Previous releases retain the editable project backup, audio ducking, named effect presets, original effect catalog and separate legal information. Only published, signed releases are official Android updates.
+All previously shipped tools, effects, project backups, Smart Quiet Trim and composition guides remain available. Only published, signed APKs are official updates. Actual Android emulator captures are identified by their app version; physical-device performance is not implied.
 
 ## Editing and creative tools
 
 | Area | Features |
 |---|---|
-| Timeline | Trim, split, move, duplicate, undo/redo, speed curves, keyframes, overlays and multiple tracks |
+| Timeline | Trim, split, move, duplicate, undo/redo, speed curves, keyframes, overlays, multiple tracks and Timeline Navigator |
 | Project protection | Offline editable backup and independent restore, checksums, safe archive parsing and dependency validation |
 | Visuals | Video effects, filters, transitions, body looks, HSL, masks, image adjustments, animations, named custom presets and preview-only composition guides |
 | Audio | Voiceover, audio extraction, sound effects, beat detection, beat-synced Smart Edit, measured music ducking and Smart Quiet Trim |

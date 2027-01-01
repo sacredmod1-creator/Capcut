@@ -78,9 +78,20 @@ jobs:
             target="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)"
             [ "$target" = "$STUDIO_COMMIT" ] || { echo "::error::Draft tag does not point to the tested commit"; exit 1; }
           fi
-          if gh release view --json tagName --jq .tagName > /tmp/latest.txt 2>/dev/null; then
-            python3 scripts/validate-studio-publication.py studio-publish/receipt.json studio-publish/emocut-update.json studio-publish/signed-delta.json --previous-tag "$(cat /tmp/latest.txt)" >/dev/null
-          fi
+          # The already-successful release inventory is authoritative. Check every published
+          # Studio tag, even if GitHub's latest marker points at a different older release.
+          # A failed inventory request stops the workflow, never bypasses downgrade checks.
+          python3 - <<'PY2' > /tmp/published-studio-tags.txt
+          import json
+          releases=[r for page in json.load(open("/tmp/releases.json")) for r in page]
+          for r in releases:
+              if not r["draft"] and r["tag_name"].startswith("emocut-v"):
+                  assert "\n" not in r["tag_name"] and "\r" not in r["tag_name"]
+                  print(r["tag_name"])
+          PY2
+          while IFS= read -r previous; do
+            python3 scripts/validate-studio-publication.py studio-publish/receipt.json studio-publish/emocut-update.json studio-publish/signed-delta.json --previous-tag "$previous" >/dev/null
+          done < /tmp/published-studio-tags.txt
           python3 -c "import json; print(json.load(open('dist/emocut-update.json'))['notes'])" > /tmp/notes.txt
           if [ -z "$release_id" ]; then
             gh release create "$tag" --target "$STUDIO_COMMIT" --title "EmoCut Studio $STUDIO_VERSION" --notes-file /tmp/notes.txt --draft

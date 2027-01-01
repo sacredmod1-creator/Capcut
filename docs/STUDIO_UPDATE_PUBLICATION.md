@@ -8,7 +8,7 @@ Android requires its normal installation approval. Never distribute a CI candida
 Beta.14 is the first build with the user-selected permanent package. Earlier
 Studio builds use a different ID and cannot update to it in place; install
 beta.14 alongside them, keeping the old projects. Subsequent org.emocut.motion
-updates use the in-app updater.
+updates use the in-app updater. Stable 1.0.0 preserves this package and signer; ARM64 upgrades from beta.24 (8242) to stable 1.0.0 (10000992) without uninstalling. The stable ordinal is 99; beta ordinals are 1–98, so beta.99 is invalid and cannot alias stable. The publisher and installed updater accept a maximum of 250 MiB APK size.
 
 ## Publish with no private signing key in GitHub
 1. Build and test main, then download the exact successful Android CI artifact.
@@ -26,7 +26,7 @@ updates use the in-app updater.
    successful source run, reconstructs the byte-identical signed APK, checks
    SHA-256, package ID, versionCode, ARM64 ABI and the actual signing certificate
    with Android SDK tools, then creates the public GitHub release with the APK
-   and update manifest. It rejects non-increasing versions, refuses overwrite
+   and update manifest. It rejects non-increasing versions against every published Studio tag (not just the GitHub latest marker), refuses overwrite
    and never publishes a CI candidate. Release tags are `emocut-v<version>`.
    It uses the repository's built-in short-lived GITHUB_TOKEN; no PAT or
    signing secret is required. An approved signed binary is the only payload.

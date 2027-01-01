@@ -21,17 +21,17 @@ val minApi = 29
 // of a one-ABI build (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several).
 val appVersion: String = providers.gradleProperty("capcraft.version").get()
 val appVersionCode: Int = run {
-    val m = requireNotNull(Regex("""(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z-]+?(\.(\d+))?)?""").matchEntire(appVersion)) {
+    val m = requireNotNull(Regex("""(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(-beta(?:\.([1-9][0-9]?))?)?""").matchEntire(appVersion)) {
         "capcraft.version $appVersion is not a version like 1.2.3, 1.2.3-beta or 1.2.3-beta.4"
     }
     val (major, minor, patch) = m.groupValues.subList(1, 4).map { it.toInt() }
-    val pre = if (m.groupValues[4].isEmpty()) null else m.groupValues[6].toIntOrNull() ?: 1
+    val pre = if (m.groupValues[4].isEmpty()) null else m.groupValues[5].toIntOrNull() ?: 1
     require(minor < 100 && patch < 100 && (pre ?: 1) in 1..98) {
         "capcraft.version $appVersion: minor and patch must be under 100, and a pre-release's number 1 to 98"
     }
-    val base = ((major * 100 + minor) * 100 + patch) * 100 + (pre ?: 99)
+    val base = ((major.toLong() * 100 + minor) * 100 + patch) * 100 + (pre ?: 99)
     providers.gradleProperty("capcraft.versionCode").orNull?.let { listed ->
-        require(listed.trim().toIntOrNull() == base) {
+        require(listed.trim().toLongOrNull() == base) {
             "gradle.properties: capcraft.versionCode=$listed, but version $appVersion's is $base (set both before tagging)"
         }
     }
@@ -41,7 +41,9 @@ val appVersionCode: Int = run {
         "x86_64" -> 3
         else -> 0
     }
-    base * 10 + abi
+    val fullCode = base * 10 + abi
+    require(fullCode in 1..2_100_000_000L) { "Studio versionCode exceeds Android's release limit" }
+    fullCode.toInt()
 }
 
 // The release key, when the build is given one (the release workflow passes it from the

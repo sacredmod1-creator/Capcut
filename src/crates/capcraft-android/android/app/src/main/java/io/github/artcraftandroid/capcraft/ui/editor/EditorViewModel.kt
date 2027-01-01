@@ -126,6 +126,7 @@ class EditorViewModel(app: Application, val path: String) : AndroidViewModel(app
     var playhead by mutableLongStateOf(0L)
     var playing by mutableStateOf(false)
         private set
+    private val playbackGate=PlaybackGate()
     var selected: String? by mutableStateOf(null)
     var dock: List<DockLevel> by mutableStateOf(listOf(DockLevel.Root))
     /** The second level a selected clip's tool opened in the bottom bar ("speed", "transform"), or none. */
@@ -573,21 +574,28 @@ class EditorViewModel(app: Application, val path: String) : AndroidViewModel(app
     }
 
     fun togglePlay() {
-        if (playing) stop() else start()
+        if (playing||playbackGate.pending) stop() else start()
     }
 
     fun start() {
         val end = timeline?.durationUs ?: 0L
         if (end <= 0) return
-        val from = if (playhead >= end - 30_000) 0L else playhead
+        // With exact frame navigation, a final frame at high FPS is still
+        // a valid play position. Restart only at the actual end.
+        val from = if (playhead >= end) 0L else playhead.coerceAtLeast(0L)
+        val token=playbackGate.begin()
         viewModelScope.launch {
-            withContext(Threads.commands) { runCatching { play(from) } }
-            playhead = from
-            playing = true
+            val result=withContext(Threads.commands){runCatching{play(from)}}
+            // A quick pause or exact playhead jump may happen while native
+            // play is queued. Never let that stale completion undo it.
+            if(playbackGate.complete(token)){
+                result.onSuccess{playhead=from;playing=true}.onFailure{stop();fail(it)}
+            }
         }
     }
 
     fun stop() {
+        playbackGate.cancel()
         playing = false
         viewModelScope.launch(Threads.commands) { runCatching { pause() } }
     }
@@ -616,7 +624,7 @@ class EditorViewModel(app: Application, val path: String) : AndroidViewModel(app
     /** Moves the playhead (scrubbing): playback stops, the player follows. */
     fun scrub(to: Long) {
         scrubbedAt = android.os.SystemClock.uptimeMillis()
-        if (playing) stop()
+        if (playing||playbackGate.pending) stop()
         val end = timeline?.durationUs ?: 0L
         playhead = to.coerceIn(0L, end.coerceAtLeast(0L))
         viewModelScope.launch(Threads.commands) { runCatching { seek(playhead) } }

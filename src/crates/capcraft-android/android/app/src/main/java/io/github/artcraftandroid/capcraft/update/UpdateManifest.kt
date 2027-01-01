@@ -15,6 +15,8 @@ internal data class UpdateManifest(
     val version: String, val code: Long, val size: Long, val sha256: String,
     val url: String, val notes: String,
 ) {
+    fun isUpgradeFrom(installedCode: Long): Boolean = code > installedCode
+
     companion object {
         fun parse(text: String): UpdateManifest {
             require(text.toByteArray(Charsets.UTF_8).size <= MAX_MANIFEST_BYTES)
@@ -29,13 +31,8 @@ internal data class UpdateManifest(
             require(number("schema") == 1L && string("package") == STUDIO_PACKAGE)
             require(string("abi") == "arm64-v8a" && string("certificateSha256") == STUDIO_CERT)
             val version = string("versionName")
-            val match = requireNotNull(Regex("(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)(?:-beta(?:\\.([1-9][0-9]?))?)?").matchEntire(version))
-            val (major, minor, patch, prerelease) = match.destructured
-            val n = if ("-beta" !in version) 99 else prerelease.toIntOrNull() ?: 1
-            require(n in 1..98 || n == 99 && "-beta" !in version)
             val code = number("versionCode")
-            require(code == ((major.toLong() * 100 + minor.toLong()) * 100 + patch.toLong()) * 1000 + n * 10 + 2)
-            require(code in 1..2100000000)
+            require(code == studioVersionCode(version))
             val size = number("size")
             require(size in 1..MAX_APK_BYTES)
             val hash = string("sha256")
@@ -47,6 +44,16 @@ internal data class UpdateManifest(
             return UpdateManifest(version, code, size, hash, url, notes)
         }
     }
+}
+
+/** Stable releases reserve ordinal 99; beta 1–98 can never alias a stable release. */
+internal fun studioVersionCode(version: String): Long {
+    val match = requireNotNull(Regex("(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)(?:-beta(?:\\.([1-9][0-9]?))?)?").matchEntire(version))
+    val (major, minor, patch, prerelease) = match.destructured
+    val n = if ("-beta" !in version) 99 else prerelease.toIntOrNull() ?: 1
+    require(n in 1..98 || n == 99 && "-beta" !in version)
+    return (((major.toLong() * 100 + minor.toLong()) * 100 + patch.toLong()) * 1000 + n * 10 + 2)
+        .also { require(it in 1..2_100_000_000L) }
 }
 
 internal fun trustedDownloadUri(uri: URI): Boolean =

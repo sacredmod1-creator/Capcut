@@ -16,9 +16,10 @@ export function versionCode(v) {
   if (!m) throw Error('Invalid version');
   const [major,minor,patch] = m.slice(1,4).map(Number), pre = Number(m[4] || 99);
   const code = (((major*100+minor)*100+patch)*100+pre)*10+2;
-  if (minor>99 || patch>99 || pre>99 || !Number.isSafeInteger(code) || code>2100000000) throw Error('Invalid version code');
+  if (minor>99 || patch>99 || (m[4] && pre>98) || !Number.isSafeInteger(code) || code>2100000000) throw Error('Invalid version code');
   return code;
 }
+export const releaseChannel = v => { versionCode(v); return v.includes('-beta.') ? 'earlier' : 'stable'; };
 export const apkUrl = v => RELEASE+'emocut-v'+v+'/EmoCut-Studio-'+v+'-Signed.apk';
 const manifestUrl = v => RELEASE+'emocut-v'+v+'/emocut-update.json';
 function exactAsset(release, name, url) {
@@ -36,7 +37,7 @@ export function validateManifest(m) {
       m.package!==PACKAGE || m.abi!=='arm64-v8a' || m.certificateSha256!==CERT ||
       m.versionCode!==versionCode(m.versionName) || m.versionCode<PINNED.versionCode ||
       m.url!==apkUrl(m.versionName) || typeof m.sha256!=='string' || !sha.test(m.sha256) ||
-      !Number.isSafeInteger(m.size) || m.size<=0 || m.size>300*1024*1024 ||
+      !Number.isSafeInteger(m.size) || m.size<=0 || m.size>250*1024*1024 ||
       typeof m.notes!=='string' || !m.notes.trim() || m.notes.length>4000) throw Error('Rejected release manifest');
   return m;
 }
@@ -46,7 +47,7 @@ export function selectNotes(notes) {
     .slice(0,3).map(x=>x.slice(0,220));
 }
 function present(m, status) {
-  return {schema:1, status, versionName:m.versionName, versionCode:m.versionCode,
+  return {schema:1, status, channel:releaseChannel(m.versionName), versionName:m.versionName, versionCode:m.versionCode,
     package:m.package, abi:m.abi, certificateSha256:m.certificateSha256,
     size:m.size, sha256:m.sha256, notes:selectNotes(m.notes),
     releaseUrl:'https://github.com/'+REPO+'/releases/tag/emocut-v'+m.versionName};

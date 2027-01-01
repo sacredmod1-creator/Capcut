@@ -1,0 +1,58 @@
+package io.github.artcraftandroid.capcraft.ui.editor
+
+fun main(){
+    var count=0
+    fun expect(ok:Boolean,label:String){check(ok){label};count++;println("PASS $label")}
+    val n=TimelineNavigation
+    expect(n.parse("12.345")==12_345_000L,"decimal seconds")
+    expect(n.parse("01:02.3")==62_300_000L,"minutes seconds")
+    expect(n.parse("01:02:03.004")==3_723_004_000L,"full clock")
+    expect(n.parse(" 0 ")==0L,"zero with surrounding whitespace")
+    expect(n.parse("120:59")==7_259_000_000L,"long minute input")
+    expect(n.parse("1:60")==null&&n.parse("1:60:01")==null,"invalid clock carries refused")
+    expect(listOf("-1","+1","1e3","NaN","1.1234","1::00","1:2:3:4","99999999999999999","").all{n.parse(it)==null},"malformed input rejected")
+    expect(n.format(3_723_004_999L)=="01:02:03.004","clock format truncates display to ms")
+    val f30=TimelineNavigation.Rate(30,1);val f60=TimelineNavigation.Rate(60,1);val ntsc=TimelineNavigation.Rate(30000,1001);val ntsc60=TimelineNavigation.Rate(60000,1001)
+    expect(n.frameStart(1,f30)==33_334L&&n.frameAt(33_334L,f30)==1L,"30fps rounded-up frame boundary")
+    expect(n.frameAt(33_333L,f30)==0L,"one microsecond before frame boundary")
+    expect(n.frameStart(1,ntsc)==33_367L&&n.frameStart(30,ntsc)==1_001_000L,"29.97 rational timing")
+    expect(n.frameStart(1,ntsc60)==16_684L&&n.frameStart(60,ntsc60)==1_001_000L,"59.94 rational timing")
+    expect(n.frameStart(1,TimelineNavigation.Rate(24,1))==41_667L,"24fps boundary")
+    for(rate in listOf(f30,f60,ntsc,ntsc60,TimelineNavigation.Rate(24,1))){
+        expect((0L..600L).all{frame->n.frameStart(frame,rate)?.let{n.frameAt(it,rate)==frame}==true},
+            "round-trip every frame at ${rate.num}/${rate.den}")
+    }
+    expect(n.lastFrame(1_000_000L,f60)==983_334L,"last 60fps frame not hardcoded 34ms before end")
+    expect(n.lastFrame(1_001_000L,ntsc)==967_634L,"last NTSC frame")
+    expect(n.lastFrame(10_000L,f30)==0L,"sub-frame clip")
+    expect(n.step(1_000_000L,1_000_000L,f60,-1)==983_334L,"back from project end reaches last frame")
+    expect(n.step(983_334L,1_000_000L,f60,1)==null,"no nonexistent next frame")
+    expect(n.step(0L,1_000_000L,f30,-1)==null,"no negative frame")
+    expect(n.step(50_000L,1_000_000L,f30,-1)==0L&&n.step(50_000L,1_000_000L,f30,1)==66_667L,"step from unsnapped playhead")
+    expect(n.step(0,1_000_000,f30,0)==null,"invalid step direction")
+    expect(n.frameAt(0,TimelineNavigation.Rate(1,0))==null&&n.frameStart(1,TimelineNavigation.Rate(0,1))==null&&n.frameAt(-1,f30)==null,"invalid rate/time rejected")
+    expect(n.frameStart(Long.MAX_VALUE,TimelineNavigation.Rate(1,1))==null,"overflow-safe frame start")
+    val a=TimelineNavigation.Clip("a","Narration","audio",1_000_000,2_000_000,listOf(0,1_000_000,1_000_000,2_000_000,-1,2_000_001))
+    val b=TimelineNavigation.Clip("b","Opening","main",0,1_000_000)
+    val c=TimelineNavigation.Clip("c","Titles","text",3_000_000,1_000_000)
+    val corrupt=TimelineNavigation.Clip("bad","broken","audio",Long.MAX_VALUE,1)
+    val outside=TimelineNavigation.Clip("out","out","audio",5_000_000,1_000_000)
+    val clips=listOf(a,c,b,corrupt,outside)
+    expect(n.cuts(clips,4_000_000)==listOf(0L,1_000_000L,3_000_000L,4_000_000L),"deduplicated real cuts and project edges")
+    expect(n.keys(a,4_000_000)==listOf(1_000_000L,2_000_000L,3_000_000L),"selected key offsets converted to timeline")
+    expect(n.keys(outside,4_000_000).isEmpty(),"out-of-project keyframe rejected")
+    expect(n.adjacent(listOf(1L,3L,2L),2L,-1)==1L&&n.adjacent(listOf(1L,3L,2L),2L,1)==3L,"strict previous/next edit point")
+    expect(n.search(clips,"NARRATION",4_000_000).map{it.id}==listOf("a"),"case-independent clip name search")
+    expect(n.search(clips,"audio",4_000_000).map{it.id}==listOf("a"),"track search excludes invalid clips")
+    expect(n.search(clips,"",4_000_000).map{it.id}==listOf("b","a","c"),"clip list sorted by actual timeline")
+    val gate=PlaybackGate()
+    val aToken=gate.begin();expect(gate.pending,"native start pending")
+    gate.cancel();expect(!gate.pending&&!gate.complete(aToken),"pause invalidates queued start")
+    val bToken=gate.begin();val cToken=gate.begin()
+    expect(!gate.complete(bToken)&&gate.pending,"superseded completion cannot override latest start")
+    expect(gate.complete(cToken)&&!gate.pending,"current native start completes once")
+    expect(!gate.complete(cToken),"duplicate completion ignored")
+    val dToken=gate.begin();gate.cancel();val eToken=gate.begin()
+    expect(!gate.complete(dToken)&&gate.complete(eToken),"scrub then newer play honored")
+    println("$count timeline and playback checks")
+}

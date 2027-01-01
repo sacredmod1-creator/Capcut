@@ -4,6 +4,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import wave
+import struct
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from pathlib import Path
@@ -56,6 +58,24 @@ class ProofTests(unittest.TestCase):
             with self.assertRaises(P.ProofFailure):P.png_image(b"fake png")
             with self.assertRaises(P.ProofFailure):P.png_image(image_bytes(poster))
 
+    def test_quiet_fixture_and_measurement_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/"quiet.wav";P.audio_fixture(f)
+            with wave.open(str(f),"rb") as w:
+                self.assertEqual((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes()),(1,2,16000,128000))
+                values=struct.unpack("<128000h",w.readframes(128000))
+            self.assertTrue(all(x==0 for x in values[:16000]+values[48000:64000]+values[112000:]))
+            self.assertGreater(max(values[16000:48000]),10000)
+            self.assertGreater(max(values[64000:112000]),10000)
+        def root(cut):
+            node=ET.Element("hierarchy")
+            for label in (cut,"Retained: 6.30s of 8.00s","1 internal quiet span(s)"):
+                ET.SubElement(node,"node",package=P.PACKAGE,text=label)
+            return node
+        result=P.quiet_measurement(root("Start −0.85s   End −0.85s"))
+        self.assertEqual(result["internal_pauses"],1)
+        with self.assertRaises(P.ProofFailure):P.quiet_measurement(root("Start −0.00s   End −0.85s"))
+
     def test_proof_report_discloses_incomplete(self):
         with tempfile.TemporaryDirectory() as d:
             r=P.Runner("emulator-5554",Path(d),"demo-commit")
@@ -65,6 +85,58 @@ class ProofTests(unittest.TestCase):
             self.assertEqual(result["status"],"required proof incomplete")
             self.assertEqual(result["verified_screenshots"],[])
             self.assertTrue(result["not_arm64_physical_device"])
+
+    def test_boot_uses_sdk_adb_path_and_has_bounded_diagnostics(self):
+        source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        self.assertIn('test -x "$ANDROID_HOME/platform-tools/adb"',source)
+        self.assertIn('"$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"',source)
+        boot=source.split("name: Boot real Android emulator")[1]
+        self.assertIn('export PATH="$ANDROID_HOME/platform-tools:$PATH"',boot)
+        self.assertLess(boot.index('adb version'),boot.index('adb get-state'))
+        self.assertIn('timeout 10 adb shell getprop sys.boot_completed',boot)
+        self.assertIn('tail -100 "$PROOF_DIR/diagnostics/emulator.log"',boot)
+
+    def test_avd_creation_and_launch_share_explicit_registry(self):
+        source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        boot=source.split("name: Boot real Android emulator")[1]
+        self.assertIn('export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"',boot)
+        self.assertIn('--path "$ANDROID_AVD_HOME/EmoCutProof.avd"',boot)
+        self.assertLess(boot.index('create avd'),boot.index('-list-avds'))
+        self.assertLess(boot.index('grep -Fxq EmoCutProof'),boot.index('-avd EmoCutProof'))
+        self.assertLess(boot.index('kill -0 "$emulator_pid"'),boot.index('adb get-state'))
+        self.assertIn('deadline=$((SECONDS + 600))',boot)
+        self.assertEqual(source.count('create avd'),1)
+
+    def test_navigator_measurement_requires_real_frame_step(self):
+        def root(*labels):
+            n=ET.Element("hierarchy")
+            for label in labels:ET.SubElement(n,"node",package=P.PACKAGE,text=label)
+            return n
+        second=root("Frame 2 of 90 • 30/1 fps","00:00:00.033 / 00:00:03.000")
+        self.assertEqual(P.navigator_measurement(second)["position"],"00:00:00.033")
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 1 of 90 • 30/1 fps","00:00:00.000 / 00:00:03.000"))
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 2 of 90 • 30/1 fps","00:00:00.500 / 00:00:03.000"))
+        self.assertEqual(P.navigator_clip_measurement(root("1 matching clips • scroll to browse",
+            "Main • 00:00:00.000 → 00:00:03.000"))["matching_clips"],1)
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_clip_measurement(root("0 matching clips • scroll to browse"))
+
+    def test_exact_source_version_and_proof_abi(self):
+        stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
+        beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"
+        self.assertEqual(P.expected_version(stable),("1.0.0",10000993))
+        self.assertEqual(P.expected_version(beta),("0.0.8-beta.24",8243))
+        good="package: name='org.emocut.motion' versionCode='10000993' versionName='1.0.0' platformBuildVersionName='17'"
+        self.assertEqual(P.verify_apk_version(stable,good)["version_name"],"1.0.0")
+        for bad in (good.replace("10000993","10000992"),good.replace("1.0.0","0.0.8-beta.24")):
+            with self.assertRaises(P.ProofFailure):P.verify_apk_version(stable,bad)
+        with self.assertRaises(P.ProofFailure):P.expected_version(stable.replace("1000099","824"))
+        with self.assertRaises(P.ProofFailure):P.expected_version(stable+stable)
+        workflow=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        self.assertIn("android/gradle.properties",workflow)
+        self.assertIn("proof.verify_apk_version",workflow)
 
     def test_workflow_uploads_only_proof_and_never_signing_secrets(self):
         source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()

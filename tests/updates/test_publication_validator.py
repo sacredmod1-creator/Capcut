@@ -27,4 +27,31 @@ class PublicationTests(unittest.TestCase):
    self.assertNotEqual(run(current,badging.replace('org.emocut.motion','old.package')),0)
    self.assertNotEqual(run(current,previous='emocut-v0.0.8-beta.15'),0)
    self.assertEqual(run(current,previous='emocut-v0.0.8-beta.14'),0)
+ def test_stable_upgrade_and_manifest_parity(self):
+  with tempfile.TemporaryDirectory() as td:
+   p=pathlib.Path(td); h='a'*64
+   root='https://github.com/sacredmod1-creator/Capcut/releases/download/'
+   def run(v,code,previous=None,size=100,notes='Fixture',schema=1):
+    receipt={'schema':1,'runId':1,'headSha':'b'*40,'artifactName':f'EmoCut-Studio-{v}-ARM64-CI-CANDIDATE-DO-NOT-INSTALL'}
+    manifest={'schema':schema,'package':'org.emocut.motion','abi':'arm64-v8a','certificateSha256':CERT,'versionName':v,'versionCode':code,'size':size,'sha256':h,'url':root+f'emocut-v{v}/EmoCut-Studio-{v}-Signed.apk','notes':notes}
+    delta={'target_sha256':h,'target_size':size,'source_sha256':'c'*64}
+    for name,x in [('receipt',receipt),('manifest',manifest),('delta',delta)]: (p/name).write_text(json.dumps(x))
+    cmd=[sys.executable,str(SCRIPT),str(p/'receipt'),str(p/'manifest'),str(p/'delta')]
+    if previous: cmd+=['--previous-tag',previous]
+    return subprocess.run(cmd,capture_output=True).returncode
+   self.assertEqual(run('1.0.0',10000992,'emocut-v0.0.8-beta.24'),0)
+   self.assertNotEqual(run('0.0.8-beta.24',8242,'emocut-v1.0.0'),0)
+   self.assertNotEqual(run('1.0.0',10000992,'emocut-v1.0.0'),0)
+   self.assertEqual(run('1.0.1',10001992,'emocut-v1.0.0'),0)
+   self.assertNotEqual(run('1.0.0-beta.99',10000992),0)
+   self.assertEqual(run('1.0.0-beta.98',10000982),0)
+   self.assertEqual(run('1.0.0-beta',10000012),0)
+   self.assertNotEqual(run('1.0.0',8242),0)
+   self.assertNotEqual(run('01.0.0',10000992),0)
+   self.assertNotEqual(run('999.0.0',9990000992),0)
+   self.assertNotEqual(run('1.0.0',10000992,size=250*1024*1024+1),0)
+   self.assertNotEqual(run('1.0.0',10000992,notes='   '),0)
+   self.assertNotEqual(run('1.0.0',10000992,notes='bad\r'),0)
+   self.assertNotEqual(run('1.0.0',float(10000992)),0)
+   self.assertNotEqual(run('1.0.0',10000992,schema=True),0)
 if __name__=='__main__': unittest.main()
