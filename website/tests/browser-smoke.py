@@ -39,7 +39,7 @@ try:
             page.goto(f'http://127.0.0.1:{port}/',wait_until='networkidle')
             page.wait_for_function("document.getElementById('release-state').dataset.status!=='checking'")
             page.wait_for_function("!document.getElementById('android-gallery').hidden")
-            assert page.locator('#screenshots figure').count()==6
+            assert page.locator('#screenshots figure').count()==min(12,len(json.loads((root/'public/screenshots.json').read_text())))
             version = future_version if stable else pinned['versionName']
             stable_channel = '-beta.' not in version
             assert page.locator('#release-version').inner_text()==version
@@ -53,7 +53,7 @@ try:
             assert ('Historical capture' if screenshot_version!=version else 'Captured release') in tag
             assert not errors, errors
             # Marketing content has no repository promotion; source access
-            # and hosting disclosure remain real and accessible in legal.
+            # and exact source archives remain real and accessible in legal.
             assert 'github' not in page.locator('body').inner_text().lower()
             assert page.locator('#download-main').get_attribute('href').startswith('/api/download?v=')
             if not stable:
@@ -64,13 +64,21 @@ try:
             page.locator('a[href="#legal"]').click()
             assert page.locator('#legal').get_attribute('open') is not None
             assert 'corresponding source' in page.locator('#legal').inner_text().lower()
-            assert 'github release host' in page.locator('#legal').inner_text().lower()
+            assert 'github' not in page.locator('body').inner_text().lower()
             assert page.locator('#legal > summary').inner_text() == 'EmoCut License'
             assert 'capcraft' not in page.locator('#legal').inner_text().lower()
-            assert page.locator('#legal a[href$="/EMOCUT_LICENSE.md"]').is_visible()
+            assert page.locator('#legal a[href="/assets/legal/emocut-license.txt"]').is_visible()
+            assert page.locator('#legal a[href="/assets/legal/agpl-3.0.txt"]').is_visible()
+            assert page.locator('#source-main').get_attribute('href') == f'/api/source?v={version}'+('' if stable else '&saved=1')
+            assert not page.locator('a[href^="https://github.com"]').count()
+            if not stable:
+                response=page.request.get(f'http://127.0.0.1:{port}'+page.locator('#source-main').get_attribute('href'),max_redirects=0)
+                assert response.status==302
+                assert response.headers['location'].endswith('/archive/refs/tags/emocut-v'+pinned['versionName']+'.zip')
             page.locator('#legal .software-notices > summary').click()
-            assert page.locator('#legal a[href$="/NOTICE"]').is_visible()
-            assert page.locator('#legal a[href$="/THIRD_PARTY_NOTICES.md"]').is_visible()
+            assert page.locator('#legal a[href="/assets/legal/upstream-notices.txt"]').is_visible()
+            assert page.locator('#legal a[href="/assets/legal/third-party-notices.txt"]').is_visible()
+            assert page.request.get(f'http://127.0.0.1:{port}/assets/legal/agpl-3.0.txt').body()==(root/'../LICENSE').read_bytes()
             assert 'capcraft android and concat' in page.locator('#legal .software-notices').inner_text().lower()
             page.locator('#legal .software-notices > summary').click()
             page.locator('#legal > summary').click()
@@ -83,7 +91,7 @@ try:
             page.wait_for_timeout(200)
             page.screenshot(path=str(output/f'{name}-hero.png'))
             page.screenshot(path=str(output/f'{name}-full.png'),full_page=True)
-            print(name,'PASS no overflow, six real historical screenshots, exact channel, fingerprint, refresh, no errors')
+            print(name,'PASS no overflow, real captures, exact channel/source, fingerprint, refresh, no errors')
             # Simulated offline retry must not relabel a verified stable build as
             # live or switch to an older pinned version within this session.
             if stable:
@@ -96,6 +104,9 @@ try:
                 assert 'Retry checked release'==page.locator('#download-label').inner_text()
                 assert not page.locator('#saved-option').is_hidden()
                 assert page.locator('#saved-download').get_attribute('href')==f'/api/download?v={pinned["versionName"]}&saved=1'
+                assert page.locator('#source-main').get_attribute('href')==f'/api/source?v={future_version}'
+                assert page.locator('#source-saved').get_attribute('href')==f'/api/source?v={pinned["versionName"]}&saved=1'
+
             page.close()
         b.close()
 finally:

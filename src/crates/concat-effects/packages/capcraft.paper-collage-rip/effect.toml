@@ -1,0 +1,44 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.paper-collage-rip"
+name = "Paper Collage Rip"
+version = 1
+kind = "effect"
+category = "Texture"
+order = 401
+description = "A shifting torn collage edge with folded shadow and off-register printed image."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 75
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 20
+max = 130
+default = 75
+step = 1
+unit = "%"
+
+[[param]]
+key = "depth"
+label = "Depth"
+type = "int"
+min = 10
+max = 100
+default = 80
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

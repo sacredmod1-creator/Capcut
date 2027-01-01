@@ -151,8 +151,19 @@ def license_measurement(root, *, notices=False):
         raise ProofFailure("Raw repository URL still visible in license UI")
     if notices:
         source = find_node(root, "Get corresponding source")
-        if source is None or source[1].get("clickable") != "true":
-            raise ProofFailure("Corresponding source button is not visible and actionable")
+        if source is None:
+            raise ProofFailure("Corresponding source button label is not visible")
+        bounds, node = source
+        # Compose can expose a TextView child within the actual clickable Row.
+        # Require either that exact label node, or its direct enclosing parent,
+        # to be enabled, clickable and bounded in the same app.
+        parent = next((p for p in root.iter("node") if node in list(p)), None)
+        action = node if node.get("clickable") == "true" else parent
+        action_bounds = parse_bounds(action.get("bounds")) if action is not None else None
+        if (action is None or action.get("package") != PACKAGE or action.get("enabled") == "false"
+                or action.get("clickable") != "true" or action_bounds is None
+                or not inside(bounds, action_bounds)):
+            raise ProofFailure("Corresponding source label is not inside an actionable control")
         if not find_node(root, "Free access to the corresponding source (AGPL)."):
             raise ProofFailure("Source access explanation is missing")
         if not (find_node(root, "Software notices") and find_node(root, "Upstream copyright notices")
@@ -533,8 +544,8 @@ class Runner:
         self.tap("Clear search")
         self.type_catalogue_query("Rainbow%sGlitter%sDrift","1 result")
         self.shot("11-effect-search-result", ["1 result", "Rainbow Glitter Drift"], 45)
-        self.tap("Clear search")
-        self.wait(["My presets", "Recent", "Rainbow Glitter Drift"], 45)
+        # Keep the exact result visible for the following preset test; newer
+        # effect cards may legitimately push this older look down the shelf.
         self.optional.append({"stage":"catalogue search","status":"actual empty and exact result verified"})
 
     def effect_and_preset(self):
@@ -542,7 +553,7 @@ class Runner:
         self.choose_clip()
         self.tap("Effects")
         self.tap("Video effects")
-        self.shot("04-effects",["My presets","Recent","Rainbow Glitter Drift"],90)
+        self.shot("04-effects",["My presets","Recent"],90)
         self.catalogue_search_proof()
         self.tap("Rainbow Glitter Drift")
         self.wait(["Save preset"],45)
@@ -646,6 +657,20 @@ class Runner:
         self.shot("14-starter-slots", ["Use Photo rhythm", "0 of 6 slots selected", "Create video"], 45)
         self.optional.append({"stage":"quick creates","status":"offline starter shelf and actual six-slot replacement dialog verified"})
 
+    def new_effect_proof(self):
+        # Use a disposable real editor project. A new native effect must be
+        # searchable from the actual shelf and selectable on a clip.
+        self.fresh_feature_project()
+        self.choose_clip()
+        self.tap("Effects")
+        self.tap("Video effects")
+        self.type_catalogue_query("Prism%sGyroscope", "1 result")
+        self.shot("17-new-effect-search", ["1 result", "Prism Gyroscope"], 45)
+        self.tap("Prism Gyroscope")
+        self.wait(["Save preset", "Prism Gyroscope"], 45)
+        self.shot("18-new-effect-applied", ["Prism Gyroscope", "Save preset"], 45)
+        self.optional.append({"stage":"new native effect","status":"Prism Gyroscope found and selected on an actual imported test clip"})
+
     def license_proof(self):
         # Use the real Home/Me/About route; do not inject a test-only activity
         # or substitute a host copy of the notices file.
@@ -736,6 +761,11 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"quick creates","status":"not fully verified","reason":str(exc)})
             self.diagnostic("quick-creates-failure")
+        try:
+            self.new_effect_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"new native effect","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("new-effect-proof-failure")
         try:
             self.license_proof()
         except Exception as exc:

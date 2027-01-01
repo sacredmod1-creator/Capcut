@@ -67,6 +67,8 @@ Artifact name **EmoCut-Android-Emulator-Proof-<checkout SHA>**.
 - screenshots/15-emocut-license.png: optional actual EmoCut License screen.
 - screenshots/16-software-notices.png: optional actual retained copyright
   notice screen, separate from the branded main license page.
+- screenshots/17-new-effect-search.png: optional actual search result for Prism Gyroscope.
+- screenshots/18-new-effect-applied.png: optional actual selection on a synthetic test clip; does not measure physical-device render performance.
 - diagnostics/: generated source PNG, accessibility XML, ELF/signing/package
   checks, emulator and logcat outputs, step logs. Any NOT-PROOF diagnostic
   PNG and any preview-unverified screenshot must NOT be used as website proof.

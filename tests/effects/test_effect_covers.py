@@ -30,7 +30,15 @@ class Covers(unittest.TestCase):
     def test_atlas_bounds_unique_and_compact(self):
         index=json.loads((COVERS/"index.json").read_text());size=index["tile_size"];cards=index["cards"]
         pages={p.name:dimensions(p) for p in COVERS.glob("atlas_*.webp")}
-        self.assertEqual(len(pages),(len(cards)+63)//64);self.assertLessEqual(len(pages),16);rects=set()
+        # Preserve all previously shipped atlas bytes: Studio 1.0.6 appends a
+        # compact independent page instead of recompressing the partial atlas_09.
+        added=set(json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text()))
+        old_pages={card["page"] for eid,card in cards.items() if eid not in added}
+        new_pages={cards[eid]["page"] for eid in added}
+        self.assertFalse(old_pages & new_pages)
+        self.assertEqual(len(old_pages),(len(cards)-len(added)+63)//64)
+        self.assertEqual(len(new_pages),(len(added)+63)//64)
+        self.assertEqual(set(pages),old_pages|new_pages);self.assertLessEqual(len(pages),16);rects=set()
         for id,c in cards.items():
             self.assertIn(c["page"],pages);self.assertEqual(c["size"],size)
             w,h=pages[c["page"]];self.assertEqual((w,h),(size*8,size*8));x,y=c["x"],c["y"]
@@ -44,6 +52,8 @@ class Covers(unittest.TestCase):
         cards=json.loads((motion/"index.json").read_text())["cards"]
         manifests={e["id"]:e["kind"] for e in (tomllib.loads(p.read_text())["effect"] for p in (ROOT/"src/crates/concat-effects/packages").glob("*/effect.toml"))}
         self.assertTrue({i for i,k in manifests.items() if k=="transition"} <= set(cards))
+        added=set(json.loads((ROOT/"docs/studio-1.0.6-new-effect-ids.json").read_text()))
+        self.assertTrue(added <= set(cards),"all new animated shaders need real motion previews")
         pages={p.name:dimensions(p) for p in motion.glob("motion_*.webp")}
         self.assertLessEqual(len(pages),32)
         bounds=set()

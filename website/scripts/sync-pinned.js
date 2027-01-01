@@ -26,7 +26,10 @@ text('release-state','Saved release '+r.versionName+' · live check unavailable'
 text('release-channel',stable?'STABLE RELEASE':'SIGNED RELEASE');text('channel-detail',stable?'Stable':'Earlier release');
 text('noscript-release','Signed saved release: '+r.versionName+'. JavaScript is required to check for updates.');
 const savedLink='/api/download?v='+encodeURIComponent(r.versionName)+'&saved=1';
-link('download-main',savedLink);link('saved-download',savedLink);text('saved-download','Download saved release '+r.versionName);link('official-release',r.releaseUrl);
+link('download-main',savedLink);link('saved-download',savedLink);text('saved-download','Download saved release '+r.versionName);
+const sourceLink='/api/source?v='+encodeURIComponent(r.versionName)+'&saved=1';
+link('source-main',sourceLink);text('source-main','Get corresponding source · '+r.versionName);
+link('source-saved',sourceLink);text('source-saved','Saved release source · '+r.versionName);
 html=html.replace(/(id="release-pill" data-channel=")[^"]*(")/,(_,a,b)=>a+r.channel+b);
 html=html.replace(/(<ul id="whats-new">)[\s\S]*?(<\/ul>)/,(_,a,b)=>a+r.notes.map(x=>'<li>'+escape(x)+'</li>').join('')+b);
 if(process.argv.includes('--check')){

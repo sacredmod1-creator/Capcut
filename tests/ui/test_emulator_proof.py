@@ -198,6 +198,16 @@ class ProofTests(unittest.TestCase):
         inaccessible=root(*source,*copyright)
         next(e for e in inaccessible.iter("node") if e.get("text")==source[0]).set("clickable","false")
         with self.assertRaises(P.ProofFailure):P.license_measurement(inaccessible,notices=True)
+        nested=root(*source,*copyright)
+        child=next(e for e in nested.iter("node") if e.get("text")==source[0])
+        child.set("clickable","false")
+        child.set("bounds","[90,460][937,503]")
+        nested.remove(child)
+        row=ET.SubElement(nested,"node",package=P.PACKAGE,bounds="[53,413][1027,550]",enabled="true",clickable="true")
+        row.append(child)
+        self.assertTrue(P.license_measurement(nested,notices=True)["source_button_visible"])
+        row.set("bounds","[0,0][90,100]")
+        with self.assertRaises(P.ProofFailure):P.license_measurement(nested,notices=True)
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def license_proof(self):",1)[1].split("    def run(self):",1)[0]
         for step in ("Me","About EmoCut Studio","About options","EmoCut License","Included software notices"):
@@ -206,6 +216,15 @@ class ProofTests(unittest.TestCase):
         self.assertIn('"16-software-notices"',flow)
         self.assertIn('"Get corresponding source"',flow)
         self.assertIn("self.license_proof()",script.split("    def run(self):",1)[1])
+
+    def test_new_effect_proof_uses_real_search_and_apply(self):
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def new_effect_proof(self):",1)[1].split("    def license_proof(self):",1)[0]
+        for step in ('self.fresh_feature_project()', 'self.choose_clip()', 'self.tap("Effects")', 'self.tap("Video effects")',
+                     'self.type_catalogue_query("Prism%sGyroscope", "1 result")', '"17-new-effect-search"',
+                     'self.tap("Prism Gyroscope")', '"18-new-effect-applied"', '"Save preset"'):
+            self.assertIn(step,flow)
+        self.assertIn("self.new_effect_proof()",script.split("    def run(self):",1)[1])
 
     def test_exact_source_version_and_proof_abi(self):
         stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"

@@ -171,12 +171,25 @@ class DaylightUI(unittest.TestCase):
         self.assertTrue(disclosure.startswith("<summary>EmoCut License</summary>"))
         branded,secondary=disclosure.split('<details class="software-notices">',1)
         self.assertNotIn("CapCraft",branded)
-        self.assertIn("EMOCUT_LICENSE.md",branded)
-        self.assertIn("blob/main/LICENSE",branded)
-        self.assertIn("Corresponding source",branded)
+        self.assertIn('href="/assets/legal/emocut-license.txt"',branded)
+        self.assertIn('href="/assets/legal/agpl-3.0.txt"',branded)
+        self.assertIn("Get corresponding source",branded)
+        self.assertIn('id="source-main" href="/api/source?v=',branded)
         self.assertIn("CapCraft Android and Concat",secondary)
-        self.assertIn("blob/main/NOTICE",secondary)
-        self.assertIn("THIRD_PARTY_NOTICES.md",secondary)
+        self.assertIn('href="/assets/legal/upstream-notices.txt"',secondary)
+        self.assertIn('href="/assets/legal/third-party-notices.txt"',secondary)
+        self.assertNotIn("github.com",website.lower())
+        self.assertNotIn("github release host",website.lower())
+        self.assertNotIn("official-release",website)
+        legal_assets=ROOT/"website/public/assets/legal"
+        for source,target in (
+            ("EMOCUT_LICENSE.md","emocut-license.txt"),
+            ("LICENSE","agpl-3.0.txt"),
+            ("NOTICE","upstream-notices.txt"),
+            ("src/crates/capcraft-android/NOTICE.md","android-notices.txt"),
+            ("THIRD_PARTY_NOTICES.md","third-party-notices.txt"),
+        ):
+            self.assertEqual((ROOT/source).read_bytes(),(legal_assets/target).read_bytes())
     def test_version_text_layout(self):
         setting=HOME.split("private fun SettingRow",1)[1].split("private fun Page",1)[0]
         self.assertIn("heightIn(min = 60.dp)",setting)

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fallback,apkUrl} from '../lib/release.js';
+import {fallback,apkUrl,sourceArchiveUrl} from '../lib/release.js';
 import latestRoute from '../api/latest.js';
 import downloadRoute from '../api/download.js';
+import sourceRoute from '../api/source.js';
 
 // Prevent network entirely to exercise the deployed handlers' pinned fallback.
 globalThis.fetch=async()=>{throw Error('Simulated upstream outage')};
@@ -26,7 +27,7 @@ test('download rejects duplicates, version race and malicious versions',async()=
     const res=await invoke(downloadRoute,'GET',url);assert.ok([400,409].includes(res.statusCode));assert.equal(res.headers.location,undefined)
   }
 });
-test('download and latest reject POST',async()=>{for(const r of [downloadRoute,latestRoute]){const res=await invoke(r,'POST');assert.equal(res.statusCode,405);assert.equal(res.headers.allow,'GET, HEAD')}});
+test('download and latest reject POST',async()=>{for(const r of [downloadRoute,latestRoute,sourceRoute]){const res=await invoke(r,'POST');assert.equal(res.statusCode,405);assert.equal(res.headers.allow,'GET, HEAD')}});
 
 test('explicit saved mode does not contact upstream and redirects only the exact pinned version',async()=>{
  const v=fallback().versionName;globalThis.fetch=()=>{throw Error('Network must not be called')};
@@ -35,4 +36,24 @@ test('explicit saved mode does not contact upstream and redirects only the exact
  for(const q of ['saved=1','v='+v+'&saved=0','v='+v+'&saved=1&saved=1','v='+v+'&saved=1&url=https%3A%2F%2Fevil.example','v=0.0.0&saved=1','v=https%3A%2F%2Fevil.example&saved=1']){
  const bad=await invoke(downloadRoute,'GET','/api/download?'+q);assert.ok([400,409].includes(bad.statusCode));assert.equal(bad.headers.location,undefined);
  }
+});
+
+test('source returns exact pinned release archive without accepting arbitrary redirects',async()=>{
+ const v=fallback().versionName;
+ const r=await invoke(sourceRoute,'GET','/api/source?v='+v);
+ assert.equal(r.statusCode,302);assert.equal(r.headers.location,sourceArchiveUrl(v));
+ assert.equal(r.body,undefined);assert.equal(r.headers['x-emocut-release-status'],'pinned');
+ assert.ok(r.headers.location.endsWith('/archive/refs/tags/emocut-v'+v+'.zip'));
+ const saved=await invoke(sourceRoute,'HEAD','/api/source?v='+v+'&saved=1');
+ assert.equal(saved.statusCode,302);assert.equal(saved.headers.location,r.headers.location);
+});
+test('source rejects missing, duplicate, stale, arbitrary or malicious version/URL parameters',async()=>{
+ const v=fallback().versionName;
+ for(const q of ['', 'saved=1', 'v=', 'v='+v+'&saved=2', 'v='+v+'&saved=1&saved=1',
+                 'v='+v+'&v='+v,'url=https%3A%2F%2Fevil.example','v='+v+'&url=https%3A%2F%2Fevil.example',
+                 'v=0.0.0&saved=1','v=https%3A%2F%2Fevil.example&saved=1','v='+v+'%2F..%2F..%2Fmain']){
+  const bad=await invoke(sourceRoute,'GET','/api/source?'+q);
+  assert.ok([400,409].includes(bad.statusCode),q);assert.equal(bad.headers.location,undefined);
+ }
+ assert.throws(()=>sourceArchiveUrl('https://evil.example'));
 });

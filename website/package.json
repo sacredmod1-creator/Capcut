@@ -7,8 +7,9 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node scripts/sync-pinned.js --check && node --test tests/*.test.js",
+    "test": "node scripts/sync-pinned.js --check && node scripts/sync-legal.js --check && node --test tests/*.test.js",
     "dev": "node tests/dev-server.js",
-    "sync:pinned": "node scripts/sync-pinned.js"
+    "sync:pinned": "node scripts/sync-pinned.js",
+    "sync:legal": "node scripts/sync-legal.js"
   }
 }
