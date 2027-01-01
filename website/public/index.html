@@ -19,9 +19,10 @@
 <h1 id="hero-title">Cut to your<br>own <span>rhythm.</span></h1>
 <p class="hero-subtitle">Create smooth beat edits, precise cuts and cinematic looks. Your next great video starts here.</p>
 <div class="download-controls">
-<a class="primary" id="download-main" href="https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.24/EmoCut-Studio-0.0.8-beta.24-Signed.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span><strong>Download for Android</strong><small id="download-meta">0.0.8-beta.24 · 87.5 MiB · ARM64</small></span><span class="arrow" aria-hidden="true">↗</span></a>
-<span class="release-state" id="release-state" role="status">Checking latest release…</span>
-<noscript><p class="release-state">Pinned signed beta.24 release. JavaScript is required to check newer releases.</p></noscript>
+<a class="primary" id="download-main" href="https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.24/EmoCut-Studio-0.0.8-beta.24-Signed.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span><strong id="download-label">Download saved release</strong><small id="download-meta">0.0.8-beta.24 · 87.5 MiB · ARM64</small></span><span class="arrow" aria-hidden="true">↗</span></a>
+<div class="download-status-row"><span class="release-state" id="release-state" role="status">Saved release 0.0.8-beta.24 · live check unavailable</span><button class="refresh-release" id="refresh-release" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 11V5m0 6h-6"/></svg>Check version</button></div>
+<p class="download-help"><a id="direct-download" href="https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.24/EmoCut-Studio-0.0.8-beta.24-Signed.apk">Direct APK link</a><span>·</span><a href="#install">Installation guide</a></p>
+<noscript><p class="release-state" id="noscript-release">Signed saved release: 0.0.8-beta.24. JavaScript is required to check for updates.</p></noscript>
 </div>
 <div class="hero-foot"><span>✓ Signed APK</span><span>✓ Android 10+</span><span>✓ No account required to download</span></div>
 </div>
@@ -38,8 +39,8 @@
 </section>
 
 <section class="release-card" aria-label="Release information">
-<div class="release-head"><div><p class="eyebrow">RELEASE INFORMATION</p><h2 id="release-version">0.0.8-beta.24</h2><p class="muted small" id="version-code">Version code 8242 · ARM64 (aarch64)</p></div><span class="pill"><span class="dot"></span> BETA SIGNED APK</span></div>
-<div class="release-content"><div><h3>What's new</h3><ul id="whats-new"><li>Smart Quiet Trim for quiet audio edges.</li><li>Composition guides for social video framing.</li></ul></div><div class="details"><h3>Download details</h3><dl><div><dt>APK size</dt><dd id="size">87.5 MiB</dd></div><div><dt>Package</dt><dd>org.emocut.motion</dd></div><div><dt>Architecture</dt><dd>arm64-v8a</dd></div></dl><details><summary>File &amp; signing fingerprints</summary><p class="hash-label">APK SHA-256</p><code id="file-hash">1eddb9b02edbb24fdfa371baa5c3702d6dad2d071b28a897fee6cf59f922d9d2</code><p class="hash-label">Signing certificate SHA-256</p><code id="cert-hash">9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d</code><button type="button" id="copy-hash">Copy APK checksum</button><span id="copy-result" role="status"></span></details></div></div>
+<div class="release-head"><div><p class="eyebrow">RELEASE INFORMATION</p><h2 id="release-version">0.0.8-beta.24</h2><p class="muted small" id="version-code">Version code 8242 · ARM64 (aarch64)</p></div><span class="pill" id="release-pill" data-channel="earlier"><span class="dot"></span><span id="release-channel">SIGNED RELEASE</span></span></div>
+<div class="release-content"><div><h3>What's new</h3><ul id="whats-new"><li>Smart Quiet Trim: trim quiet audio edges with measured review</li><li>Composition guides for social video framing</li></ul></div><div class="details"><h3>Download details</h3><dl><div><dt>Release channel</dt><dd id="channel-detail">Earlier release</dd></div><div><dt>APK size</dt><dd id="size">87.5 MiB</dd></div><div><dt>Package</dt><dd>org.emocut.motion</dd></div><div><dt>Architecture</dt><dd>arm64-v8a</dd></div></dl><details><summary>File &amp; signing fingerprints</summary><p class="hash-label">APK SHA-256</p><code id="file-hash">1eddb9b02edbb24fdfa371baa5c3702d6dad2d071b28a897fee6cf59f922d9d2</code><p class="hash-label">Signing certificate SHA-256</p><code id="cert-hash">9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d</code><button type="button" id="copy-hash">Copy APK checksum</button><span id="copy-result" role="status"></span></details></div></div>
 <a id="official-release" href="https://github.com/sacredmod1-creator/Capcut/releases/tag/emocut-v0.0.8-beta.24">View original release assets ↗</a>
 </section>
 
@@ -54,17 +55,17 @@
 </div>
 </section>
 
-<section id="preview" class="section preview"><div class="section-head"><div><p class="eyebrow">REAL NATIVE SAMPLE OUTPUT</p><h2>See the looks.</h2></div><p>Rendered shader and cover samples from EmoCut's native catalogue. These are not live Android screenshots.</p></div>
+<section id="preview" class="section preview"><div id="android-gallery" class="proof-gallery" hidden><div class="section-head"><div><p class="eyebrow">ACTUAL APP PROOF</p><h2>Inside EmoCut.</h2></div><p>Real Android x86 emulator captures, each labeled with its captured release. Earlier screenshots are historical, not proof of a new version or ARM64 device performance.</p></div><div class="screenshot-grid" id="screenshots"></div></div><div class="section-head"><div><p class="eyebrow">REAL NATIVE SAMPLE OUTPUT</p><h2>See the looks.</h2></div><p>Rendered shader and cover samples from EmoCut's native catalogue. These are not live Android screenshots.</p></div>
 <div class="preview-grid">
 <figure><img src="/assets/portrait-shaders.webp" width="960" height="1098" loading="lazy" alt="Contact sheet of native rendered portrait effects"><figcaption><strong>Portrait effects</strong><span>Original photo-based preview renders</span></figcaption></figure>
 <figure><img src="/assets/shader-gallery.webp" width="804" height="978" loading="lazy" alt="Before and after native effect cover refresh"><figcaption><strong>Effect covers</strong><span>Before and after catalogue artwork</span></figcaption></figure>
 <figure><img src="/assets/filters-transitions.webp" width="1032" height="804" loading="lazy" alt="Original filter and transition shader sample tiles"><figcaption><strong>Filters &amp; transitions</strong><span>Native renderer test gallery</span></figcaption></figure>
 </div>
-<div id="android-gallery" hidden><h3>Android screenshots</h3><div class="screenshot-grid" id="screenshots"></div><p>Verified device captures, labeled with their actual app version.</p></div>
+
 </section>
 
 <section id="install" class="section install"><div class="section-head"><div><p class="eyebrow">GET STARTED</p><h2>Install in three steps.</h2></div><p>For supported ARM64 Android phones. No need to uninstall the current Studio release.</p></div>
-<ol class="steps"><li><b>01</b><div><h3>Download</h3><p>Save the official signed APK from the download button above.</p></div></li><li><b>02</b><div><h3>Open the APK</h3><p>Android may ask you to allow installation from your browser or file manager. Approve only the trusted source you chose.</p></div></li><li><b>03</b><div><h3>Install or update</h3><p>If you already use <code>org.emocut.motion</code>, install over it to retain project data. Keep a project backup before any update. An older differently named package remains separate.</p></div></li></ol>
+<ol class="steps"><li><b>01</b><div><h3>Download</h3><p>Save the official signed APK from the download button above.</p></div></li><li><b>02</b><div><h3>Open the APK</h3><p>Android may ask you to allow installation from your browser or file manager. Approve only the trusted source you chose.</p></div></li><li><b>03</b><div><h3>Install or update</h3><p>If you already use <code>org.emocut.motion</code>, install a newer version over it to keep project data. Do not install an earlier saved release over a newer one. Keep a project backup before any update. An older differently named package remains separate.</p></div></li></ol>
 <div class="notice"><strong>Important:</strong> never install GitHub CI artifacts marked DO-NOT-INSTALL. If Android reports a signature conflict, keep your existing app and check its package and signer; do not uninstall it to bypass the warning.</div>
 </section>
 </main>

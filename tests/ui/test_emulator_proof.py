@@ -107,6 +107,37 @@ class ProofTests(unittest.TestCase):
         self.assertIn('deadline=$((SECONDS + 600))',boot)
         self.assertEqual(source.count('create avd'),1)
 
+    def test_navigator_measurement_requires_real_frame_step(self):
+        def root(*labels):
+            n=ET.Element("hierarchy")
+            for label in labels:ET.SubElement(n,"node",package=P.PACKAGE,text=label)
+            return n
+        second=root("Frame 2 of 90 • 30/1 fps","00:00:00.033 / 00:00:03.000")
+        self.assertEqual(P.navigator_measurement(second)["position"],"00:00:00.033")
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 1 of 90 • 30/1 fps","00:00:00.000 / 00:00:03.000"))
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 2 of 90 • 30/1 fps","00:00:00.500 / 00:00:03.000"))
+        self.assertEqual(P.navigator_clip_measurement(root("1 matching clips • scroll to browse",
+            "Main • 00:00:00.000 → 00:00:03.000"))["matching_clips"],1)
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_clip_measurement(root("0 matching clips • scroll to browse"))
+
+    def test_exact_source_version_and_proof_abi(self):
+        stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
+        beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"
+        self.assertEqual(P.expected_version(stable),("1.0.0",10000993))
+        self.assertEqual(P.expected_version(beta),("0.0.8-beta.24",8243))
+        good="package: name='org.emocut.motion' versionCode='10000993' versionName='1.0.0' platformBuildVersionName='17'"
+        self.assertEqual(P.verify_apk_version(stable,good)["version_name"],"1.0.0")
+        for bad in (good.replace("10000993","10000992"),good.replace("1.0.0","0.0.8-beta.24")):
+            with self.assertRaises(P.ProofFailure):P.verify_apk_version(stable,bad)
+        with self.assertRaises(P.ProofFailure):P.expected_version(stable.replace("1000099","824"))
+        with self.assertRaises(P.ProofFailure):P.expected_version(stable+stable)
+        workflow=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
+        self.assertIn("android/gradle.properties",workflow)
+        self.assertIn("proof.verify_apk_version",workflow)
+
     def test_workflow_uploads_only_proof_and_never_signing_secrets(self):
         source=(ROOT/".github/workflows/studio-emulator-proof.yml").read_text()
         self.assertIn("workflow_dispatch:",source)

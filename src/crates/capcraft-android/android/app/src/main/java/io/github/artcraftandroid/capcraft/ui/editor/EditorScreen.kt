@@ -102,6 +102,10 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
     val guidePrefs=remember(app){app.getSharedPreferences("editor_composition_guides",android.content.Context.MODE_PRIVATE)}
     var guideMode by remember{mutableStateOf(GuideMode.fromWire(guidePrefs.getString("mode",null)))}
     var guideDialog by remember{mutableStateOf(false)}
+    var navigatorDialog by remember{mutableStateOf(false)}
+    fun openNavigator(){
+        if(vm.busy==null){vm.stop();navigatorDialog=true}
+    }
     fun chooseGuide(mode:GuideMode){
         guideMode=mode
         guidePrefs.edit().putString("mode",mode.wire).apply()
@@ -160,6 +164,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
 
     BackHandler {
         when {
+            navigatorDialog -> navigatorDialog = false
             guideDialog -> guideDialog = false
             aiDialog -> aiDialog = false
             studioDialog -> studioDialog = false
@@ -211,7 +216,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
                         // under the full-screen player it is hidden, and would make every frame a second time
                         if (!vm.fullscreen) Preview(vm, Modifier.fillMaxSize(),guideMode)
                     }
-                    PlayBar(vm,guideMode){guideDialog=true}
+                    PlayBar(vm,guideMode,onGuides={guideDialog=true},onNavigator=::openNavigator)
                     Box(Modifier.fillMaxWidth().height(timelineHeight)) {
                         Timeline(vm, Modifier.fillMaxSize())
                     }
@@ -227,10 +232,12 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
             onAuto = { studioDialog = false; vm.stop(); autoEdit = true },
             onTemplates = { studioDialog = false; vm.stop(); templateDialog = true },
             onGuides = { studioDialog = false; guideDialog = true },
+            onNavigator = { studioDialog = false; openNavigator() },
             onRemote = { studioDialog = false; aiDialog = true },
             onDismiss = { studioDialog = false }
         )
         if (guideDialog) CompositionGuideDialog(guideMode,::chooseGuide){guideDialog=false}
+        if (navigatorDialog) TimelineNavigatorDialog(vm){navigatorDialog=false}
         if (autoEdit) AutoEditDialog(vm) { autoEdit = false }
         if (templateDialog) CreatorTemplateDialog(vm, onDismiss = { templateDialog = false })
         if (aiDialog) ConnectionDialog(
@@ -250,7 +257,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
         )
         if (vm.recording && vm.prompter.isNotBlank()) Teleprompter(vm.prompter)
         if (vm.toolSearch) ToolSearch(vm) { vm.toolSearch = false }
-        if (vm.fullscreen) FullscreenPreview(vm,guideMode)
+        if (vm.fullscreen) FullscreenPreview(vm,guideMode,::openNavigator)
         if (vm.exportSheet) ExportSheet(vm, onExport = ::export)
         if (vm.editingCover) CoverEditor(vm, onClose = { vm.editingCover = false })
         vm.busy?.let { Busy(it) }
@@ -327,7 +334,7 @@ private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit,
 @Composable
 private fun EditorStudioDialog(
     connected: Boolean, ready: Boolean,
-    onAuto: () -> Unit, onTemplates: () -> Unit, onGuides:()->Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
+    onAuto: () -> Unit, onTemplates: () -> Unit, onGuides:()->Unit, onNavigator:()->Unit, onRemote: () -> Unit, onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -347,6 +354,7 @@ private fun EditorStudioDialog(
                 StudioAction("Smart Edit", "Beat timing, cuts, effects and framing", LucideIcons.WandSparkles, Palette.Accent, ready, onAuto)
                 StudioAction("Templates", "Save your timeline as replaceable media slots", LucideIcons.LayoutTemplate, Palette.Rose, ready, onTemplates)
                 StudioAction("Composition guides","Preview framing and safe margins",LucideIcons.SquareDashed,Palette.Mint,ready,onGuides)
+                StudioAction("Timeline navigator","Exact frame, time and clip navigation",LucideIcons.Timer,Palette.Accent,ready,onNavigator)
                 StudioAction(if (connected) "MCP Tunnel • active" else "MCP Tunnel",
                     if (connected) "Manage your temporary private link" else "Use a verified temporary HTTPS tunnel",
                     LucideIcons.Link2, Palette.Mint, ready || connected, onRemote)
@@ -553,7 +561,8 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
                 rest?.cancel()
                 // the last frame, not the black just past it, at the very end
                 val end = vm.timeline?.durationUs ?: 0L
-                val at = if (end > 0 && playhead >= end) (end - 34_000).coerceAtLeast(0) else playhead
+                val rate=TimelineNavigation.Rate(vm.timeline?.fpsNum?:0L,vm.timeline?.fpsDen?:0L)
+                val at=if(end>0&&playhead>=end)TimelineNavigation.lastFrame(end,rate)?:end-1 else playhead
                 if (SystemClock.uptimeMillis() - vm.scrubbedAt < SCRUB_REST_MS) {
                     // under a finger, the light scrub copy; once the playhead rests, the exact frame
                     show(at, Motion.SCRUBBING)
@@ -572,19 +581,25 @@ private fun rememberFrames(vm: EditorViewModel, width: Int, height: Int): ImageB
 }
 
 @Composable
-private fun PlayBar(vm: EditorViewModel,guideMode:GuideMode,onGuides:()->Unit) {
+private fun PlayBar(vm: EditorViewModel,guideMode:GuideMode,onGuides:()->Unit,onNavigator:()->Unit) {
     val t = vm.timeline
     Row(
         Modifier.fillMaxWidth().height(EditorMetrics.PlayBarHeight).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clickable { vm.fullscreen = true }, contentAlignment = Alignment.Center) {
-                Glyph(LucideIcons.Expand, Palette.DockText, size = 24.dp, description = "Full screen")
-            }
-            Box(Modifier.size(36.dp).clickable(onClick=onGuides),contentAlignment=Alignment.Center){
-                Glyph(LucideIcons.SquareDashed,if(guideMode==GuideMode.OFF)Palette.DockText else Palette.Mint,
-                    size=22.dp,description="Composition guides")
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val showNavigator=maxWidth>=112.dp
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Box(Modifier.size(40.dp).clickable { vm.fullscreen = true }, contentAlignment = Alignment.Center) {
+                    Glyph(LucideIcons.Expand, Palette.DockText, size = 24.dp, description = "Full screen")
+                }
+                Box(Modifier.size(36.dp).clickable(onClick=onGuides),contentAlignment=Alignment.Center){
+                    Glyph(LucideIcons.SquareDashed,if(guideMode==GuideMode.OFF)Palette.DockText else Palette.Mint,
+                        size=22.dp,description="Composition guides")
+                }
+                if(showNavigator)Box(Modifier.size(36.dp).clickable(enabled=vm.busy==null,onClick=onNavigator),contentAlignment=Alignment.Center){
+                    Glyph(LucideIcons.Timer,Palette.DockText,size=22.dp,description="Timeline navigator")
+                }
             }
         }
         Box(Modifier.size(44.dp).clickable { vm.togglePlay() }, contentAlignment = Alignment.Center) {
@@ -661,14 +676,15 @@ private fun LinkageGlyph(on: Boolean) {
 }
 
 @Composable
-private fun FullscreenPreview(vm: EditorViewModel,guideMode:GuideMode) {
+private fun FullscreenPreview(vm: EditorViewModel,guideMode:GuideMode,onNavigator:()->Unit) {
     Column(Modifier.fillMaxSize().background(Palette.Black).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.weight(1f).fillMaxWidth()) { Preview(vm, Modifier.fillMaxSize(),guideMode) }
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { vm.togglePlay() }, contentAlignment = Alignment.Center) {
                 Glyph(if (vm.playing) LucideIcons.Pause else LucideIcons.Play, Palette.Text, size = 26.dp)
             }
-            Text(clock(vm.playhead), style = Type.Small.copy(color = Palette.Text))
+            Text(clock(vm.playhead), style = Type.Small.copy(color = Palette.Text),
+                modifier=Modifier.clickable(enabled=vm.busy==null,onClickLabel="Open timeline navigator",onClick=onNavigator).padding(horizontal=4.dp,vertical=8.dp))
             Box(Modifier.weight(1f).padding(horizontal = 12.dp)) { Scrubber(vm) }
             Text(clock(vm.timeline?.durationUs ?: 0), style = Type.Small)
             Box(Modifier.size(40.dp).clickable { vm.fullscreen = false }, contentAlignment = Alignment.Center) {

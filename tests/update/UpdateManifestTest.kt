@@ -24,6 +24,25 @@ fun main() {
     }
     fun variant(key: String, value: Any) = JSONObject(valid.toString()).put(key, value).toString()
     pass("valid manifest", true) { UpdateManifest.parse(valid.toString()).code == 8142L }
+    fun release(version: String, code: Long): UpdateManifest =
+        UpdateManifest.parse(JSONObject(valid.toString()).apply {
+            put("versionName", version)
+            put("versionCode", code)
+            put("url", "$RELEASE_ROOT/download/emocut-v$version/EmoCut-Studio-$version-Signed.apk")
+        }.toString())
+    pass("1.0.0 stable accepted", true) { release("1.0.0", 10000992L).code == 10000992L }
+    pass("exact beta.24 to stable upgrade", true) { release("1.0.0", 10000992L).isUpgradeFrom(studioVersionCode("0.0.8-beta.24")) }
+    pass("beta.24 downgrade rejected", false) { release("0.0.8-beta.24", 8242L).isUpgradeFrom(10000992L) }
+    pass("same stable version not offered", false) { release("1.0.0", 10000992L).isUpgradeFrom(10000992L) }
+    pass("next stable patch upgrade", true) { release("1.0.1", 10001992L).isUpgradeFrom(10000992L) }
+    pass("beta.98 lower than stable", true) { studioVersionCode("1.0.0-beta.98") < studioVersionCode("1.0.0") }
+    pass("bare beta legacy alias to beta.1", true) { studioVersionCode("1.0.0-beta") == studioVersionCode("1.0.0-beta.1") }
+    pass("beta.99 cannot alias stable", false) { release("1.0.0-beta.99", 10000992L); true }
+    pass("mislabelled stable code rejected", false) { release("1.0.0", 8242L); true }
+    pass("leading zeros rejected", false) { release("01.0.0", 10000992L); true }
+    pass("overflowing Android code rejected", false) { studioVersionCode("999.0.0"); true }
+    pass("last Android-compatible stable", true) { studioVersionCode("209.99.99") <= 2100000000L }
+    pass("invalid minor rejected", false) { studioVersionCode("1.100.0"); true }
     pass("permanent package", true) { STUDIO_PACKAGE == "org.emocut.motion" }
     pass("previous package rejected", false) { UpdateManifest.parse(variant("package", "io.github.sacredmod1creator.emocut.studio.debug")); true }
     pass("strict package", false) { UpdateManifest.parse(variant("package", "wrong")); true }

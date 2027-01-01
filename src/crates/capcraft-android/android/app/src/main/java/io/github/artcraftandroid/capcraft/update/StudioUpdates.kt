@@ -4,6 +4,7 @@ package io.github.artcraftandroid.capcraft.update
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -13,12 +14,15 @@ import java.net.URI
 import javax.net.ssl.HttpsURLConnection
 import java.security.MessageDigest
 import java.util.zip.ZipFile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+internal class UpdateStorageException : Exception("Not enough storage")
 
 internal object StudioUpdates {
     private val transferLock = Mutex()
@@ -33,12 +37,18 @@ internal object StudioUpdates {
     private fun eligible(context: Context) =
         context.packageName == STUDIO_PACKAGE && "arm64-v8a" in Build.SUPPORTED_ABIS && cert(current(context)) == STUDIO_CERT
 
-    private fun open(initial: String): HttpsURLConnection {
+    private suspend fun open(initial: String): HttpsURLConnection {
         var uri = URI(initial)
         repeat(6) {
+            currentCoroutineContext().ensureActive()
             require(trustedDownloadUri(uri))
             val conn = uri.toURL().openConnection() as HttpsURLConnection
             conn.instanceFollowRedirects = false
+            // The latest release URL is mutable; never retain a stale redirect or manifest.
+            if (initial == UPDATE_FEED) {
+                conn.useCaches = false
+                conn.setRequestProperty("Cache-Control", "no-cache")
+            }
             conn.connectTimeout = 12000
             conn.readTimeout = 15000
             conn.setRequestProperty("Accept-Encoding", "identity")
@@ -74,21 +84,27 @@ internal object StudioUpdates {
                     output.write(buffer, 0, n)
                 }
             }
-            UpdateManifest.parse(output.toString("UTF-8")).takeIf { it.code > current(context).longVersionCode }
+            UpdateManifest.parse(output.toString("UTF-8")).takeIf { it.isUpgradeFrom(current(context).longVersionCode) }
         } finally { conn.disconnect() }
     }
 
     private fun dir(context: Context) = File(context.filesDir, "studio-update").apply { mkdirs() }
-    private fun verified(context: Context, file: File, update: UpdateManifest) {
-        require(eligible(context) && update.code > current(context).longVersionCode && file.length() == update.size)
+    private suspend fun verified(context: Context, file: File, update: UpdateManifest) {
+        require(eligible(context) && update.isUpgradeFrom(current(context).longVersionCode) && file.length() == update.size)
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { stream ->
             val buffer = ByteArray(65536)
-            while (true) { val n = stream.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val n = stream.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
         }
         require(hex(digest.digest()) == update.sha256)
         val info = requireNotNull(context.packageManager.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES))
         require(info.packageName == STUDIO_PACKAGE && info.longVersionCode == update.code && info.versionName == update.version && cert(info) == STUDIO_CERT)
+        require(requireNotNull(info.applicationInfo).flags and ApplicationInfo.FLAG_DEBUGGABLE == 0)
         ZipFile(file).use { zip -> require(zip.getEntry("lib/arm64-v8a/libcapcraft_android.so") != null) }
     }
 
@@ -97,10 +113,21 @@ internal object StudioUpdates {
         val partial = File(folder, "download.part")
         val target = File(folder, "EmoCut-Studio-${update.version}-Signed.apk")
         partial.delete()
-        if (target.isFile && runCatching { verified(context, target, update) }.isSuccess) return@withContext target
+        if (target.isFile) {
+            try {
+                verified(context, target, update)
+                withContext(Dispatchers.Main) { progress(1f) }
+                return@withContext target
+            } catch (e: CancellationException) {
+                // Cancellation must not delete an existing validated download.
+                throw e
+            } catch (_: Exception) {
+                // Invalid/incompatible cache is discarded below, never sent to the installer.
+            }
+        }
         target.delete()
         folder.listFiles()?.filter { it.name.endsWith(".apk") }?.forEach { it.delete() }
-        require(folder.usableSpace > update.size + 16L * 1024 * 1024) { "Not enough storage" }
+        if (folder.usableSpace <= update.size + 16L * 1024 * 1024) throw UpdateStorageException()
         val conn = open(update.url)
         try {
             val declared = conn.contentLengthLong
@@ -133,15 +160,16 @@ internal object StudioUpdates {
         } finally { conn.disconnect(); partial.delete() }
     } }
 
-    suspend fun install(context: Context, update: UpdateManifest, file: File): Boolean {
+    suspend fun install(context: Context, update: UpdateManifest, file: File): Boolean = transferLock.withLock {
         withContext(Dispatchers.IO) { verified(context, file, update) }
+        currentCoroutineContext().ensureActive()
         if (!context.packageManager.canRequestPackageInstalls()) {
             context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
-            return false
+            return@withLock false
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-        return true
+        true
     }
 }

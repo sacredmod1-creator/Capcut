@@ -46,6 +46,8 @@ jobs:
         run: |
           bash scripts/test-quiettrim-host.sh
           bash scripts/test-guides-host.sh
+      - name: Timeline navigation and playback race tests
+        run: bash scripts/test-navigation-host.sh
       - name: Official downloader security and API tests
         run: npm --prefix website test
   android:
@@ -114,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^capcraft.version=//p' src/crates/capcraft-android/android/gradle.properties)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]] || { echo "::error::Invalid Studio version"; exit 1; }
+          [[ "$version" =~ ^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(-beta(\.[1-9][0-9]?)?)?$ ]] || { echo "::error::Invalid Studio version"; exit 1; }
           if [ -z "$STUDIO_KEYSTORE_BASE64" ]; then
             echo "stable=false" >> "$GITHUB_OUTPUT"
             echo "artifact_name=EmoCut-Studio-${version}-ARM64-CI-CANDIDATE-DO-NOT-INSTALL" >> "$GITHUB_OUTPUT"
@@ -171,7 +173,11 @@ jobs:
           fi
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/studio-badging.txt"
-          grep -F "package: name='org.emocut.motion'" "$RUNNER_TEMP/studio-badging.txt"
+          version="$(sed -n 's/^capcraft.version=//p' src/crates/capcraft-android/android/gradle.properties)"
+          base="$(sed -n 's/^capcraft.versionCode=//p' src/crates/capcraft-android/android/gradle.properties)"
+          grep -F "package: name='org.emocut.motion' versionCode='$((base * 10 + 2))' versionName='$version'" "$RUNNER_TEMP/studio-badging.txt"
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/studio-badging.txt"
+          grep -Fx "sdkVersion:'29'" "$RUNNER_TEMP/studio-badging.txt"
           if grep -q "application-debuggable" "$RUNNER_TEMP/studio-badging.txt"; then echo "::error::Studio APK must not be debuggable"; exit 1; fi
           if [ "$STUDIO_STABLE" != "true" ]; then
             printf '%s\n' 'CI TEST CANDIDATE ONLY. DO NOT INSTALL OVER EMOCUT STUDIO.' 'Wait for the versioned Signed.apk verified with the stable Studio certificate.' > dist/DO-NOT-INSTALL.txt

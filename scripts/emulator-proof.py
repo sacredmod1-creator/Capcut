@@ -27,6 +27,32 @@ SCREEN_W, SCREEN_H, DENSITY = 1080, 2400, 420
 
 class ProofFailure(RuntimeError): pass
 
+def expected_version(props):
+    values={}
+    for line in props.splitlines():
+        m=re.fullmatch(r"\s*(capcraft\.version(?:Code)?)\s*=\s*(\S+)\s*",line)
+        if m:
+            if m[1] in values:raise ProofFailure("Duplicate Gradle version property")
+            values[m[1]]=m[2]
+    name=values.get("capcraft.version","")
+    match=re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z-]+?(?:\.(\d+))?)?",name)
+    if not match:raise ProofFailure("Missing or malformed capcraft.version")
+    major,minor,patch=map(int,match.groups()[:3])
+    pre=int(match[4] or "1") if "-" in name else 99
+    if minor>=100 or patch>=100 or not 1<=pre<=(98 if "-" in name else 99):
+        raise ProofFailure("Gradle version components out of range")
+    base=((major*100+minor)*100+patch)*100+pre
+    if values.get("capcraft.versionCode")!=str(base):raise ProofFailure("Gradle versionCode does not match version")
+    return name,base*10+3
+
+def verify_apk_version(props,badging):
+    name,code=expected_version(props)
+    pkg=re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'",badging,re.M)
+    if not pkg or pkg.groups()!=(PACKAGE,str(code),name):
+        raise ProofFailure(f"APK version mismatch: expected {PACKAGE} {name} ({code})")
+    return {"package":PACKAGE,"version_name":name,"version_code":code,"abi":"x86_64"}
+
+
 def fixture(path: Path):
     # Original colorful, asymmetrical 9:16 poster. Large color fields allow
     # the editor preview to be pixel-verified, rather than accepting a black
@@ -65,6 +91,26 @@ def quiet_measurement(root):
             and abs(retained+start+end-duration)<=.04 and count>=1):
         raise ProofFailure(f"Unexpected measured cuts: {start}, {end}, retained {retained}/{duration}, pauses {count}")
     return dict(start_seconds=start,end_seconds=end,retained_seconds=retained,duration_seconds=duration,internal_pauses=count)
+
+def navigator_measurement(root):
+    text="\n".join(e.get("text","")+" "+e.get("content-desc","") for e in root.iter("node")
+                   if e.get("package")==PACKAGE)
+    m=re.search(r"Frame (\d+) of (\d+) • (\d+)/(\d+) fps",text)
+    clock=re.search(r"(\d{2}:\d{2}:\d{2}\.\d{3}) / (\d{2}:\d{2}:\d{2}\.\d{3})",text)
+    if not (m and clock):raise ProofFailure("Navigator frame/time display missing")
+    frame,total,num,den=map(int,m.groups())
+    hh,mm,ss=clock[1].split(":")
+    seconds=int(hh)*3600+int(mm)*60+float(ss)
+    if not (frame==2 and total>1 and num>0 and den>0 and abs(seconds-den/num)<.0011):
+        raise ProofFailure(f"Navigator did not step by one project frame: {m.group(0)}, {clock[1]}")
+    return {"frame":frame,"total_frames":total,"fps_numerator":num,"fps_denominator":den,"position":clock[1]}
+
+def navigator_clip_measurement(root):
+    text="\n".join(e.get("text","")+" "+e.get("content-desc","") for e in root.iter("node")
+                   if e.get("package")==PACKAGE)
+    if not re.search(r"1 matching clips",text) or not re.search(r"Main • 00:00:00\.000 → ",text):
+        raise ProofFailure("Navigator did not show the known single synthetic main-track clip")
+    return {"matching_clips":1,"track":"main","starts_at":"00:00:00.000"}
 
 def parse_bounds(value):
     m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",value or "")
@@ -116,7 +162,7 @@ class Runner:
         self.serial=serial;self.out=output;self.commit=commit
         self.shots=output/"screenshots";self.diag=output/"diagnostics"
         self.shots.mkdir(parents=True,exist_ok=True);self.diag.mkdir(parents=True,exist_ok=True)
-        self.completed=[];self.optional=[];self.failed=None
+        self.completed=[];self.optional=[];self.failed=None;self.apk_version=None
         self.log=self.diag/"ui-steps.log"
 
     def note(self,message):
@@ -311,10 +357,32 @@ class Runner:
         # Require meaningful native measurements, not just the dialog heading.
         self.shot("07-smart-quiet-trim",["Smart quiet trim","Measured source waveform","Trim edges"],90,validate=quiet_measurement)
 
+    def navigator_proof(self):
+        self.fresh_feature_project()
+        if find_node(self.root(),"Timeline navigator"):
+            self.tap("Timeline navigator")
+        else:
+            self.tap("AI Studio")
+            self.tap("Timeline navigator")
+        self.wait(["Precise time","Find clips","+1 frame"],60)
+        self.wait(["Frame 1 of"],30,contains=True)
+        self.tap("+1 frame")
+        self.wait(["Frame 2 of"],30,contains=True)
+        self.shot("08-timeline-navigator",["Timeline navigator","Precise time","Find clips","+1 frame"],60,validate=navigator_measurement)
+        self.tap("Find clips")
+        self.shot("09-navigator-clip-browser",["Timeline navigator","Find clips","Select + jump"],60,validate=navigator_clip_measurement)
+
     def run(self):
         boot=self.shell("getprop","ro.product.cpu.abi").strip()
         sdk=self.shell("getprop","ro.build.version.sdk").strip()
         if boot!="x86_64":raise ProofFailure(f"Expected x86_64 emulator, found {boot}")
+        if self.apk_version is not None:
+            installed=self.shell("dumpsys","package",PACKAGE,timeout=20)
+            code=re.search(r"^\s*versionCode=(\d+)\b",installed,re.M)
+            name=re.search(r"^\s*versionName=(\S+)\s*$",installed,re.M)
+            if not (code and name and int(code[1])==self.apk_version["version_code"] and name[1]==self.apk_version["version_name"]):
+                raise ProofFailure("Installed emulator package version does not match verified proof APK")
+            (self.diag/"installed-version.txt").write_text(f"versionName={name[1]}\nversionCode={code[1]}\n")
         self.note(f"Android emulator ABI={boot}, API={sdk}; checkout {self.commit}")
         self.shell("am","start","-W","-n",ACTIVITY,"-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",timeout=60)
         self.shot("01-home",["New project"],180)
@@ -358,11 +426,21 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"quiet trim","status":"not fully verified","reason":str(exc)})
             self.diagnostic("quiet-trim-failure")
+        # Independent project; the new optional proof cannot invalidate the
+        # existing seven UI screenshots or leave a modal over them.
+        try:
+            self.navigator_proof()
+            self.optional.append({"stage":"timeline navigator","status":"one-frame step and clip browser verified"})
+        except Exception as exc:
+            self.optional.append({"stage":"timeline navigator","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("navigator-failure")
+
 
 
     def write_report(self):
         status="required UI and fixture proved" if not self.failed else "required proof incomplete"
         data={"source_commit":self.commit,"kind":"Actual Android x86_64 emulator screenshots",
+              "apk_version":self.apk_version,
               "not_arm64_physical_device":True,"no_device_performance_claim":True,"status":status,
               "verified_screenshots":self.completed,"optional_stages":self.optional,"failure":self.failed,
               "note":"Only screenshots listed in verified_screenshots are proof; diagnostics are not result pictures. Temporary x86 APK is not distributable."}
@@ -375,6 +453,8 @@ def main():
     parser.add_argument("--commit",required=True)
     a=parser.parse_args()
     runner=Runner(a.serial,a.output,a.commit)
+    version_file=runner.diag/"verified-apk-version.json"
+    if version_file.is_file():runner.apk_version=json.loads(version_file.read_text())
     try:runner.run()
     except Exception as exc:
         runner.failed=str(exc);runner.note("REQUIRED PROOF FAILED: "+str(exc));runner.diagnostic("required-journey-failure")

@@ -9,6 +9,9 @@ on:
       - 'scripts/prepare-emulator-proof.py'
       - 'scripts/emulator-proof.py'
       - 'tests/ui/test_emulator_proof.py'
+      - 'src/crates/capcraft-android/android/gradle.properties'
+      - 'src/crates/capcraft-android/android/app/build.gradle.kts'
+      - 'src/crates/capcraft-android/android/app/src/main/**'
 permissions:
   contents: read
 concurrency:
@@ -105,6 +108,16 @@ jobs:
           "$tools/aapt" dump badging "$apk" | tee "$PROOF_DIR/diagnostics/apk-badging.txt"
           grep -F "package: name='org.emocut.motion'" "$PROOF_DIR/diagnostics/apk-badging.txt"
           grep -F "native-code: 'x86_64'" "$PROOF_DIR/diagnostics/apk-badging.txt"
+          /usr/bin/python3 - <<'PY'
+          import importlib.util,json,os,pathlib
+          spec=importlib.util.spec_from_file_location("proof","scripts/emulator-proof.py")
+          proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof)
+          props=pathlib.Path("src/crates/capcraft-android/android/gradle.properties").read_text()
+          diag=pathlib.Path(os.environ["PROOF_DIR"])/"diagnostics"
+          version=proof.verify_apk_version(props,(diag/"apk-badging.txt").read_text())
+          (diag/"verified-apk-version.json").write_text(json.dumps(version,indent=2)+"\n")
+          print("Verified proof APK version",version)
+          PY
           "$tools/apksigner" verify --print-certs "$apk" | tee "$PROOF_DIR/diagnostics/temporary-cert.txt"
           if grep -Fi '9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d' "$PROOF_DIR/diagnostics/temporary-cert.txt"; then
             echo "::error::Refusing to use stable signing key in emulator proof"; exit 1

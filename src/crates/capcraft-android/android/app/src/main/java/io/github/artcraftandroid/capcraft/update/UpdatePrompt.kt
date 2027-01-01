@@ -129,7 +129,7 @@ internal fun rememberUpdatePrompt(): () -> Unit {
                     downloading = true
                     status = null
                     if (ready == null) progress = 0f
-                    transferJob = scope.launch {
+                    transferJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
                         try {
                             val file = ready ?: StudioUpdates.download(context, item) { progress = it }.also { ready = it; progress = 1f }
                             if (StudioUpdates.install(context, item, file)) status = "Confirm Update in Android's installer."
@@ -137,6 +137,9 @@ internal fun rememberUpdatePrompt(): () -> Unit {
                         } catch (e: CancellationException) {
                             status = "Download canceled. You can try again."
                             throw e
+                        } catch (_: UpdateStorageException) {
+                            status = "Not enough free space. Free some storage and retry; Android also needs room to install."
+                            ready = null
                         } catch (_: Exception) {
                             status = "Couldn't verify or install the update. Try again."
                             ready = null
@@ -259,6 +262,13 @@ private fun UpdateOfferDialog(
                                     color = HomePalette.Accent,
                                     trackColor = HomePalette.Divider,
                                 )
+                                if (progress < 1f && !installReady) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        String.format(Locale.US, "%.1f of %.1f MB", progress.coerceIn(0f, 1f) * item.size / 1000000.0, item.size / 1000000.0),
+                                        fontSize = 11.sp, color = HomePalette.Muted,
+                                    )
+                                }
                             }
                             status?.let {
                                 if (downloading) Spacer(Modifier.height(8.dp))
