@@ -27,9 +27,18 @@ pub fn detect_beats(
     to_us: i64,
     dense: bool,
 ) -> Result<Vec<i64>, MobileError> {
+    detect_beats_stream(path,project,from_us,to_us,dense,None)
+}
+
+/// The same cached waveform detector for the exact selected source stream.
+/// Old callers retain the default-first-stream behavior.
+#[uniffi::export]
+pub fn detect_beats_stream(
+    path:String, project:String, from_us:i64, to_us:i64, dense:bool, stream:Option<u32>,
+) -> Result<Vec<i64>,MobileError> {
     let peaks = concat_host::media::peaks(
         &path,
-        None,
+        stream,
         (!project.is_empty()).then_some(project.as_str()),
     )?;
     let from = seconds(from_us).max(0.0);

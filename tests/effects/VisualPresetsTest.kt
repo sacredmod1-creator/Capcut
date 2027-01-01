@@ -95,4 +95,20 @@ fun main() {
     check(recent.first()=="capcraft.item-20" && recent.distinct()==recent)
     check(VisualDiscovery.liveRecent(recent,setOf("capcraft.item-39","capcraft.item-20"))==listOf("capcraft.item-20","capcraft.item-39"))
     println("PASS multi-term ranked search, recent selection ordering, bounds and stale-ID filtering")
+
+    val catalog = List(607) { i ->
+        val name = listOf("Beat Punch", "3D Card Zoom", "Black & White Silver", "Dust Motes", "Bagyo", "Lumière")[i % 6]
+        val category = listOf("Motion", "Film", "Distort", "Cinema")[i % 4]
+        VisualDiscovery.SearchEntry("emocut.effect-$i", "$name $i", category)
+    }
+    val index = VisualDiscovery.SearchIndex(catalog + catalog.first())
+    for (q in listOf("", "and the of", "beat", "3d zoom", "motion punch", "black and white", "effect-405", "dust 427", "bagyo", "lumière", "not installed", "x".repeat(200))) {
+        val reference = catalog.mapNotNull { e -> VisualDiscovery.score(q,e.name,e.category,e.id)?.let { it to e.id } }
+            .sortedBy { it.first }.map { it.second }
+        check(index.find(q) == reference) { "Indexed search changed ranking for $q" }
+    }
+    check(index.find("zzzz").isEmpty())
+    check(index.find("").size == 607)
+    check(index.find("3d zoom").all { it.startsWith("emocut.effect-") })
+    println("PASS indexed 607-entry catalogue ranking, stable ties, duplicate guard and empty results")
 }

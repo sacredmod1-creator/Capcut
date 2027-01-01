@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.artcraftandroid.capcraft.ui.editor
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,13 +52,14 @@ fun AutoEditDialog(vm:EditorViewModel,onDismiss:()->Unit) {
     var planning by remember{mutableStateOf(false)}
     var applying by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf<String?>(null)}
+    var showAllShots by remember{mutableStateOf(false)}
+    var showAllAudio by remember{mutableStateOf(false)}
     val scroll=rememberScrollState()
-    LaunchedEffect(plan?.id) { scroll.scrollTo(0) }
+    LaunchedEffect(plan?.id) { showAllShots=false; scroll.scrollTo(0) }
     val disabled=planning||applying
     val timeline=vm.timeline
     val stale=plan!=null&&plan?.revision!=timeline?.revision?.toString()
-    val tracks=timeline?.rows.orEmpty().filter{it.kind==RowKind.AUDIO&&!it.muted}
-        .flatMap{it.clips}.filter{it.audible&&!it.muted&&it.volume>0&&!it.curved}.take(8)
+    val tracks=remember(timeline?.revision){timeline?.let{NativeAutoEdit.audioOptions(it)}.orEmpty()}
     fun localError(t:Throwable)= (t as? McpProblem)?.message ?: "Smart Edit could not complete this step. Your media is unchanged."
     fun analyze(){
         val s=vm.session ?: return
@@ -151,17 +155,22 @@ fun AutoEditDialog(vm:EditorViewModel,onDismiss:()->Unit) {
                     Text("Stronger punch (may crop picture edges)",style=MaterialTheme.typography.bodySmall)
                 }
                 Text("3. Soundtrack",style=Type.BodyStrong)
-                if(tracks.isEmpty())Text("No separate music track detected. Embedded audio may be used; without reliable hits the edit will not pretend to sync.",style=Type.Small.copy(color=Palette.Gold))
+                if(tracks.isEmpty())Text("No active supported audio clip. Add music or enable source sound. The style can still apply without invented beats.",style=Type.Small.copy(color=Palette.Gold))
+                else Text("Auto chooses standalone music. Choose an embedded source explicitly when you want its sound analyzed.",style=Type.Small)
                 Row(Modifier.fillMaxWidth().clickable(enabled=!disabled){audio=null;plan=null},verticalAlignment=Alignment.CenterVertically){
                     RadioButton(selected=audio==null,onClick={audio=null;plan=null},enabled=!disabled)
                     Text("Auto • prefers standalone soundtrack",style=MaterialTheme.typography.bodySmall)
                 }
-                tracks.forEach { clip->
+                (if(showAllAudio)tracks else tracks.take(8)).forEach { clip->
                     Row(Modifier.fillMaxWidth().clickable(enabled=!disabled){audio=clip.id;plan=null},verticalAlignment=Alignment.CenterVertically){
                         RadioButton(selected=audio==clip.id,onClick={audio=clip.id;plan=null},enabled=!disabled)
-                        Text(clip.name.ifBlank{clip.id},style=MaterialTheme.typography.bodySmall,maxLines=1)
+                        Column(Modifier.weight(1f)){
+                            Text(clip.name.ifBlank{clip.id},style=MaterialTheme.typography.bodySmall,maxLines=1)
+                            Text((if(clip.kind=="audio")"Audio clip" else "Embedded video audio")+" • "+time(clip.startUs)+" – "+time(clip.startUs+clip.durationUs),style=Type.Tiny)
+                        }
                     }
                 }
+                if(tracks.size>8)TextButton(enabled=!disabled,onClick={showAllAudio=!showAllAudio}){Text(if(showAllAudio)"Show fewer audio sources" else "Show all ${tracks.size} audio sources")}
                 }
                 if(disabled)Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
                     CircularProgressIndicator(Modifier.size(20.dp))
@@ -175,23 +184,27 @@ fun AutoEditDialog(vm:EditorViewModel,onDismiss:()->Unit) {
                             Column{Text("${p.beats.size}",style=Type.Title);Text("Audio hits",style=Type.Tiny)}
                             Column{Text("${p.commands.length()}",style=Type.Title);Text("Operations",style=Type.Tiny)}
                         }
-                        Text("${p.shots.size} shots • ${p.shots.count{it.aligned&&it.startUs!=it.previousStartUs}} cut boundaries aligned",style=Type.Small)
-                        Text(if(p.rhythm==null)"No reliable tempo • no fabricated beat timing" else "Measured from source audio",style=Type.Small)
+                        Text("${p.shots.size} shots • ${p.retimedCount} cuts moved • ${time(p.pictureDurationUs)} picture duration",style=Type.Small)
+                        Text(if(p.retimedCount==0)"Original cut timing unchanged" else "Maximum shift ${p.maxShiftUs/1000} ms • total picture duration preserved",style=Type.Small)
+                        Text(if(p.rhythm==null)"No reliable tempo • no fabricated beat timing" else "Measured cadence • ${(p.rhythm.confidence*100).toInt()}% timing consistency",style=Type.Small)
+                        SmartEditCutDiagram(p)
                         if(p.commands.length()==0)Text("No safe additional changes for this timeline.",style=Type.Small.copy(color=Palette.Gold))
                     }
                     TextButton(enabled=!disabled,onClick={plan=null;error=null}){Text("Change style or soundtrack")}
                     if(stale)Text("Timeline changed. Analyze again before applying.",color=MaterialTheme.colorScheme.error)
-                    p.shots.take(10).forEach{shot->
+                    (if(showAllShots)p.shots else p.shots.take(8)).forEach{shot->
                         val name=timeline?.rows?.flatMap{it.clips}?.firstOrNull{it.id==shot.id}?.name ?: shot.id
                         Column{
                             Text("${time(shot.startUs)} – ${time(shot.endUs)}  ·  ${if(shot.aligned)"Beat" else "Shot"}",
                                 style=MaterialTheme.typography.bodyMedium)
                             Text(name,style=MaterialTheme.typography.bodySmall,maxLines=1)
+                            val shift=shot.startUs-shot.previousStartUs
+                            if(shift!=0L)Text("Cut: "+time(shot.previousStartUs)+" → "+time(shot.startUs)+" ("+(if(shift>0)"+" else "−")+kotlin.math.abs(shift)/1000+" ms)",style=Type.Tiny.copy(color=Palette.Mint))
                             Text(shot.framing+" · "+shot.added_effectsLabel()+" · "+(shot.transition?.substringAfter('.')?:"Existing cut"),
                                 style=MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if(p.shots.size>10)Text("+ ${p.shots.size-10} more planned shots",style=MaterialTheme.typography.bodySmall)
+                    if(p.shots.size>8)TextButton(enabled=!disabled,onClick={showAllShots=!showAllShots}){Text(if(showAllShots)"Show fewer planned shots" else "Review all ${p.shots.size} planned shots")}
                     Text("Director notes",style=Type.BodyStrong)
                     p.notes.forEach{Text("• "+it,style=Type.Small)}
                     Text("Your source files and sound remain intact. Applied edits can be undone.",style=Type.Small.copy(color=Palette.Mint))
@@ -211,3 +224,26 @@ fun AutoEditDialog(vm:EditorViewModel,onDismiss:()->Unit) {
 }
 private fun AutoEditPlanner.ShotPlan.added_effectsLabel()=
     effects.joinToString(", "){it.substringAfter('.').replace('-',' ')}.ifBlank{"Existing look"}
+
+
+@Composable
+private fun SmartEditCutDiagram(plan:AutoEditPlanner.Plan){
+    val duration=plan.pictureDurationUs.coerceAtLeast(1)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.StudioGradient).padding(8.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+        Text("Measured hits / before / proposed",style=Type.Tiny)
+        Canvas(Modifier.fillMaxWidth().height(58.dp)){
+            fun x(t:Long)=(t.coerceIn(0,duration).toDouble()/duration*size.width).toFloat()
+            val h=size.height
+            // Real measured hit positions only. Tick density cannot fabricate a beat.
+            drawLine(Palette.Divider,Offset(0f,h*.15f),Offset(size.width,h*.15f),strokeWidth=1.dp.toPx())
+            plan.beats.forEach{hit->drawLine(Palette.Mint.copy(alpha=.66f),Offset(x(hit),0f),Offset(x(hit),h*.24f),strokeWidth=1.dp.toPx())}
+            plan.shots.forEachIndexed{i,shot->
+                val beforeX=x(shot.previousStartUs);val beforeW=(x(shot.previousEndUs)-beforeX).coerceAtLeast(0f)
+                val afterX=x(shot.startUs);val afterW=(x(shot.endUs)-afterX).coerceAtLeast(0f)
+                drawRect(Palette.Divider.copy(alpha=if(i%2==0).86f else .48f),Offset(beforeX,h*.36f),Size((beforeW-1.dp.toPx()).coerceAtLeast(0f),h*.21f))
+                drawRect(Palette.Mint.copy(alpha=if(shot.startUs!=shot.previousStartUs).9f else if(i%2==0).48f else .29f),Offset(afterX,h*.72f),Size((afterW-1.dp.toPx()).coerceAtLeast(0f),h*.24f))
+            }
+        }
+        Text(if(plan.beats.isEmpty())"No detected hit marks" else "Mint ticks are actual detected audio hits",style=Type.Tiny)
+    }
+}

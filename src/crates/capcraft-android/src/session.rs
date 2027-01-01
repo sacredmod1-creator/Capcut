@@ -502,6 +502,25 @@ impl MobileSession {
         self.run(commands)
     }
 
+    /// Applies a reviewed Smart Edit against the exact revision under the
+    /// session lock. The safe wrapper prevents main ripple from moving a
+    /// standalone soundtrack and restores project linkage within one undo.
+    pub fn apply_smart_edit_batch(&self, expected_revision: u64, commands: String) -> Result<TimelineView, MobileError> {
+        if commands.len()>256*1024 {
+            return Err(MobileError::Failed("Smart Edit plan exceeds size limit".into()));
+        }
+        let commands:Vec<Command>=serde_json::from_str(&commands)
+            .map_err(|e|MobileError::Failed(format!("Invalid Smart Edit plan: {e}")))?;
+        let mut state=self.lock();
+        if state.revision!=expected_revision {
+            return Err(MobileError::Failed("STALE_REVISION: analyze the current timeline again".into()));
+        }
+        let safe=crate::smart_edit::checked_commands(state.session.project().active(),commands)
+            .map_err(MobileError::Failed)?;
+        let created=Self::apply_all(&mut state,safe,None)?;
+        Ok(Self::changed(&mut state,created))
+    }
+
     /// Ends the gesture in progress.
     pub fn end_gesture(&self) {
         self.lock().session.end_gesture();

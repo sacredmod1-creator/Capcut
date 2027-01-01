@@ -197,10 +197,15 @@ object VisualDiscovery {
     private val separators = Regex("[^\\p{L}\\p{N}]+")
     private fun tokens(s: String) = s.lowercase(Locale.ROOT).split(separators)
         .filter { it.isNotBlank() && it !in setOf("and", "the", "of") }
-    fun score(query: String, name: String, category: String, id: String): Int? {
-        val q = tokens(query.take(120))
+    /** The immutable index tokenizes catalogue metadata once, rather than on each typed search. */
+    data class SearchEntry(val id: String, val name: String, val category: String)
+    private data class Terms(val id: String, val name: List<String>, val all: List<String>)
+    private fun indexed(e: SearchEntry): Terms {
+        val n = tokens(e.name)
+        return Terms(e.id, n, n + tokens(e.category) + tokens(e.id))
+    }
+    private fun rank(q: List<String>, n: List<String>, full: List<String>): Int? {
         if (q.isEmpty()) return 0
-        val n = tokens(name); val full = n + tokens(category) + tokens(id)
         if (!q.all { token -> full.any { it.contains(token) } }) return null
         val joined = q.joinToString(" ")
         val named = n.joinToString(" ")
@@ -211,6 +216,21 @@ object VisualDiscovery {
             q.all { token -> n.any { it.contains(token) } } -> 3
             q.all { token -> full.any { it.startsWith(token) } } -> 4
             else -> 5
+        }
+    }
+    fun score(query: String, name: String, category: String, id: String): Int? {
+        val terms = indexed(SearchEntry(id, name, category))
+        return rank(tokens(query.take(120)), terms.name, terms.all)
+    }
+    class SearchIndex(entries: List<SearchEntry>) {
+        private val catalogue = entries.distinctBy { it.id }.map(::indexed)
+        fun find(query: String): List<String> {
+            val q = tokens(query.take(120))
+            if (q.isEmpty()) return catalogue.map { it.id }
+            // Six stable buckets preserve catalogue order for equally ranked matches.
+            val buckets = List(6) { ArrayList<String>() }
+            for (entry in catalogue) rank(q, entry.name, entry.all)?.let { buckets[it].add(entry.id) }
+            return buckets.flatten()
         }
     }
     fun touch(recent: List<String>, id: String): List<String> =

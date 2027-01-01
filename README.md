@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.1-087b98" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/Version-1.0.2-087b98" alt="Version 1.0.1">
 </p>
 
 <p align="center">
@@ -32,7 +32,13 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new in 1.0.1
+## What's new in 1.0.2
+
+- **Smart Edit review:** measured audio hits, before/after cut map, per-shot review and explicit soundtrack selection. Safe, revision-checked retiming preserves independent soundtracks and remains one undo step. [Smart Edit review guide](docs/SMART_EDIT_REVIEW_UPDATE.md).
+- **Effects discovery:** indexed look search, stable lazy-grid keys, clear result counts and empty search state. [Catalogue changes](docs/STUDIO_CATALOGUE_SEARCH_1_0_2.md).
+- Current source changes are versioned here; the downloader and updater only offer builds after verified signed publication.
+
+## Highlights from 1.0.1
 
 - **Branding polish:** refreshed EmoCut Studio app labels and downloader presentation.
 - **Compatible updates:** original package, signing identity, and legal source disclosures preserved.
