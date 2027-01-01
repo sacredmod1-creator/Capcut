@@ -2,6 +2,7 @@ package io.github.artcraftandroid.capcraft.ui.editor.panels
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -49,55 +50,72 @@ private val GRAPHS = listOf(
     Graph("Elastic", doubleArrayOf(0.5, -0.6, 0.5, 1.6)),
 )
 
-/** Two keys this close (as fractions of the clip) are one moment. */
-private const val NEAR = 0.002
-
-/**
- * How the selected clip moves between two keyframes: the curve of the stretch the playhead is in
- * (or the one ending at the key it is on).
- */
+/** Shape each animated property independently, or the active segments of all properties. */
 @Composable
 fun GraphsPanel(vm: EditorViewModel) {
     val clip = vm.selectedClip ?: run { vm.panel = null; return }
-    val keys: JSONArray = remember(clip.json) { vm.clipJson(clip.id)?.optJSONArray("keys") ?: JSONArray() }
-    val at = ((vm.playhead - clip.startUs).toDouble() / clip.durationUs.coerceAtLeast(1)).coerceIn(0.0, 1.0)
-    val times = (0 until keys.length()).map { keys.getJSONObject(it).optDouble("at") }.sorted()
-        .fold(mutableListOf<Double>()) { acc, t -> if (acc.isEmpty() || t - acc.last() > NEAR) acc.add(t); acc }
-    // the key the stretch ends on: the first after the playhead, or the one under it
-    val target = times.drop(1).firstOrNull { it > at + NEAR } ?: times.drop(1).lastOrNull { abs(it - at) <= NEAR }
-    val current: DoubleArray? = target?.let { t ->
-        (0 until keys.length()).map { keys.getJSONObject(it) }.firstOrNull { abs(it.optDouble("at") - t) <= NEAR }?.let(::easeOf)
+    val keys: List<MotionGraphKey> = remember(clip.json) {
+        val array = vm.clipJson(clip.id)?.optJSONArray("keys") ?: JSONArray()
+        (0 until array.length()).mapNotNull { i ->
+            array.optJSONObject(i)?.let { key ->
+                MotionGraphKey(key.optString("property"), key.optDouble("at"), key.optDouble("value"), easeOf(key).toList())
+            }
+        }
     }
+    val at = (vm.playhead - clip.startUs).toDouble() / clip.durationUs.coerceAtLeast(1)
+    val properties = remember(keys) { MotionGraphPlanner.properties(keys) }
+    var selectedProperty by remember(clip.id) { mutableStateOf<String?>(null) }
+    // A concurrently removed key track must not silently broaden a selected property to all.
+    val property = selectedProperty
+    val targets = remember(keys, at, property) { MotionGraphPlanner.segments(keys, at, property) }
+    val current = MotionGraphPlanner.commonEase(targets)
+    val targetIdentity = targets.map { it.to.property to it.to.at }
 
     fun apply(g: Graph) {
-        val t = target ?: return
+        // Preserve exact property, value and key time; set only the easing, in
+        // one native undoable batch. Do not modify unanimated properties.
         val batch = JSONArray()
-        for (i in 0 until keys.length()) {
-            val k = keys.getJSONObject(i)
-            if (abs(k.optDouble("at") - t) > NEAR) continue
-            batch.put(
-                JSONObject().put("op", "setClipKey").put("clipId", clip.id).put("property", k.optString("property"))
-                    .put("at", k.optDouble("at")).put("value", k.optDouble("value"))
-                    .put("ease", JSONArray().apply { g.points.forEach { put(it) } }),
-            )
+        targets.forEach { seg ->
+            val k = seg.to
+            batch.put(JSONObject().put("op", "setClipKey").put("clipId", clip.id).put("property", k.property)
+                .put("at", k.at).put("value", k.value)
+                .put("ease", JSONArray().apply { g.points.forEach { put(it) } }))
         }
         if (batch.length() > 0) vm.edit { applyBatch(batch.toString()) }
     }
 
-    // a curve of one's own: its handles dragged on a square below the shelf
-    var custom by remember(clip.id, target) { mutableStateOf(current != null && GRAPHS.none { g -> g.points.indices.all { abs(g.points[it] - current[it]) < 0.005 } }) }
-    PanelFrame("Graphs", vm, height = if (custom) 340.dp else 230.dp) {
-        if (target == null) {
-            Spacer(Modifier.height(36.dp))
+    var custom by remember(clip.id, property, targetIdentity) {
+        mutableStateOf(current != null && GRAPHS.none { g -> g.points.indices.all { abs(g.points[it] - current[it]) < 0.005 } })
+    }
+    PanelFrame("Graphs", vm, height = if (custom) 390.dp else 284.dp) {
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            val choices = listOf<String?>(null) + properties
+            choices.forEach { id ->
+                val on = id == property
+                Text(
+                    id?.let { MotionGraphPlanner.propertyLabels[it] } ?: "All properties",
+                    modifier = Modifier.padding(end = 6.dp)
+                        .background(if (on) Palette.CardPressed else Palette.Card)
+                        .clickable { selectedProperty = id }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    style = Type.Small.copy(color = if (on) Palette.Accent else Palette.Text)
+                )
+            }
+        }
+        if (targets.isEmpty()) {
             Text(
-                "Add two keyframes, then put the playhead between them to shape how the clip moves from one to the next.",
+                "Add two keyframes for a property, then move the playhead between them to shape its motion.",
                 style = Type.Small,
-                modifier = Modifier.padding(horizontal = 32.dp).align(Alignment.CenterHorizontally),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             return@PanelFrame
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp)) {
+        Text(
+            if (property == null) "${targets.size} active property segments" else "Editing ${MotionGraphPlanner.propertyLabels[property]} only",
+            style = Type.Small, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp)) {
             ChoiceTile("Custom", custom, onClick = { custom = true }, size = 56.dp) { GraphGlyph(current ?: GRAPHS[0].points) }
             GRAPHS.forEach { g ->
                 val on = !custom && current != null && g.points.indices.all { abs(g.points[it] - current[it]) < 0.005 }
@@ -108,12 +126,17 @@ fun GraphsPanel(vm: EditorViewModel) {
             }
         }
         if (custom) {
-            CurveEditor(current ?: GRAPHS[3].points) { points -> apply(Graph("Custom", points)) }
+            // Cancel an in-flight drag when the playhead moves to a different
+            // segment or the selected property changes.
+            androidx.compose.runtime.key(property, targetIdentity) {
+                CurveEditor(current ?: GRAPHS[3].points) { points -> apply(Graph("Custom", points)) }
+            }
         } else {
             Text(
-                "Shapes the stretch from the keyframe before the playhead to the one after it.",
+                if (current == null) "Mixed curves. Choose a preset to update only the active selected segments."
+                else "Only easing changes; keyframe times, values and other properties stay intact.",
                 style = Type.Small,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
         }
     }

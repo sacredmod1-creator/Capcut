@@ -193,6 +193,26 @@ def catalogue_search_box(root):
     if len(fields)!=1:raise ProofFailure("Effects catalogue does not have one unambiguous editable search field")
     return fields[0]
 
+def catalogue_result_label(root, label):
+    """Return the exact visible card's text bounds, never the matching search field.
+    Real Compose accessibility can present an editable query and a separate
+    TextView of identical text, with the latter inside a clickable tile."""
+    catalogue_search_box(root)  # establish the actual catalogue context
+    candidates=[]
+    for e in root.iter("node"):
+        if (e.get("package")!=PACKAGE or e.get("class")!="android.widget.TextView"
+                or e.get("text")!=label or e.get("enabled")=="false"):
+            continue
+        b=parse_bounds(e.get("bounds"))
+        parent=next((p for p in root.iter("node") if e in list(p)),None)
+        action=e if e.get("clickable")=="true" else parent
+        ab=parse_bounds(action.get("bounds")) if action is not None else None
+        if (b and ab and inside(b,ab) and action.get("package")==PACKAGE and
+                action.get("clickable")=="true" and action.get("enabled")!="false"):
+            candidates.append(b)
+    if len(candidates)!=1:raise ProofFailure("No unique actionable effect result text for "+label)
+    return candidates[0]
+
 def png_image(data):
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):raise ProofFailure("adb did not produce a PNG")
     im=Image.open(BytesIO(data)).convert("RGB");im.load()
@@ -534,8 +554,21 @@ class Runner:
         self.shell("input","keyevent","KEYCODE_ENTER")
         self.wait([expected],45)
         # If the keyboard remains open, dismiss only the observed IME.
+        self.dismiss_catalogue_ime()
+
+    def dismiss_catalogue_ime(self):
+        # Recent Android versions may expose the IME through InsetsState
+        # rather than the older InputMethodManagerService boolean.
         ime=self.shell("dumpsys","input_method",check=False)
-        if re.search(r"\bmInputShown=true\b",ime):self.shell("input","keyevent","KEYCODE_BACK")
+        insets=self.shell("dumpsys","window","insets",check=False)
+        if (re.search(r"\b(?:mInputShown|mShowRequested|isInputViewShown)=true\b",ime) or
+            re.search(r"(?:type=ime|mType=ime)[^\n]*visible=true",insets,re.I)):
+            self.shell("input","keyevent","KEYCODE_BACK")
+
+    def tap_catalogue_result(self,label):
+        root=self.wait(["1 result"],45)
+        self.tap_bounds(catalogue_result_label(root,label),"effect card: "+label)
+        self.dismiss_catalogue_ime()
 
     def catalogue_search_proof(self):
         # Exercise the actual effect shelf and clear action, not only a host search fixture.
@@ -555,7 +588,7 @@ class Runner:
         self.tap("Video effects")
         self.shot("04-effects",["My presets","Recent"],90)
         self.catalogue_search_proof()
-        self.tap("Rainbow Glitter Drift")
+        self.tap_catalogue_result("Rainbow Glitter Drift")
         self.wait(["Save preset"],45)
         self.tap("Save preset")
         self.wait(["Save effect preset","Save"],30)
@@ -664,12 +697,99 @@ class Runner:
         self.choose_clip()
         self.tap("Effects")
         self.tap("Video effects")
-        self.type_catalogue_query("Prism%sGyroscope", "1 result")
-        self.shot("17-new-effect-search", ["1 result", "Prism Gyroscope"], 45)
-        self.tap("Prism Gyroscope")
-        self.wait(["Save preset", "Prism Gyroscope"], 45)
-        self.shot("18-new-effect-applied", ["Prism Gyroscope", "Save preset"], 45)
-        self.optional.append({"stage":"new native effect","status":"Prism Gyroscope found and selected on an actual imported test clip"})
+        self.type_catalogue_query("Orbital%sClone%sArray", "1 result")
+        self.shot("17-new-effect-search", ["1 result", "Orbital Clone Array"], 45)
+        self.tap_catalogue_result("Orbital Clone Array")
+        self.wait(["Save preset", "Orbital Clone Array"], 45)
+        self.shot("18-new-effect-applied", ["Orbital Clone Array", "Save preset"], 45)
+        self.optional.append({"stage":"new native effect","status":"Orbital Clone Array found and selected on an actual imported test clip"})
+
+    def motion_graph_proof(self):
+        self.fresh_feature_project()
+        self.choose_clip()
+        self.tap("Add keyframe")
+        self.wait(["Remove keyframe"],45)
+        if find_node(self.root(),"Timeline navigator"):
+            self.tap("Timeline navigator")
+        else:
+            self.tap("AI Studio")
+            self.tap("Timeline navigator")
+        root=self.wait(["Precise time","Jump to time"],60)
+        fields=[e for e in root.iter("node") if e.get("package")==PACKAGE
+                and e.get("class","").endswith("EditText") and parse_bounds(e.get("bounds"))]
+        if len(fields)!=1:raise ProofFailure("Expected one precise time input")
+        self.tap_bounds(parse_bounds(fields[0].get("bounds")),"precise time input")
+        self.shell("input","keyevent","KEYCODE_MOVE_END")
+        self.shell("input","keyevent",*(["KEYCODE_DEL"]*30))
+        self.shell("input","text","1.000")
+        ime=self.shell("dumpsys","input_method",check=False)
+        if re.search(r"\bmInputShown=true\b",ime):self.shell("input","keyevent","KEYCODE_BACK")
+        self.tap("Jump to time")
+        self.wait(["00:00:01.000"],45,contains=True)
+        self.tap("Done")
+        self.wait(["Add keyframe"],60)
+        self.tap("Add keyframe")
+        self.wait(["Remove keyframe"],45)
+        # The clip toolbar scrolls horizontally; only swipe a real visible
+        # accessibility scroll container near the bottom of the editor.
+        for _ in range(8):
+            root=self.root()
+            if find_node(root,"Graphs"):
+                self.tap("Graphs")
+                break
+            lanes=[parse_bounds(e.get("bounds")) for e in root.iter("node") if e.get("package")==PACKAGE
+                   and e.get("scrollable")=="true" and parse_bounds(e.get("bounds"))]
+            lanes=[b for b in lanes if b[1]>SCREEN_H*.72 and b[2]-b[0]>SCREEN_W*.55]
+            if not lanes:raise ProofFailure("Scrollable editor toolbar not found")
+            x1,y1,x2,y2=max(lanes,key=lambda b:b[1])
+            y=(y1+y2)//2
+            self.shell("input","swipe",str(int(x1+(x2-x1)*.87)),str(y),str(int(x1+(x2-x1)*.13)),str(y),"350")
+            time.sleep(.5)
+        else:raise ProofFailure("Graphs tool not found after toolbar scroll")
+        self.wait(["Graphs","All properties","Scale"],45)
+        self.tap("Scale")
+        self.wait(["Editing Scale only","Ease in-out"],45)
+        self.tap("Ease in-out")
+        self.shot("19-motion-graph-property",["Graphs","Editing Scale only","Ease in-out"],45)
+        self.optional.append({"stage":"motion graph property","status":"two real keyframes placed, Scale selected independently, easing preset applied through editor UI"})
+
+    def editable_shape_proof(self):
+        self.fresh_feature_project()
+        if find_node(self.root(),"Stickers"):
+            self.tap("Stickers")
+        else:
+            self.tap("Text")
+            self.tap("Stickers")
+        root=self.wait(["Shapes","Favorites","Done"],45)
+        fields=[parse_bounds(e.get("bounds")) for e in root.iter("node")
+                if e.get("package")==PACKAGE and e.get("class")=="android.widget.EditText"
+                and e.get("enabled")!="false" and parse_bounds(e.get("bounds"))]
+        if len(fields)!=1:raise ProofFailure("Expected one sticker/shape search input")
+        self.tap_bounds(fields[0],"shape search input")
+        self.shell("input","text","Rounded%sRectangle")
+        # Select the shape tile's own clickable content description, not the
+        # identical search field. Wait for the actual grid to become visible.
+        deadline=time.monotonic()+45
+        while True:
+            root=self.root()
+            tiles=[parse_bounds(e.get("bounds")) for e in root.iter("node") if
+                   e.get("package")==PACKAGE and e.get("content-desc")=="Rounded Rectangle"
+                   and e.get("clickable")=="true" and e.get("enabled")!="false" and parse_bounds(e.get("bounds"))]
+            if len(tiles)==1:break
+            if time.monotonic()>deadline:raise ProofFailure("No unique Rounded Rectangle native shape tile")
+            time.sleep(.8)
+        self.tap_bounds(tiles[0],"native Rounded Rectangle shape")
+        self.dismiss_catalogue_ime()
+        root=self.root()
+        if not find_node(root,"Style") and find_node(root,"Done"):
+            self.tap("Done")
+        self.wait(["Style"],45)
+        self.tap("Style")
+        self.wait(["Fill","Outline"],45)
+        self.shot("20-editable-shape-fill",["Fill","Outline"],45)
+        self.tap("Outline")
+        self.shot("21-editable-shape-outline",["Fill","Outline","Thickness"],45)
+        self.optional.append({"stage":"native editable shape","status":"Rounded Rectangle added from the actual native shape shelf and Fill/Outline controls opened"})
 
     def license_proof(self):
         # Use the real Home/Me/About route; do not inject a test-only activity
@@ -766,6 +886,16 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"new native effect","status":"not fully verified","reason":str(exc)})
             self.diagnostic("new-effect-proof-failure")
+        try:
+            self.motion_graph_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"motion graph property","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("motion-graph-proof-failure")
+        try:
+            self.editable_shape_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"native editable shape","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("editable-shape-proof-failure")
         try:
             self.license_proof()
         except Exception as exc:

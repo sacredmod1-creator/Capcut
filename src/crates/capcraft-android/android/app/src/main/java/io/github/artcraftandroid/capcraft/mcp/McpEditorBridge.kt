@@ -171,7 +171,7 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                             val words=a.optString("text");if(words.isBlank())problem("Text is empty")
                             s.addText(time(),duration,j("content" to words,"fontFamily" to "Inter","fontSize" to a.optDouble("font_size",.06),"fontWeight" to 700,"color" to color).toString())
                         }else{
-                            val kind=a.optString("shape","rectangle")
+                            val kind=a.optString("shape","rectangle").let { if(it=="rectangle") "square" else it }
                             val style=j("kind" to kind,"size" to .25,"fill" to color)
                             if(kind=="line"||kind=="arrow")style.put("fill","").put("stroke",color).put("strokeWidth",.01)
                             s.addShape(time(),duration,style.toString(),kind)
@@ -216,6 +216,7 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
                         edited(apply("setClipKey",clip.id,j("property" to prop,"at" to at.coerceIn(0.0,1.0),"value" to value)))
                     }
                     "effect_list","filter_list"->response(j("packages" to JSONArray(packages(if(name=="filter_list")"filter" else a.getString("kind")).map(::asPackage))))
+                    "effect_search"->response(McpEffectSearch.page(packages(a.getString("kind")).map(::asPackage),a))
                     "effect_get"->response(asPackage(lookup(a.getString("kind"),a.getString("effect_id"))))
                     "layer_effect_add","layer_effect_update","filter_apply"->{
                         val clip=c();val id=a.getString("effect_id");val kind=if(name=="filter_apply")"filter" else "effect";val def=lookup(kind,id)

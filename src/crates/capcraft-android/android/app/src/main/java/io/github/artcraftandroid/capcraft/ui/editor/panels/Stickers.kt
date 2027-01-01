@@ -38,6 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.artcraftandroid.capcraft.engine.Threads
@@ -75,7 +78,7 @@ private class Badge(val text: String, val plate: Int, val ink: Int, val shape: B
  * engine's own (a shape clip, by the name the engine keeps, whose fill and outline Style changes);
  * [words] are what search finds it by, the first of them a figure's name.
  */
-private class Sticker(val words: String, val emoji: String? = null, val shape: Shape? = null, val figure: String? = null, val badge: Badge? = null) {
+private class Sticker(val words: String, val emoji: String? = null, val shape: Shape? = null, val figure: String? = null, val badge: Badge? = null, val label: String? = null) {
     val key: String = emoji?.codePoints()?.toArray()?.joinToString("-") { Integer.toHexString(it) }
         ?: figure?.let { "figure-$it" }
         ?: badge?.let { "label-" + it.text.lowercase().replace(Regex("[^a-z0-9]+"), "-") }
@@ -94,8 +97,8 @@ private fun emoji(vararg pairs: Pair<String, String>) = pairs.map { (e, words) -
 
 private val SHELVES = listOf(
     Shelf("Shapes", null, listOf(
-        Sticker("rectangle square box", figure = "square"),
-        Sticker("circle ellipse oval round", figure = "circle"),
+        Sticker("rectangle square box", figure = "square", label = "Square"),
+        Sticker("circle round disc", figure = "circle", label = "Circle"),
         Sticker("triangle", figure = "triangle"),
         Sticker("line rule stroke", figure = "line"),
         Sticker("arrow pointer", figure = "arrow"),
@@ -103,6 +106,10 @@ private val SHELVES = listOf(
         Sticker("heart love", figure = "heart"),
         Sticker("hexagon", figure = "hexagon"),
         Sticker("diamond rhombus", figure = "diamond"),
+        Sticker("parallelogram slanted rectangle", figure = "parallelogram"),
+        Sticker("trapezoid trapezium", figure = "trapezoid"),
+    ) + editableMotionShapes.map { Sticker(it.words, figure = it.id, label = it.label) }),
+    Shelf("Marks", "✦", listOf(
         Sticker("ring circle mark", shape = Shape.Ring),
         Sticker("arrow right point", shape = Shape.ArrowRight),
         Sticker("arrow down point", shape = Shape.ArrowDown),
@@ -229,7 +236,7 @@ fun StickersPanel(vm: EditorViewModel) {
     }
     fun add(s: Sticker) {
         s.figure?.let { figure ->
-            vm.addShape(figure, s.words.substringBefore(' ').replaceFirstChar { it.uppercase() })
+            vm.addShape(figure, s.label ?: s.words.substringBefore(' ').replaceFirstChar { it.uppercase() })
             return
         }
         scope.launch {
@@ -270,7 +277,7 @@ fun StickersPanel(vm: EditorViewModel) {
             SHELVES.flatMap { it.stickers }.filter { it.key in kept }
         } else if (query.isBlank()) SHELVES[shelf].stickers else {
             val q = query.trim().lowercase()
-            SHELVES.flatMap { it.stickers }.filter { s -> s.words.split(' ').any { it.startsWith(q) } }
+            SHELVES.flatMap { it.stickers }.filter { s -> q.split(Regex("\\s+")).all { term -> s.words.split(' ').any { it.startsWith(term) } } }
         }
         if (shown.isEmpty()) {
             Text(if (shelf == -1 && query.isBlank()) "Press and hold one to keep it here" else "No stickers found", style = Type.Small, modifier = Modifier.padding(24.dp))
@@ -279,6 +286,7 @@ fun StickersPanel(vm: EditorViewModel) {
             val s = shown[i]
             Box(
                 Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF333333))
+                    .semantics { contentDescription = s.label ?: s.words }
                     .combinedClickable(
                         onClick = { add(s) },
                         onLongClick = { vm.message = if (Favorites.toggle(context, "sticker", s.key)) "Added to favorites" else "Removed from favorites" },
@@ -289,6 +297,9 @@ fun StickersPanel(vm: EditorViewModel) {
                     Text(s.emoji, fontSize = 40.sp)
                 } else if (s.figure != null) {
                     FigureGlyph(s.figure)
+                    Text(s.label ?: s.words.substringBefore(' ').replaceFirstChar { it.uppercase() },
+                        color = Color.White, fontSize = 10.sp, textAlign = TextAlign.Center,
+                        maxLines = 2, modifier = Modifier.align(Alignment.BottomCenter).padding(3.dp))
                 } else {
                     val picture by produceState<Bitmap?>(ShapeTiles.get(s.key), s.key) {
                         // a reused tile may still hold another shape's picture: always this one's
@@ -311,11 +322,23 @@ fun StickersPanel(vm: EditorViewModel) {
 /** An engine figure's tile: the figure in white, as it first lands. */
 @Composable
 private fun FigureGlyph(figure: String) {
-    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(18.dp)) {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 13.dp, bottom = 27.dp)) {
         val w = size.width
         val h = size.height
         val white = Color.White
+        motionShapePath(figure, w, h)?.let { drawPath(it, white); return@Canvas }
         when (figure) {
+            "parallelogram", "trapezoid" -> drawPath(
+                androidx.compose.ui.graphics.Path().apply {
+                    val top = h / 2 - minOf(w * 0.3f, h / 2)
+                    val bottom = h - top
+                    moveTo(w * 0.2f, top)
+                    lineTo(if (figure == "parallelogram") w else w * .8f, top)
+                    lineTo(if (figure == "parallelogram") w * .8f else w, bottom)
+                    lineTo(0f, bottom)
+                    close()
+                }, white,
+            )
             "square" -> drawRect(white)
             "circle" -> drawCircle(white, minOf(w, h) / 2)
             "triangle" -> drawPath(

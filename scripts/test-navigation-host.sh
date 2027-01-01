@@ -19,7 +19,9 @@ get org/jetbrains annotations 26.0.2
 (cd "$D"; sha256sum -c "$ROOT/tests/mcp/maven-sha256.txt")
 CP=$(printf '%s:' "$D"/*.jar); CP=${CP%:}
 P="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraftandroid/capcraft/ui/editor"
-java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/navigation-tests.jar" "$P/TimelineNavigation.kt" "$P/PlaybackGate.kt" "$P/CreatorExportProfile.kt" "$ROOT/tests/navigation/TimelineNavigationTest.kt" "$ROOT/tests/navigation/CreatorExportProfileTest.kt"
+java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/navigation-tests.jar" "$P/TimelineNavigation.kt" "$P/PlaybackGate.kt" "$P/CreatorExportProfile.kt" "$ROOT/tests/navigation/TimelineNavigationTest.kt" "$ROOT/tests/navigation/CreatorExportProfileTest.kt" "$P/panels/MotionGraphPlanner.kt" "$ROOT/tests/navigation/MotionGraphPlannerTest.kt"
 java -cp "$D/navigation-tests.jar:$D/kotlin-stdlib-2.3.21.jar" io.github.artcraftandroid.capcraft.ui.editor.TimelineNavigationTestKt
 
 java -cp "$D/navigation-tests.jar:$D/kotlin-stdlib-2.3.21.jar" io.github.artcraftandroid.capcraft.ui.editor.CreatorExportProfileTestKt
+
+java -cp "$D/navigation-tests.jar:$D/kotlin-stdlib-2.3.21.jar" io.github.artcraftandroid.capcraft.ui.editor.panels.MotionGraphPlannerTestKt

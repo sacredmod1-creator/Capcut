@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.polar-canvas-unwrap"
+name = "Polar Canvas Unwrap"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 410
+description = "Remaps picture coordinates into spinning concentric circular space, with independent radial zoom and spiral adjustment."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "radial_zoom"
+label = "Radial zoom"
+type = "int"
+min = 55
+max = 165
+default = 95
+step = 1
+unit = "%"
+
+[[param]]
+key = "twist"
+label = "Spiral amount"
+type = "int"
+min = 0
+max = 100
+default = 30
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

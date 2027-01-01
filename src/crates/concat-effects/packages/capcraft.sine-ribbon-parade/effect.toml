@@ -1,0 +1,53 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.sine-ribbon-parade"
+name = "Sine Ribbon Parade"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 409
+description = "Repeated picture cards travel along a procedural sine-wave ribbon, with independently adjustable count and wave height."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "copies"
+label = "Ribbon copies"
+type = "int"
+min = 3
+max = 9
+default = 5
+step = 1
+
+[[param]]
+key = "amplitude"
+label = "Wave height"
+type = "int"
+min = 10
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

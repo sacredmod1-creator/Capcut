@@ -77,8 +77,10 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
                         Text("Private MCP URL",style=Type.BodyStrong)
                         Text(remote.substringBefore("/s/")+"/s/••••••••/mcp",style=Type.Small,maxLines=2,overflow=TextOverflow.Ellipsis)
                         Button(onClick={runCatching{copyPrivate(context,"Private EmoCut remote MCP URL",remote)}.onSuccess{copied="Copied private URL"}.onFailure{copied="Clipboard unavailable"}},modifier=Modifier.fillMaxWidth()){Text("Copy verified URL")}
+                        OutlinedButton(onClick={runCatching{copyPrivate(context,"Private EmoCut MCP client config",McpClientConfig.httpJson(remote))}.onSuccess{copied="Copied MCP client config"}.onFailure{copied="Copy unavailable"}},modifier=Modifier.fillMaxWidth()){Text("Copy MCP client config")}
+                        OutlinedButton(onClick={runCatching{copyPrivate(context,"Private OpenAI API tool",McpClientConfig.openAiToolJson(remote))}.onSuccess{copied="Copied OpenAI API tool"}.onFailure{copied="Copy unavailable"}},modifier=Modifier.fillMaxWidth()){Text("Copy OpenAI API tool")}
                         if(copied.isNotEmpty())Text(copied,style=Type.Small.copy(color=Palette.Mint))
-                        Text("Paste the full URL into a trusted assistant’s remote MCP configuration. Do not post the link publicly.",style=Type.Small)
+                        Text("Claude or compatible remote clients: paste the URL into their connector setup. API clients can use the matching configuration. This URL itself is the access key; OAuth is not provided. Do not share it publicly.",style=Type.Small)
                     }
                 }
                 if(bridge==null || (active&&notStarted)){

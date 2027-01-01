@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.elastic-segment-track"
+name = "Elastic Segment Track"
+version = 1
+kind = "effect"
+category = "Distort"
+order = 414
+description = "A piecewise-continuous moving stretch segment changes local size while maintaining smooth image boundaries."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "width"
+label = "Segment width"
+type = "int"
+min = 16
+max = 56
+default = 34
+step = 1
+unit = "%"
+
+[[param]]
+key = "amplitude"
+label = "Stretch amount"
+type = "int"
+min = 10
+max = 85
+default = 65
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

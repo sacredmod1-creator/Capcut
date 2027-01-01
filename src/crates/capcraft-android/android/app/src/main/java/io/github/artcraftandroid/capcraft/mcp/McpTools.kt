@@ -16,12 +16,17 @@ object McpTools {
     private fun bool() = JSONObject().put("type","boolean")
     private fun obj() = JSONObject().put("type","object")
     private fun time() = int(0,3_600_000_000L)
+    // Only operations that read project state or render/inspect results without
+    // modifying the project, staging, saved plan or export job are marked read-only.
+    private val reads = setOf("project_list","project_get","timeline_get","timeline_review",
+        "media_list","layer_list","layer_get","project_preview","effect_list","effect_search",
+        "effect_get","filter_list","audio_analyze_beats","export_status","export_download")
     private fun t(name:String,description:String,project:Boolean=true,write:Boolean=false,required:List<String> = emptyList(),vararg fields:Pair<String,JSONObject>):McpTool {
         val props=JSONObject()
         if(project)props.put("project_id",str())
         if(write)props.put("revision",str())
         fields.forEach { (k,v)->props.put(k,v) }
-        return McpTool(name,description,props,(if(project)listOf("project_id")else emptyList())+(if(write)listOf("revision")else emptyList())+required)
+        return McpTool(name,description,props,(if(project)listOf("project_id")else emptyList())+(if(write)listOf("revision")else emptyList())+required,readOnly=name in reads)
     }
     val all = listOf(
         t("project_list","List the single project explicitly opened for this connection.",false),
@@ -38,7 +43,7 @@ object McpTools {
         t("media_import","Import a complete verified upload into the native project bin.",write=true,required=listOf("upload_id"),fields=arrayOf("upload_id" to str(),"audio_only" to bool())),
         t("media_layer_add","Add a bin media asset to the main track or overlay at time_us.",write=true,required=listOf("media_id","time_us","track"),fields=arrayOf("media_id" to str(),"time_us" to time(),"track" to enum("main","overlay"))),
         t("audio_track_add","Insert already imported audio into the native audio row.",write=true,required=listOf("media_id","time_us"),fields=arrayOf("media_id" to str(),"time_us" to time())),
-        t("layer_add","Create an editable text or shape clip.",write=true,required=listOf("kind","time_us","duration_us"),fields=arrayOf("kind" to enum("text","shape"),"time_us" to time(),"duration_us" to int(100000,120000000),"text" to str(2000),"shape" to enum("circle","rectangle","triangle","star","heart","line","arrow"),"color" to str(9),"font_size" to num(.01,.3))),
+        t("layer_add","Create an editable text or shape clip.",write=true,required=listOf("kind","time_us","duration_us"),fields=arrayOf("kind" to enum("text","shape"),"time_us" to time(),"duration_us" to int(100000,120000000),"text" to str(2000),"shape" to enum("circle","rectangle","square","triangle","star","heart","line","arrow","parallelogram","trapezoid","hexagon","diamond","roundedrectangle","ellipse","pentagon","octagon","chevron","blockarrow","plus","crescent","ring","sparkle","lightning","speechbubble"),"color" to str(9),"font_size" to num(.01,.3))),
         t("layer_update","Update clip transform and/or opacity, volume. Coordinates are normalized offsets.",write=true,required=listOf("clip_id"),fields=arrayOf("clip_id" to str(),"offset_x" to num(-2.0,2.0),"offset_y" to num(-2.0,2.0),"scale" to num(.01,8.0),"rotation" to num(-360.0,360.0),"opacity" to num(0.0,1.0),"volume" to num(0.0,5.0))),
         t("background_set","Set a main clip's native background without cropping: blur, solid color, none or inherit project. No file paths.",write=true,required=listOf("clip_id","kind"),fields=arrayOf("clip_id" to str(),"kind" to enum("blur","color","none","inherit"),"level" to int(1,4),"color" to str(7))),
         t("clip_split","Split a native clip at an absolute timeline time.",write=true,required=listOf("clip_id","time_us"),fields=arrayOf("clip_id" to str(),"time_us" to time())),
@@ -49,6 +54,7 @@ object McpTools {
         t("layer_remove","Remove the selected native clip. Undo is available.",write=true,required=listOf("clip_id"),fields=arrayOf("clip_id" to str())),
         t("keyframe_add","Set or replace a native property key at time_us.",write=true,required=listOf("clip_id","time_us","property","value"),fields=arrayOf("clip_id" to str(),"time_us" to time(),"property" to enum("offsetX","offsetY","scale","rotation","opacity","volume"),"value" to num(-360.0,360.0))),
         t("effect_list","Get the runtime's genuine effect/filter/transition/audio package catalog.",required=listOf("kind"),fields=arrayOf("kind" to enum("effect","filter","transition","audio"))),
+        t("effect_search","Search or page through actual installed native package IDs/names/categories. Returns compact results; use effect_get before applying. Omit query to browse; next_offset is null on the last page.",required=listOf("kind"),fields=arrayOf("kind" to enum("effect","filter","transition","audio"),"query" to str(120),"category" to str(80),"limit" to int(1,50),"offset" to int(0,10000))),
         t("effect_get","Get one package, with real parameter min/max/default.",required=listOf("kind","effect_id"),fields=arrayOf("kind" to enum("effect","filter","transition","audio"),"effect_id" to str())),
         t("filter_list","List the native filter packages."),
         t("layer_effect_add","Apply a verified native effect to a clip without removing other effects.",write=true,required=listOf("clip_id","effect_id"),fields=arrayOf("clip_id" to str(),"effect_id" to str(),"params" to obj())),

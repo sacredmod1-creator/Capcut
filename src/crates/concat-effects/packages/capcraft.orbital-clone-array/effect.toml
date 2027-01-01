@@ -1,0 +1,53 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.orbital-clone-array"
+name = "Orbital Clone Array"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 406
+description = "Repeats the current picture as a ring of rotating picture cards with adjustable copy count and orbit spread."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "copies"
+label = "Copies"
+type = "int"
+min = 3
+max = 10
+default = 6
+step = 1
+
+[[param]]
+key = "spread"
+label = "Orbit spread"
+type = "int"
+min = 35
+max = 100
+default = 80
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

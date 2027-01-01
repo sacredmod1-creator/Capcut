@@ -17,10 +17,11 @@ fun main(){
     }
     fun assertTrue(b:Boolean,msg:String){check(b){msg};checks++;println("PASS $msg")}
     data class Reply(val http:Int,val body:String)
-    fun req(body:String,path:String=server.url,method:String="POST",origin:String?=null):Reply {
+    fun req(body:String,path:String=server.url,method:String="POST",origin:String?=null,extraHeaders:Map<String,String> = emptyMap()):Reply {
         val c=URI(path).toURL().openConnection() as HttpURLConnection
         c.requestMethod=method;c.connectTimeout=2000;c.readTimeout=5000
         origin?.let{c.setRequestProperty("Origin",it)}
+        extraHeaders.forEach{(k,v)->c.setRequestProperty(k,v)}
         if(method=="POST"){c.doOutput=true;c.setRequestProperty("Content-Type","application/json");c.outputStream.use{it.write(body.toByteArray())}}
         val status=c.responseCode
         val content=(if(status>=400)c.errorStream else c.inputStream)?.bufferedReader()?.use{it.readText()}?:""
@@ -38,6 +39,14 @@ fun main(){
     fun rpc(m:String,p:JSONObject=JSONObject()):String=JSONObject().put("jsonrpc","2.0").put("id",1).put("method",m).put("params",p).toString()
     fun call(n:String,a:JSONObject=JSONObject()):Reply=req(rpc("tools/call",JSONObject().put("name",n).put("arguments",a)))
     fun result(r:Reply)=JSONObject(r.body).getJSONObject("result")
+    fun modern(method:String,params:JSONObject=JSONObject(),version:String=McpWire.MODERN):String =
+        rpc(method,params.put("_meta",McpWire.clientMeta("test-client").put(McpWire.VERSION,version)))
+    fun mh(method:String,name:String?=null,version:String=McpWire.MODERN):Map<String,String> =
+        mapOf("MCP-Protocol-Version" to version,"Mcp-Method" to method,"Accept" to "application/json, text/event-stream") +
+            (name?.let{mapOf("Mcp-Name" to it)} ?: emptyMap())
+    fun mreq(method:String,params:JSONObject=JSONObject(),name:String?=null):Reply =
+        req(modern(method,params),extraHeaders=mh(method,name))
+    fun code(reply:Reply)=JSONObject(reply.body).getJSONObject("error").getInt("code")
     try{
         assertTrue(req(rpc("initialize")).http==200,"MCP initialize")
         val chunkBody = rpc("initialize")
@@ -99,10 +108,55 @@ fun main(){
         assertTrue(result(call("background_set",JSONObject().put("project_id","test").put("revision","1").put("clip_id","c").put("kind","image").put("path","/private.jpg"))).getBoolean("isError"),"Background rejects arbitrary paths")
         assertTrue(result(call("background_set",JSONObject().put("project_id","test").put("revision","1").put("clip_id","c").put("kind","blur").put("level",8))).getBoolean("isError"),"Background level bounded")
         assertTrue(result(call("layer_effect_remove",JSONObject().put("project_id","test").put("clip_id","c").put("effect_id","x"))).getBoolean("isError"),"Effect removal requires revision")
+        for(v in McpWire.LEGACY) {
+            assertTrue(result(req(rpc("initialize",JSONObject().put("protocolVersion",v)))).getString("protocolVersion")==v,"Legacy negotiation $v")
+            assertTrue(req(rpc("tools/list"),extraHeaders=mapOf("MCP-Protocol-Version" to v)).http==200,"Legacy revision header $v")
+        }
+        assertTrue(result(req(rpc("initialize",JSONObject().put("protocolVersion","2030-01-01")))).getString("protocolVersion")==McpWire.LEGACY.first(),"Unsupported legacy offers newest compatible handshake")
+        assertTrue(req(rpc("tools/list"),extraHeaders=mapOf("MCP-Protocol-Version" to "2030-01-01")).http==400,"Unsupported legacy revision rejected")
+        val discovery=mreq("server/discover")
+        assertTrue(discovery.http==200 && QuickTunnel.validDiscovery(JSONObject(discovery.body)),"Modern stateless discovery over HTTP")
+        assertTrue(result(discovery).getJSONArray("supportedVersions").length()==4 && result(discovery).getInt("ttlMs")==0 && result(discovery).getString("cacheScope")=="private","Modern versions and private no-cache discovery")
+        assertTrue(!QuickTunnel.validDiscovery(JSONObject().put("id",1).put("result",JSONObject().put("serverInfo",McpWire.serverInfo()))),"Legacy response cannot verify modern tunnel")
+        val ml=result(mreq("tools/list"))
+        assertTrue(ml.getString("resultType")=="complete" && ml.getJSONArray("tools").length()==listed.length(),"Modern tool list")
+        val map=(0 until listed.length()).associate{val t=listed.getJSONObject(it);t.getString("name") to t.getJSONObject("annotations")}
+        assertTrue(map.getValue("effect_search").getBoolean("readOnlyHint") && !map.getValue("project_settings").getBoolean("readOnlyHint") && map.getValue("project_settings").getBoolean("destructiveHint"),"Conservative discovery annotations")
+        assertTrue(code(req(modern("tools/list"),extraHeaders=mh("server/discover")))==-32020,"Modern method header mismatch rejected")
+        assertTrue(code(req(modern("tools/list"),extraHeaders=mh("tools/list",version="2030-01-01")))==-32020,"Modern version mismatch rejected")
+        assertTrue(code(req(modern("tools/list",version="2030-01-01"),extraHeaders=mh("tools/list",version="2030-01-01")))==-32022,"Unsupported modern version rejected")
+        assertTrue(code(req(modern("tools/list")))==-32020,"Modern metadata cannot silently downgrade")
+        val missingCaps=rpc("tools/list",JSONObject().put("_meta",JSONObject().put(McpWire.VERSION,McpWire.MODERN)))
+        assertTrue(code(req(missingCaps,extraHeaders=mh("tools/list")))==-32602,"Modern client capabilities required")
+        val cargs=JSONObject().put("name","project_get").put("arguments",JSONObject().put("project_id","test"))
+        assertTrue(code(mreq("tools/call",cargs,"project_preview"))==-32020,"Tool-name routing mismatch rejected")
+        assertTrue(code(mreq("tools/call",cargs,null))==-32020,"Missing tool-name routing rejected")
+        assertTrue(code(mreq("tools/call",cargs.put("requestState","resume"),"project_get"))==-32602,"Unsupported continuation cannot repeat mutation")
+        cargs.remove("requestState")
+        assertTrue(req(modern("tools/call",cargs).let{JSONObject(it).also{j->j.remove("id")}.toString()},extraHeaders=mh("tools/call","project_get")).http==400,"Modern notifications rejected")
+        assertTrue(mreq("ping").http==404,"Modern legacy ping not advertised")
+        assertTrue(req(JSONObject(modern("tools/list")).put("id",JSONObject.NULL).toString(),extraHeaders=mh("tools/list")).http==400,"Null ID rejected")
+        assertTrue(req(JSONObject(modern("tools/list")).put("id",1.5).toString(),extraHeaders=mh("tools/list")).http==400,"Fractional ID rejected")
+        assertTrue(result(mreq("tools/call",JSONObject().put("name","effect_search").put("arguments",JSONObject().put("project_id","test").put("kind","effect").put("limit",51)),"effect_search")).getBoolean("isError"),"Search limit bounded")
+        val remoteUrl=legit+path
+        assertTrue(JSONObject(McpClientConfig.httpJson(remoteUrl)).getJSONObject("mcpServers").getJSONObject("emocut").getString("url")==remoteUrl,"Private HTTP client config")
+        assertTrue(JSONObject(McpClientConfig.openAiToolJson(remoteUrl)).getString("require_approval")=="always","OpenAI config requires approval")
+        assertTrue(runCatching{McpClientConfig.httpJson(remoteUrl+"?x=1")}.isFailure && runCatching{McpClientConfig.openAiToolJson("https://evil.test"+path)}.isFailure,"Config rejects altered endpoints")
         assertTrue(invoked==0,"Invalid calls never enter handler")
         assertTrue(!result(call("project_get",JSONObject().put("project_id","test"))).getBoolean("isError")&&invoked==1,"Valid call reaches handler exactly once")
         assertTrue(result(call("project_preview",JSONObject().put("project_id","test").put("time_us",0))).getJSONArray("content").getJSONObject(0).getString("type")=="image","Image content returned natively")
         assertTrue(req("{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"project_get\"}}").http==400&&invoked==2,"Notification cannot edit or invoke handler")
+        val modernCall=JSONObject().put("name","project_get").put("arguments",JSONObject().put("project_id","test"))
+        val encoded="=?base64?"+java.util.Base64.getEncoder().encodeToString("project_get".toByteArray())+"?="
+        assertTrue(result(mreq("tools/call",modernCall,encoded)).getString("resultType")=="complete"&&invoked==3,"Modern encoded tool routing and exactly one handler invocation")
+        val shapes=listOf("square","circle","triangle","parallelogram","trapezoid","line","arrow","star","heart","hexagon","diamond",
+            "roundedrectangle","ellipse","pentagon","octagon","chevron","blockarrow","plus","crescent","ring","sparkle","lightning","speechbubble","rectangle")
+        fun shapeArgs(id:String)=JSONObject().put("project_id","test").put("revision","1").put("kind","shape")
+            .put("time_us",0).put("duration_us",1_000_000).put("shape",id)
+        val shapeBefore=invoked
+        assertTrue(result(call("layer_add",shapeArgs("invalid-shape"))).getBoolean("isError")&&invoked==shapeBefore,"Unknown shape cannot enter native handler")
+        for(id in shapes) assertTrue(!result(call("layer_add",shapeArgs(id))).getBoolean("isError"),"MCP editable shape $id accepted")
+        assertTrue(invoked==shapeBefore+shapes.size,"Every registered shape dispatched exactly once")
         assertTrue(raw("POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 786433")==413,"Oversized request rejected")
     }finally{server.close()}
     assertTrue(!server.active,"Stop revokes capability")

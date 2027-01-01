@@ -5658,6 +5658,75 @@ mod tests {
         );
     }
 
+    /// Motion figures stay native, editable, keyframeable, and saveable.
+    #[test]
+    fn motion_shape_catalog_roundtrips_with_style_keys_and_transforms() {
+        use crate::model::{ClipKind, KeyEase, KeyProperty, ShapeKind, ShapeStyle};
+        let ids = [
+            "square", "circle", "triangle", "parallelogram", "trapezoid", "line", "arrow",
+            "star", "heart", "hexagon", "diamond", "roundedrectangle", "ellipse",
+            "pentagon", "octagon", "chevron", "blockarrow", "plus", "crescent",
+            "ring", "sparkle", "lightning", "speechbubble",
+        ];
+        let mut editor = Editor::new();
+        let mut clips = Vec::new();
+        for (i, id) in ids.into_iter().enumerate() {
+            let kind = ShapeKind::parse(id).expect("registered shape");
+            assert_eq!(kind.id(), id);
+            let style = ShapeStyle { kind, size: 0.35, fill: "#3366cc80".into(),
+                stroke: "#ffee88".into(), stroke_width: 0.024 };
+            assert_eq!(serde_json::to_value(&style).unwrap()["kind"], id);
+            let clip_id = editor.apply(Command::AddShapeClip {
+                above: true, track_id: None, start: i as f64 * 3.0,
+                style: Some(style), duration: Some(2.0), name: id.to_owned(),
+            }).unwrap().created_id.unwrap();
+            let edited = ShapeStyle { kind, size: 0.42, fill: "#224466aa".into(),
+                stroke: "#ffee88".into(), stroke_width: 0.024 };
+            editor.apply(Command::UpdateClip {
+                clip_id: clip_id.clone(),
+                patch: crate::commands::ClipPatch { shape: Some(edited.clone()), ..Default::default() },
+            }).unwrap();
+            assert_eq!(editor.project().active().clip(&clip_id).unwrap().shape.as_ref(), Some(&edited));
+            editor.undo();
+            assert_eq!(editor.project().active().clip(&clip_id).unwrap().shape.as_ref().unwrap().fill, "#3366cc80");
+            editor.redo();
+            assert_eq!(editor.project().active().clip(&clip_id).unwrap().shape.as_ref(), Some(&edited));
+            editor.apply(Command::SetClipTransform {
+                clip_id: clip_id.clone(), scale: Some(1.15), offset_x: Some(0.12),
+                offset_y: Some(-0.16), rotation: Some(35.0), stretch_x: Some(1.25),
+                stretch_y: Some(0.8),
+            }).unwrap();
+            for (at, value) in [(0.0, 1.0), (1.0, 2.0)] {
+                editor.apply(Command::SetClipKey {
+                    clip_id: clip_id.clone(), property: KeyProperty::Scale,
+                    at, value, ease: KeyEase::LINEAR,
+                }).unwrap();
+            }
+            clips.push((clip_id, kind));
+        }
+        let document = editor.to_document(&settings());
+        let restored = Editor::from_document(&document).unwrap();
+        assert_eq!(restored.project(), editor.project());
+        assert!(restored.project().missing_media().is_empty());
+        for (clip_id, kind) in clips {
+            let clip = restored.project().active().clip(&clip_id).unwrap();
+            let style = clip.shape.as_ref().unwrap();
+            assert_eq!(clip.kind, ClipKind::Shape);
+            assert!(clip.media_id.is_empty());
+            assert_eq!(style.kind, kind);
+            assert_eq!(style.fill, "#224466aa");
+            assert_eq!(style.size, 0.42);
+            assert_eq!(style.stroke, "#ffee88");
+            assert_eq!(style.stroke_width, 0.024);
+            assert_eq!((clip.offset_x, clip.offset_y, clip.rotation), (0.12, -0.16, 35.0));
+            assert_eq!((clip.stretch_x, clip.stretch_y), (1.25, 0.8));
+            assert!((clip.value_at(KeyProperty::Scale, 0.5)-1.5).abs()<1e-9);
+        }
+        // Unknown future shapes still use the established reader fallback.
+        let unknown: ShapeStyle = serde_json::from_value(serde_json::json!({"kind":"unknownfuturefigure"})).unwrap();
+        assert_eq!(unknown.kind, ShapeKind::Square);
+    }
+
     /// 0.2.4's reverse flag and preset animations come off as the document
     /// is read, with the clips that had them named; a false flag or a null
     /// animation is taken off without being named.

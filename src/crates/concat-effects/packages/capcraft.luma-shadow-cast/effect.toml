@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.luma-shadow-cast"
+name = "Luma Shadow Cast"
+version = 1
+kind = "effect"
+category = "Stylize"
+order = 416
+description = "Directional luma-threshold shadows use bounded offset picture samples; this is a spatial raster illusion, not vector extrusion."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "length"
+label = "Shadow length"
+type = "int"
+min = 7
+max = 75
+default = 63
+step = 1
+unit = "%"
+
+[[param]]
+key = "cutoff"
+label = "Luma cutoff"
+type = "int"
+min = 20
+max = 85
+default = 42
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

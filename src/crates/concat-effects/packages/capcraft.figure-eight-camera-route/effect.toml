@@ -1,0 +1,54 @@
+format = 2
+# Original EmoCut extension AGPL-3.0-or-later.
+[effect]
+id = "capcraft.figure-eight-camera-route"
+name = "Figure Eight Camera Route"
+version = 1
+kind = "effect"
+category = "Motion"
+order = 415
+description = "A procedural figure-eight camera glide, with adjustable displacement and gentle banking."
+intensity = "amount"
+
+[[param]]
+key = "amount"
+label = "Amount"
+type = "int"
+min = 0
+max = 100
+default = 90
+step = 1
+unit = "%"
+
+[[param]]
+key = "speed"
+label = "Speed"
+type = "int"
+min = 15
+max = 150
+default = 80
+step = 1
+unit = "%"
+
+[[param]]
+key = "extent"
+label = "Route extent"
+type = "int"
+min = 10
+max = 100
+default = 72
+step = 1
+unit = "%"
+
+[[param]]
+key = "bank"
+label = "Camera bank"
+type = "int"
+min = 0
+max = 100
+default = 65
+step = 1
+unit = "%"
+
+[wgsl]
+entry = "effect.wgsl"

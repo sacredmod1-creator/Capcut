@@ -2426,7 +2426,33 @@ pub enum Figure {
     Hexagon,
     /// A square stood on its corner, taller than wide.
     Diamond,
+    /// A wide rectangle with rounded corners.
+    RoundedRectangle,
+    /// A wide elliptical disc.
+    Ellipse,
+    /// A regular five-sided polygon.
+    Pentagon,
+    /// A regular eight-sided polygon.
+    Octagon,
+    /// A thick directional chevron.
+    Chevron,
+    /// A filled arrow with a broad shaft.
+    BlockArrow,
+    /// A filled symmetric plus sign.
+    Plus,
+    /// A crescent with an open side.
+    Crescent,
+    /// An annulus with a transparent middle.
+    Ring,
+    /// A four-point sparkle with bowed edges.
+    Sparkle,
+    /// An angular lightning bolt.
+    Lightning,
+    /// A rounded caption bubble with a pointed tail.
+    SpeechBubble,
 }
+
+mod motion_shapes;
 
 /// Everything about a shape's look, in the document's terms: sizes are
 /// fractions of the frame's height.
@@ -2530,6 +2556,10 @@ fn paint_shape(style: &ShapeStyle, width: u32, height: u32) -> Result<(Pixmap, B
         Figure::Heart => (size, size * 0.9),
         Figure::Hexagon => (size, size * 0.866),
         Figure::Diamond => (size * 0.75, size),
+        figure => {
+            let (aspect_w, aspect_h) = motion_shapes::ratio(figure).expect("registered motion shape");
+            (size * aspect_w, size * aspect_h)
+        }
     };
     let (left, top) = (cx - w / 2.0, cy - h / 2.0);
     let (right, bottom) = (left + w, top + h);
@@ -2663,6 +2693,7 @@ fn paint_shape(style: &ShapeStyle, width: u32, height: u32) -> Result<(Pixmap, B
             path.line_to(tip - arm, cy + arm);
             false
         }
+        figure => motion_shapes::append(figure, &mut path, left, top, w, h),
     };
     let Some(path) = path.finish() else {
         return Ok((canvas, (0, 0, 0, 0)));

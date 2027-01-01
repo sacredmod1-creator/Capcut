@@ -1407,6 +1407,30 @@ pub enum ShapeKind {
     Hexagon,
     /// A square stood on its corner, taller than wide.
     Diamond,
+    /// A wide rectangle with rounded corners.
+    RoundedRectangle,
+    /// A wide elliptical disc.
+    Ellipse,
+    /// A regular five-sided polygon.
+    Pentagon,
+    /// A regular eight-sided polygon.
+    Octagon,
+    /// A thick directional chevron.
+    Chevron,
+    /// A filled arrow with a broad shaft.
+    BlockArrow,
+    /// A filled symmetric plus sign.
+    Plus,
+    /// A crescent with an open side.
+    Crescent,
+    /// An annulus with a transparent middle.
+    Ring,
+    /// A four-point sparkle with bowed edges.
+    Sparkle,
+    /// An angular lightning bolt.
+    Lightning,
+    /// A rounded caption bubble with a pointed tail.
+    SpeechBubble,
 }
 
 impl ShapeKind {
@@ -1424,6 +1448,18 @@ impl ShapeKind {
             ShapeKind::Heart => "heart",
             ShapeKind::Hexagon => "hexagon",
             ShapeKind::Diamond => "diamond",
+            ShapeKind::RoundedRectangle => "roundedrectangle",
+            ShapeKind::Ellipse => "ellipse",
+            ShapeKind::Pentagon => "pentagon",
+            ShapeKind::Octagon => "octagon",
+            ShapeKind::Chevron => "chevron",
+            ShapeKind::BlockArrow => "blockarrow",
+            ShapeKind::Plus => "plus",
+            ShapeKind::Crescent => "crescent",
+            ShapeKind::Ring => "ring",
+            ShapeKind::Sparkle => "sparkle",
+            ShapeKind::Lightning => "lightning",
+            ShapeKind::SpeechBubble => "speechbubble",
         }
     }
 
@@ -1441,6 +1477,18 @@ impl ShapeKind {
             ShapeKind::Heart,
             ShapeKind::Hexagon,
             ShapeKind::Diamond,
+            ShapeKind::RoundedRectangle,
+            ShapeKind::Ellipse,
+            ShapeKind::Pentagon,
+            ShapeKind::Octagon,
+            ShapeKind::Chevron,
+            ShapeKind::BlockArrow,
+            ShapeKind::Plus,
+            ShapeKind::Crescent,
+            ShapeKind::Ring,
+            ShapeKind::Sparkle,
+            ShapeKind::Lightning,
+            ShapeKind::SpeechBubble,
         ]
         .into_iter()
         .find(|kind| kind.id() == id)

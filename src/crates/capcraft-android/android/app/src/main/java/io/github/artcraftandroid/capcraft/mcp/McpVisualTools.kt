@@ -69,3 +69,35 @@ object McpVisualTools {
         }
     }
 }
+
+
+/** Pure, deterministic compact search over the runtime catalogue. It returns
+ * summaries only; the existing effect_get still supplies all real parameters.
+ * No filesystem paths, network requests, or fabricated package IDs.
+ */
+object McpEffectSearch {
+    private fun normalize(s:String):String=s.lowercase(java.util.Locale.ROOT)
+        .replace(Regex("[^\\p{L}\\p{N}]+")," ").trim()
+    fun page(packages:List<JSONObject>,args:JSONObject):JSONObject {
+        val kind=args.getString("kind")
+        val query=normalize(args.optString("query"))
+        val category=normalize(args.optString("category"))
+        val limit=args.optInt("limit",25)
+        val offset=args.optInt("offset",0)
+        require(kind in setOf("effect","filter","transition","audio") && limit in 1..50 && offset in 0..10000)
+        val tokens=query.split(' ').filter { it.isNotEmpty() }
+        data class Hit(val value:JSONObject,val rank:Int,val name:String,val id:String)
+        val hits=packages.mapNotNull { p ->
+            val id=p.getString("id"); val name=p.getString("name"); val group=p.getString("category")
+            val n=normalize(name);val i=normalize(id);val c=normalize(group)
+            if(p.getString("kind")!=kind || (category.isNotEmpty() && c!=category) ||
+                !tokens.all { it in "$i $n $c" }) null
+            else Hit(JSONObject().put("id",id).put("name",name).put("kind",kind).put("category",group),
+                when { query.isEmpty()->3; query==n || query==i->0; n.startsWith(query)->1;else->2 },n,id)
+        }.sortedWith(compareBy<Hit>{it.rank}.thenBy{it.name}.thenBy{it.id})
+        val slice=hits.drop(offset).take(limit)
+        val next=if(offset+slice.size<hits.size) offset+slice.size else null
+        return JSONObject().put("packages",JSONArray(slice.map{it.value})).put("total",hits.size)
+            .put("offset",offset).put("limit",limit).put("next_offset",next ?: JSONObject.NULL)
+    }
+}
