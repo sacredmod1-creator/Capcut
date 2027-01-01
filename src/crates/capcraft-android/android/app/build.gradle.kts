@@ -406,5 +406,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.jna) { artifact { type = "aar" } }
+    // Pinned SSH transport for the explicitly selected Pinggy temporary relay.
+    implementation("com.github.mwiede:jsch:2.28.10") { isTransitive = false }
     testImplementation(libs.junit)
 }

@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--protocol",choices=["2026-07-28","2025-11-25","2025-06-18","2025-03-26"],default="2025-11-25")
     opt=parser.parse_args()
     url=getpass.getpass("Private EmoCut MCP URL: ").strip()
-    if not re.fullmatch(r"(?:https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com|http://127\.0\.0\.1:[0-9]{1,5})/s/[0-9a-f]{64}/mcp",url):
+    if not re.fullmatch(r"(?:https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.trycloudflare\.com|\.run\.pinggy-free\.link|\.a\.free\.pinggy\.link|\.a\.pinggy\.link)|http://127\.0\.0\.1:[0-9]{1,5})/s/[0-9a-f]{64}/mcp",url):
         raise SystemExit("Invalid private capability URL")
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs):

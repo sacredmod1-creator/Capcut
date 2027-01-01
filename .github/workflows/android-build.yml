@@ -36,6 +36,11 @@ jobs:
           python3 tests/ui/test_graphite_ui.py
           python3 tests/ui/test_media_picker.py
           python3 tests/ui/test_motion_shapes.py
+      - name: Optional live Pinggy synthetic HTTPS compatibility
+        continue-on-error: true
+        env:
+          EMOCUT_TEST_PINGGY_LIVE: '1'
+        run: bash scripts/test-mcp-host.sh
       - name: Community template codec and local HTTP registry
         run: |
           bash scripts/test-templates-host.sh

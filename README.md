@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.9-087b98" alt="Version 1.0.9">
+  <img src="https://img.shields.io/badge/Version-1.0.10-087b98" alt="Version 1.0.10">
 </p>
 
 <p align="center">
@@ -31,6 +31,10 @@ Native Android video editing, motion effects, creator templates and assisted edi
 4. Future versions are offered automatically when EmoCut opens or returns to the foreground. You can also select **Me → Check for updates**.
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
+
+## What's new in 1.0.10
+
+- **Temporary relay choices:** Cloudflare stays the default. Optional Pinggy uses a strictly pinned SSH relay without an external terminal or account, only after explicit provider-specific consent. An actual HTTPS MCP check must pass before the private URL is shown. Provider availability and hosted Claude access depend on the network; no speed guarantee. [Connection setup](docs/AI_CONNECTION.md).
 
 ## What's new in 1.0.9
 

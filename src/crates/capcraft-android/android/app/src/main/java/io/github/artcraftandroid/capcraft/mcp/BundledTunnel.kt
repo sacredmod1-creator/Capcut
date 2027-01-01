@@ -15,9 +15,9 @@ class BundledTunnel(
     private val probe: (String, String) -> Boolean = QuickTunnel::check,
     private val timeoutMs: Long = 90_000,
     private val lifetimeMs: Long = 30 * 60_000,
-) : AutoCloseable {
+) : RemoteTunnel {
     data class Snapshot(val status: String, val url: String? = null)
-    @Volatile var snapshot = Snapshot("Not started")
+    @Volatile override var snapshot = Snapshot("Not started")
         private set
     private val started = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
@@ -27,13 +27,13 @@ class BundledTunnel(
     @Volatile private var lastProbe = 0L
     @Volatile private var everVerified = false
     @Volatile private var startedAtNanos = 0L
-    val remainingMs:Long get() {
+    override val remainingMs:Long get() {
         val began=startedAtNanos
         return if(began==0L || closed.get())0L
         else (lifetimeMs-(System.nanoTime()-began)/1_000_000).coerceAtLeast(0L)
     }
 
-    fun start() {
+    override fun start() {
         if (closed.get() || !started.compareAndSet(false, true)) return
         snapshot = Snapshot("Starting Cloudflare…")
         thread(name = "emocut-tunnel-launch", isDaemon = true) {

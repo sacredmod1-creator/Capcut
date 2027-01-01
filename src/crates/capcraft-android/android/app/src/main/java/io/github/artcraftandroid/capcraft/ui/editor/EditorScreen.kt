@@ -252,7 +252,7 @@ fun EditorScreen(path: String, incoming: List<Uri>, then: String? = null, close:
                         aiKeepAlive = false
                         vm.message = "Background connection unavailable; keep the editor open"
                     }
-                    if (remote) bridge.startTunnel()
+                    if (remote!=null) bridge.startTunnel(remote)
                 }.onFailure { vm.message = "AI connection could not start (port 8765 may be in use)" }
             },
             onStop = ::stopAi, onDismiss = { aiDialog = false },
