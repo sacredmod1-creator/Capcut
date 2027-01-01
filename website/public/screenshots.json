@@ -1,5 +1,20 @@
 [
   {
+    "file": "/assets/screenshots/procedural-grid-android.webp",
+    "caption": "Procedural Grid Overlay \u2022 applied on native editor test media",
+    "version": "1.0.8"
+  },
+  {
+    "file": "/assets/screenshots/editable-shape-fill-android.webp",
+    "caption": "Editable rounded rectangle \u2022 native Fill controls",
+    "version": "1.0.8"
+  },
+  {
+    "file": "/assets/screenshots/editable-shape-outline-android.webp",
+    "caption": "Editable rounded rectangle \u2022 native Outline and Thickness controls",
+    "version": "1.0.8"
+  },
+  {
     "file": "/assets/screenshots/orbital-clone-android.webp",
     "caption": "Orbital Clone Array \u2022 applied on native editor test media",
     "version": "1.0.7"
