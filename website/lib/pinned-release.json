@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.2",
-  "versionCode": 10002992,
-  "size": 91903970,
-  "sha256": "2592cb258e7008f9fd33e8418884f3a2610233f1aeef2314023bc51ff5236c30",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.2/EmoCut-Studio-1.0.2-Signed.apk",
-  "notes": "• Smart Edit timing review with independent soundtrack preservation and undo\n• Indexed look search, result counts and empty state"
+  "versionName": "1.0.3",
+  "versionCode": 10003992,
+  "size": 91916258,
+  "sha256": "afdf1a8c9bf1f5145f72739047a39fd7fde31266f685cc6adbadf25afca4ecd3",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.3/EmoCut-Studio-1.0.3-Signed.apk",
+  "notes": "• Five offline 9:16 starter edits with replaceable photo/video slots\n• Quick export profiles for 720p and 1080p\n• Verified effect search and creator workflows on Android emulator"
 }

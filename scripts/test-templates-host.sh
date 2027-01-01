@@ -17,8 +17,9 @@ P="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraf
 java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/tests.jar" "$P/TemplateRecipe.kt" "$P/SlotTemplate.kt" "$P/TemplateCommunity.kt" "$ROOT/tests/templates/TemplateTest.kt"
 java -cp "$D/tests.jar:$D/kotlin-stdlib-2.3.21.jar:$D/json-20250517.jar" io.github.artcraftandroid.capcraft.templates.TemplateTestKt
 E="$ROOT/src/crates/capcraft-android/android/app/src/main/java/io/github/artcraftandroid/capcraft/ui/editor"
-java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/perf.jar" "$E/ThumbRequestGate.kt" "$ROOT/tests/perf/ThumbRequestGateTest.kt"
+java -cp "$CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -classpath "$D/kotlin-stdlib-2.3.21.jar:$D/annotations-26.0.2.jar" -jvm-target 17 -d "$D/perf.jar" "$E/ThumbRequestGate.kt" "$ROOT/tests/perf/ThumbRequestGateTest.kt" "$E/VisibleTiles.kt" "$ROOT/tests/perf/VisibleTilesTest.kt"
 java -cp "$D/perf.jar:$D/kotlin-stdlib-2.3.21.jar" io.github.artcraftandroid.capcraft.ui.editor.ThumbRequestGateTestKt
+java -cp "$D/perf.jar:$D/kotlin-stdlib-2.3.21.jar" io.github.artcraftandroid.capcraft.ui.editor.VisibleTilesTestKt
 python3 "$ROOT/tests/templates/test_registry.py"
 
 python3 "$ROOT/tests/templates/test_template_layout.py"

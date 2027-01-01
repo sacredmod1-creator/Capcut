@@ -178,6 +178,28 @@ class ProofTests(unittest.TestCase):
         with self.assertRaises(P.ProofFailure):
             P.navigator_clip_measurement(root("0 matching clips • scroll to browse"))
 
+    def test_license_measurement_requires_real_accessible_source_and_notices(self):
+        def root(*labels):
+            n=ET.Element("hierarchy")
+            for label in labels:ET.SubElement(n,"node",package=P.PACKAGE,text=label,bounds="[0,0][1080,200]",enabled="true")
+            return n
+        source="Corresponding source (AGPL):\nhttps://github.com/sacredmod1-creator/Capcut"
+        branded=("EmoCut License","Included software notices","EmoCut Studio license statement")
+        copyright=("Software notices","Upstream copyright notices","Copyright (c) 2026 ArtCraft Team and the CapCraft contributors.\nConcat is copyright Jareer Abdullah and the Concat contributors.")
+        self.assertTrue(P.license_measurement(root(source,*branded))["notices_entry_visible"])
+        self.assertTrue(P.license_measurement(root(source,*copyright),notices=True)["upstream_copyright_visible"])
+        for damaged in (root(*branded),root(source,*branded,copyright[-1]),root(source,*branded[:2])):
+            with self.assertRaises(P.ProofFailure):P.license_measurement(damaged)
+        for damaged in (root(source,*copyright[:2]),root(*copyright)):
+            with self.assertRaises(P.ProofFailure):P.license_measurement(damaged,notices=True)
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def license_proof(self):",1)[1].split("    def run(self):",1)[0]
+        for step in ("Me","About EmoCut Studio","About options","EmoCut License","Included software notices"):
+            self.assertIn('self.tap("'+step+'")',flow)
+        self.assertIn('"15-emocut-license"',flow)
+        self.assertIn('"16-software-notices"',flow)
+        self.assertIn("self.license_proof()",script.split("    def run(self):",1)[1])
+
     def test_exact_source_version_and_proof_abi(self):
         stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
         beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"

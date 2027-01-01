@@ -32,6 +32,13 @@ is separate from the stable ARM64 distribution workflow.
   The selected clip is validated by the native keyframe control before opening
   the clip effect menu. Failure of this optional UI navigation is reported,
   not faked and not silently counted as proof.
+- The license journey opens **Me → About EmoCut Studio → About options →
+  EmoCut License** and verifies the corresponding-source disclosure and
+  visibly available Included software notices entry. It then opens those
+  notices, verifies the bundled original copyright statements and checks
+  back navigation to the branded page and About. Screenshots identify these
+  two distinct pages; host APK checks also compare legal assets byte-for-byte
+  against the retained originals.
 
 All actual app screenshots are direct byte-for-byte adb exec-out screencap -p
 PNGs. The screenshot gate checks active foreground package, expected actual
@@ -57,6 +64,9 @@ Artifact name **EmoCut-Android-Emulator-Proof-<checkout SHA>**.
   My presets/Recent and a known installed effect visible.
 - screenshots/05-personal-preset.png: optional saved personal preset visible
   with Apply/Rename/Delete actions.
+- screenshots/15-emocut-license.png: optional actual EmoCut License screen.
+- screenshots/16-software-notices.png: optional actual retained copyright
+  notice screen, separate from the branded main license page.
 - diagnostics/: generated source PNG, accessibility XML, ELF/signing/package
   checks, emulator and logcat outputs, step logs. Any NOT-PROOF diagnostic
   PNG and any preview-unverified screenshot must NOT be used as website proof.

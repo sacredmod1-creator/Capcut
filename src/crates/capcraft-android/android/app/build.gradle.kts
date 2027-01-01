@@ -349,6 +349,7 @@ androidComponents {
             files.from(
                 File(repoDir, "LICENSE"),
                 File(repoDir, "EMOCUT_LICENSE.md"),
+                File(repoDir, "NOTICE"),
                 File(repoDir, "THIRD_PARTY_NOTICES.md"),
                 File(crateDir, "NOTICE.md"),
                 File(crateDir, "assets/icons/LICENSE-lucide.txt"),
@@ -358,6 +359,7 @@ androidComponents {
                 mapOf(
                     "LICENSE" to "licences/LICENSE.txt",
                     "EMOCUT_LICENSE.md" to "licences/EMOCUT_LICENSE.md",
+                    "NOTICE" to "licences/PROJECT_NOTICE.txt",
                     "THIRD_PARTY_NOTICES.md" to "licences/THIRD_PARTY_NOTICES.md",
                     "NOTICE.md" to "licences/NOTICE.md",
                     "LICENSE-lucide.txt" to "licences/LICENSE-lucide.txt",

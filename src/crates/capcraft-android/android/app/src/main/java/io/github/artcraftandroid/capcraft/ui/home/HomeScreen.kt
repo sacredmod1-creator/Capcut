@@ -1193,7 +1193,7 @@ private fun Page(title: String, onBack: () -> Unit, actions: (@Composable () -> 
     }
 }
 
-/** Corresponding source remains accessible in Legal, as required by AGPL. */
+/** Corresponding source remains accessible in the EmoCut License, as required by AGPL. */
 private const val SOURCE_URL = "https://github.com/sacredmod1-creator/Capcut"
 
 @Composable
@@ -1208,7 +1208,7 @@ private fun AboutScreen(onBack: () -> Unit, onLegalInfo: () -> Unit) {
             }
             androidx.compose.material3.DropdownMenu(expanded = showInfo, onDismissRequest = { showInfo = false }) {
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text("Legal information") },
+                    text = { Text("EmoCut License") },
                     onClick = { showInfo = false; onLegalInfo() },
                 )
             }
@@ -1253,17 +1253,18 @@ private fun clearCaches(context: android.content.Context): Long {
     return freed
 }
 
-/** Separate project-level license statement and upstream/dependency information. */
+/** One EmoCut license entry, with a separately accessible, complete notices page. */
 @Composable
 private fun LegalInformation(onBack: () -> Unit) {
     val context = LocalContext.current
-    var tab by remember { mutableIntStateOf(0) }
+    var showingNotices by remember { mutableStateOf(false) }
     val projectFiles = remember { listOf(
         "EMOCUT_LICENSE.md" to "EmoCut Studio license statement",
-        "LICENSE.txt" to "GNU Affero General Public License",
+        "LICENSE.txt" to "Full GNU Affero General Public License",
     ) }
     val upstreamFiles = remember { listOf(
-        "NOTICE.md" to "CapCraft and Concat",
+        "PROJECT_NOTICE.txt" to "Upstream copyright notices",
+        "NOTICE.md" to "Android software notices",
         "THIRD_PARTY_NOTICES.md" to "Engine third-party notices",
         "LICENSE-lucide.txt" to "Lucide icons",
         "LICENSE-material-symbols.txt" to "Material Symbols",
@@ -1272,46 +1273,52 @@ private fun LegalInformation(onBack: () -> Unit) {
         "HOME_HERO_PHOTO_CREDITS.md" to "Home photo credit",
         "PORTRAIT_EFFECT_COVER_CREDITS.md" to "Effect cover photo credit",
     ) }
-    val docs by produceState<Pair<Int,List<Pair<String,String>>>?>(null, context, tab) {
-        val selected = tab
+    val docs by produceState<Pair<Boolean,List<Pair<String,String>>>?>(null, context, showingNotices) {
+        val selected = showingNotices
         value = withContext(kotlinx.coroutines.Dispatchers.IO) {
-            selected to (if (selected == 0) projectFiles else upstreamFiles).flatMap { (file, title) ->
-                val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("Document unavailable")
+            selected to (if (selected) upstreamFiles else projectFiles).flatMap { (file, title) ->
+                val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }
+                    .getOrDefault("Document unavailable. Please consult the corresponding source.")
                 body.lineSequence().chunked(24).mapIndexed { i, lines ->
                     (if (i == 0) title else "") to lines.joinToString("\n")
                 }.toList()
             }
         }
     }
-    Page("Legal information", onBack) {
-        Column(Modifier.fillMaxSize()) {
-            androidx.compose.material3.TabRow(selectedTabIndex = tab, containerColor = Home.Background, contentColor = Home.Ink) {
-                androidx.compose.material3.Tab(selected = tab == 0, onClick = { tab = 0 },
-                    text = { Text("EmoCut license", style = ink(13f, FontWeight.SemiBold)) })
-                androidx.compose.material3.Tab(selected = tab == 1, onClick = { tab = 1 },
-                    text = { Text("Third-party", style = ink(13f, FontWeight.SemiBold)) })
-            }
-            androidx.compose.runtime.key(tab) {
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        Column {
-                            Text(
-                                if (tab == 0) "EmoCut Studio modifications are distributed under AGPL-3.0-or-later. No warranty. You may redistribute and modify under the terms of that license."
-                                else "Based on CapCraft and Concat. Copyright © ArtCraft Team, Jareer Abdullah and contributors. Their notices and component licenses remain in force; the covered work is AGPL-3.0-or-later.",
-                                style = ink(13f, color = Home.Muted))
-                            androidx.compose.foundation.text.selection.SelectionContainer {
-                                Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
+    Page(if (showingNotices) "Software notices" else "EmoCut License", onBack = {
+        if (showingNotices) showingNotices = false else onBack()
+    }) {
+        androidx.compose.runtime.key(showingNotices) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    Column {
+                        Text(
+                            if (showingNotices) "Required copyright, component licenses and photo credits for the software included in EmoCut Studio."
+                            else "EmoCut Studio is distributed under AGPL-3.0-or-later. You may copy, modify and redistribute it under those terms. No warranty.",
+                            style = ink(13f, color = Home.Muted))
+                        androidx.compose.foundation.text.selection.SelectionContainer {
+                            Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
+                        }
+                        if (!showingNotices) {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                    .clip(RoundedCornerShape(12.dp)).background(Home.Tile)
+                                    .clickable { showingNotices = true }.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("Included software notices", style = ink(14f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                                Glyph(LucideIcons.ChevronRight, Home.Muted, size = 20.dp)
                             }
                         }
                     }
-                    val blocks = docs?.takeIf { it.first == tab }?.second
-                    if (blocks == null) item { Text("Loading information…", style = ink(12f, color = Home.Muted)) }
-                    else items(blocks) { (title, body) ->
-                        Column {
-                            if (title.isNotEmpty()) Text(title, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.padding(top = 12.dp, bottom = 5.dp))
-                            androidx.compose.foundation.text.selection.SelectionContainer {
-                                Text(body, style = ink(12f, color = Home.Muted).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
-                            }
+                }
+                val blocks = docs?.takeIf { it.first == showingNotices }?.second
+                if (blocks == null) item { Text("Loading information…", style = ink(12f, color = Home.Muted)) }
+                else items(blocks) { (title, body) ->
+                    Column {
+                        if (title.isNotEmpty()) Text(title, style = ink(16f, FontWeight.SemiBold), modifier = Modifier.padding(top = 12.dp, bottom = 5.dp))
+                        androidx.compose.foundation.text.selection.SelectionContainer {
+                            Text(body, style = ink(12f, color = Home.Muted).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
                         }
                     }
                 }

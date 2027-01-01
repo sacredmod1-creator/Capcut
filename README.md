@@ -15,7 +15,7 @@ Native Android video editing, motion effects, creator templates and assisted edi
   <img src="https://img.shields.io/badge/Android-10%2B-2f854a" alt="Android 10 and later">
   <img src="https://img.shields.io/badge/ABI-ARM64-2448a7" alt="ARM64">
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20Kotlin-171d23" alt="Rust and Kotlin">
-  <img src="https://img.shields.io/badge/Version-1.0.3-087b98" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/Version-1.0.4-087b98" alt="Version 1.0.4">
 </p>
 
 <p align="center">
@@ -32,7 +32,13 @@ Native Android video editing, motion effects, creator templates and assisted edi
 
 Permanent package: `org.emocut.motion`. The stable signing identity is retained across releases. Do not uninstall an older package if it contains projects you still need: it is a separate app with separate data. Never install the CI candidate marked **DO-NOT-INSTALL** over your signed copy. See the [installation guide](docs/STUDIO_INSTALL_AND_SIGNING.md).
 
-## What's new in 1.0.3
+## What's new in 1.0.4
+
+- **Timeline responsiveness:** limit filmstrip and waveform drawing to visible tiles; avoid rendering offscreen lanes, repeated draw-order sorting, and composition work when thumbnails arrive. Host regression tests match 4,009 viewport cases; an illustrative one-hour timeline at 20× zoom reduces the filmstrip loop from 72,000 tiles to 8 visible tiles (plus index searches). This is a work-count test, not a measured device FPS result. Source media and export settings are unchanged.
+- **EmoCut License:** one clearly named license entry in About. The project license and source access are prominent; required upstream/component notices remain accessible separately.
+- **Compatible updates:** the permanent Android package and pinned signing certificate remain unchanged.
+
+## Highlights from 1.0.3
 
 - **Quick creates:** five original offline portrait templates with replaceable photo or video slots, including photo rhythm, gaming highlights, before/after reveal, mini vlog and cinematic story. [Quick creates guide](docs/EMOCUT_QUICK_CREATES.md).
 - **Quick export:** one-tap 720p/30, 1080p/30 and 1080p/60 settings with honest portrait-framing guidance and native bitrate recommendation. [Export profiles](docs/STUDIO_CREATOR_EXPORT_PROFILES.md).
@@ -123,6 +129,22 @@ cd crates/capcraft-android/android
 
 GitHub Actions runs the native Android build, MCP protocol, template, updater, UI, backup, audio ducking, named-preset, Quiet Trim, guide geometry and website API tests. The [emulator proof workflow](docs/STUDIO_EMULATOR_SCREENSHOT_PROOF.md) captures actual Android x86_64 screenshots when successful. The [signed publication workflow](docs/STUDIO_UPDATE_PUBLICATION.md) validates the intended package, version and signing certificate before an update becomes public. CI compilation and host tests do not prove physical device performance or installation on every Android phone.
 
-## Project credits and license
+## EmoCut License
 
-EmoCut Studio builds on the work of [CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and [Concat](https://github.com/jub0t/concat). Distributed under [AGPL-3.0-or-later](LICENSE), with a separate [EmoCut Studio contribution license statement](EMOCUT_LICENSE.md), [upstream notices](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md). EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.
+EmoCut Studio is distributed under [AGPL-3.0-or-later](LICENSE). Start with the
+[EmoCut License](EMOCUT_LICENSE.md) for the project statement, source access
+and license terms.
+
+<details>
+<summary>Included software notices and credits</summary>
+
+EmoCut Studio is a modified distribution based on
+[CapCraft Android](https://github.com/bearcraft-studios/capcraft-android) and
+[Concat](https://github.com/jub0t/concat). Original copyright and component
+licenses remain applicable. See [upstream notices](NOTICE) and
+[third-party notices](THIRD_PARTY_NOTICES.md). The home portrait is a licensed
+photograph by [Andrea Musto](docs/HOME_HERO_PHOTO_CREDITS.md).
+
+</details>
+
+EmoCut Studio is not affiliated with or endorsed by ByteDance or CapCut.

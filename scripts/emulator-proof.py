@@ -143,6 +143,28 @@ def find_node(root,label,contains=False,package=PACKAGE):
             matches.append((0 if exact else 1,0 if e.get("clickable")=="true" else 1,(x2-x1)*(y2-y1),bounds,e))
     return sorted(matches,key=lambda x:x[:3])[0][3:] if matches else None
 
+def license_measurement(root, *, notices=False):
+    # Check real visible labels and the required source/copyright text from
+    # packaged assets, not just a screen header. Upstream names belong only to
+    # the notices drill-down, not the primary branded license view.
+    if not find_node(root, "Corresponding source (AGPL):", contains=True):
+        raise ProofFailure("Corresponding source disclosure is not accessible")
+    if not find_node(root, "https://github.com/sacredmod1-creator/Capcut", contains=True):
+        raise ProofFailure("Corresponding source URL not visible")
+    if notices:
+        if not (find_node(root, "Software notices") and find_node(root, "Upstream copyright notices")
+                and find_node(root, "Copyright (c) 2026 ArtCraft Team", contains=True)
+                and find_node(root, "Concat is copyright Jareer Abdullah", contains=True)):
+            raise ProofFailure("Packaged upstream copyright notices not visible")
+        return {"screen": "included software notices", "source_visible": True, "upstream_copyright_visible": True}
+    if not (find_node(root, "EmoCut License") and find_node(root, "Included software notices")
+            and find_node(root, "EmoCut Studio license statement")):
+        raise ProofFailure("EmoCut license and its notices entry were not visible")
+    if find_node(root, "CapCraft and Concat", contains=True) or find_node(root, "ArtCraft Team", contains=True):
+        raise ProofFailure("Upstream copyright text leaked into primary license screen")
+    return {"screen": "EmoCut License", "source_visible": True, "notices_entry_visible": True}
+
+
 def catalogue_search_box(root):
     # Compose exposes the blank BasicTextField, not its visual placeholder.
     # Require the actual effect shelf context and one unambiguous editable node.
@@ -620,6 +642,28 @@ class Runner:
         self.shot("14-starter-slots", ["Use Photo rhythm", "0 of 6 slots selected", "Create video"], 45)
         self.optional.append({"stage":"quick creates","status":"offline starter shelf and actual six-slot replacement dialog verified"})
 
+    def license_proof(self):
+        # Use the real Home/Me/About route; do not inject a test-only activity
+        # or substitute a host copy of the notices file.
+        self.shell("am", "force-stop", PACKAGE)
+        self.shell("am", "start", "-W", "-n", ACTIVITY, timeout=60)
+        self.wait(["New project"], 90)
+        self.tap("Me")
+        self.tap("About EmoCut Studio")
+        self.tap("About options")
+        self.tap("EmoCut License")
+        self.shot("15-emocut-license", ["EmoCut License", "Included software notices", "EmoCut Studio license statement"],
+                  60, validate=license_measurement)
+        self.tap("Included software notices")
+        self.wait(["Copyright (c) 2026 ArtCraft Team", "Concat is copyright Jareer Abdullah"], 60, contains=True)
+        self.shot("16-software-notices", ["Software notices", "Upstream copyright notices"], 45,
+                  validate=lambda root: license_measurement(root, notices=True))
+        self.tap("Back")
+        self.wait(["EmoCut License", "Included software notices"], 45)
+        self.tap("Back")
+        self.wait(["About EmoCut Studio", "About options"], 45)
+        self.optional.append({"stage":"EmoCut License","status":"branded entry, full source disclosure, original upstream copyright text and back navigation verified"})
+
     def run(self):
         boot=self.shell("getprop","ro.product.cpu.abi").strip()
         sdk=self.shell("getprop","ro.build.version.sdk").strip()
@@ -688,6 +732,11 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"quick creates","status":"not fully verified","reason":str(exc)})
             self.diagnostic("quick-creates-failure")
+        try:
+            self.license_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"EmoCut License","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("license-proof-failure")
 
 
 
