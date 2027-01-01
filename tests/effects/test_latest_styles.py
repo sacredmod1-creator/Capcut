@@ -30,7 +30,10 @@ class LatestStyles(unittest.TestCase):
             self.assertIn('LatestStyleIds.ids',code)
             self.assertIn('"New",',code)
             if filename == 'Pickers.kt':
-                self.assertIn('VisualDiscovery.score(query, p.name, p.category, p.id)', code)
+                self.assertIn('remember(all) { VisualDiscovery.SearchIndex(', code)
+                self.assertIn('searchIndex.find(query).mapNotNull { installed[it] }', code)
+                self.assertIn('ChoiceGrid(shown.size + none, Modifier.weight(1f), key =', code)
+                self.assertIn('No matching looks.', code)
                 self.assertIn('My presets', code)
                 self.assertIn('Recent', code)
                 self.assertIn('VisualPresets.capture(p.presetSchema()', code)
