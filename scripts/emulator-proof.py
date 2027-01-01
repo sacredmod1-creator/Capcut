@@ -808,6 +808,27 @@ class Runner:
         self.shot("21-editable-shape-outline",["Fill","Outline","Thickness"],45)
         self.optional.append({"stage":"native editable shape","status":"Rounded Rectangle added from the actual native shape shelf and Fill/Outline controls opened"})
 
+    def mcp_local_proof(self):
+        # Synthetic test project only. Never make a public tunnel, copy a
+        # capability, or connect to any external AI service from the emulator.
+        self.fresh_feature_project()
+        self.tap("AI Studio")
+        self.tap("MCP Tunnel")
+        root=self.wait(["MCP Tunnel","Permission to edit","I understand and authorize this session","Start local only"],45)
+        self.shot("22-mcp-consent",["MCP Tunnel","Permission to edit","Start local only"],45)
+        choices=[parse_bounds(e.get("bounds")) for e in root.iter("node")
+                 if e.get("package")==PACKAGE and e.get("class")=="android.widget.CheckBox"
+                 and e.get("checkable")=="true" and e.get("checked")=="false" and e.get("enabled")!="false"
+                 and parse_bounds(e.get("bounds"))]
+        if len(choices)!=1:raise ProofFailure("Native consent checkbox was not uniquely visible")
+        self.tap_bounds(choices[0],"local MCP consent")
+        self.tap("Start local only")
+        self.shot("23-mcp-local-running",["MCP Tunnel","Local only","Copy local-only URL","Stop"],45)
+        self.tap("Stop")
+        self.shot("24-mcp-stopped",["MCP Tunnel","Disconnected","No outside access"],45)
+        self.tap("Close")
+        self.optional.append({"stage":"MCP local connection UI","status":"Real synthetic project, explicit consent, local-only server started and stopped; no tunnel or Claude-hosted connection attempted"})
+
     def license_proof(self):
         # Use the real Home/Me/About route; do not inject a test-only activity
         # or substitute a host copy of the notices file.
@@ -913,6 +934,11 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"native editable shape","status":"not fully verified","reason":str(exc)})
             self.diagnostic("editable-shape-proof-failure")
+        try:
+            self.mcp_local_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"MCP local connection UI","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("mcp-local-proof-failure")
         try:
             self.license_proof()
         except Exception as exc:

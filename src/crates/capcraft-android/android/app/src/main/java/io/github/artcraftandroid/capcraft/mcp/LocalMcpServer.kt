@@ -16,6 +16,10 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
 /** Supported wire revisions. The modern protocol is stateless; the three
@@ -38,7 +42,7 @@ internal object McpWire {
 
 /** Small dependency-free Streamable HTTP MCP server. Only loopback is bound.
  *  The secret URL capability is required for every method, including discovery.
- *  One request at a time, bounded bodies/headers, no file or shell capability.
+ *  Bounded concurrent HTTP transport, serialized native project invocation; no file or shell capability.
  *  The caller supplies a project-scoped handler, not an arbitrary JSON command runner.
  */
 class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, private val invoke: (String, JSONObject) -> JSONObject) : AutoCloseable {
@@ -47,22 +51,47 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
     private val path = "/s/$secret/mcp"
     private val running = AtomicBoolean(true)
     private val server = ServerSocket(listenPort, 8, InetAddress.getByName("127.0.0.1"))
-    @Volatile private var currentSocket: Socket? = null
+    private val sockets = ConcurrentHashMap.newKeySet<Socket>()
+    private val invocationLock = Any()
+    private val transport = ThreadPoolExecutor(4,4,0L,TimeUnit.MILLISECONDS,ArrayBlockingQueue(8),
+        { task -> Thread(task,"emocut-mcp-http").apply { isDaemon=true } })
+    // Only fixed diagnostic categories and counters, never URLs, names, headers or bodies.
+    data class Diagnostics(val accepted:Int=0,val discovered:Int=0,val listed:Int=0,val rejected:Int=0)
+    @Volatile var diagnostics = Diagnostics()
+        private set
+    @Synchronized private fun count(kind:String) {
+        val d=diagnostics
+        diagnostics=when(kind) {
+            "accepted" -> d.copy(accepted=d.accepted+1)
+            "discovered" -> d.copy(discovered=d.discovered+1)
+            "listed" -> d.copy(listed=d.listed+1)
+            else -> d.copy(rejected=d.rejected+1)
+        }
+    }
     val port: Int get() = server.localPort
     val url: String get() = "http://127.0.0.1:$port$path"
     val active: Boolean get() = running.get()
     private val worker = thread(start = true, isDaemon = true, name = "capcraft-mcp") {
         while (running.get()) {
             val socket = try { server.accept() } catch (_: Exception) { break }
-            currentSocket = socket
-            try { socket.use { handle(it) } } catch (_: Exception) { /* do not log token/request bodies */ }
-            finally { currentSocket = null }
+            sockets.add(socket)
+            if(!running.get()) { sockets.remove(socket); runCatching { socket.close() }; break }
+            try {
+                transport.execute {
+                    try { socket.use { if(running.get())handle(it) } } catch (_: Exception) { /* no sensitive logging */ }
+                    finally { sockets.remove(socket) }
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                sockets.remove(socket)
+                runCatching { socket.close() }
+            }
         }
     }
     override fun close() {
         if (!running.getAndSet(false)) return
         runCatching { server.close() }
-        runCatching { currentSocket?.close() }
+        sockets.forEach { socket -> runCatching { socket.close() } }
+        transport.shutdown() // A native edit already running may finish; queued handlers recheck running.
     }
     private fun line(input: BufferedInputStream, max: Int): String {
         val b = java.io.ByteArrayOutputStream()
@@ -151,7 +180,9 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
             }
             // The path is the private capability. Never accept arbitrary paths, or an origin from a web page.
             if (!running.get() || !MessageDigest.isEqual(req[1].toByteArray(),path.toByteArray())) { respond(out,404); return }
-            if (headers["origin"] != null) { respond(out,403); return }
+            val selfProbe=headers["x-emocut-health-probe"]=="1"
+            if(!selfProbe)count("accepted")
+            if (headers["origin"] != null) { if(!selfProbe)count("rejected"); respond(out,403); return }
             if (req[0] != "POST") { respond(out,405,allow="POST"); return }
             if (headers["content-type"]?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) != "application/json") { respond(out,400); return }
             val transfer = headers["transfer-encoding"]?.lowercase(Locale.ROOT)
@@ -260,7 +291,13 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
                         if (params.has("arguments") && params.opt("arguments") !is JSONObject) throw IllegalArgumentException("Arguments must be an object")
                         tool.validate(args)
                         check(running.get()) { "Connection stopped" }
-                        result(id,toolResult(invoke(tool.name,args)),modern)
+                        // Slow native work must not starve transport discovery, and all project calls
+                        // remain serialized with a fresh revocation check inside the lock.
+                        val value=synchronized(invocationLock) {
+                            check(running.get()) { "Connection stopped" }
+                            invoke(tool.name,args)
+                        }
+                        result(id,toolResult(value),modern)
                     } catch (e: Exception) {
                         // Avoid leaking absolute paths, stack traces or tokens.
                         val publicMessage = if(e is McpProblem) e.message ?: "Edit rejected" else if(e is IllegalArgumentException) "Invalid tool arguments" else "Operation failed; inspect the app"
@@ -268,6 +305,10 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
                     }
                 }
                 else -> if(modern) { respond(out,404,error(id,-32601,"Method not found"));return } else error(id,-32601,"Method not found")
+            }
+            if(!selfProbe && response.has("result")) {
+                if(method=="initialize" || method=="server/discover") count("discovered")
+                if(method=="tools/list") count("listed")
             }
             respond(out,200,response)
         } catch (_: Exception) { runCatching { respond(out,400) } }

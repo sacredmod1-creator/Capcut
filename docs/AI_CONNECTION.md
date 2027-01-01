@@ -28,7 +28,17 @@ anonymous editing service, or OAuth provider.
    in ChatGPT only where your account offers one and accepts this URL.
 6. Other AI clients must support remote Streamable HTTP MCP and accept a
    capability URL without OAuth. JSON-RPC clients can use the protocol below.
-7. Verify with project_list and project_get. Only a returned actual project ID
+7. In the app, tap **Test Claude / HTTP compatibility** to check HTTPS legacy
+   handshake and tool discovery (read-only, no project content). Built-in
+   probes are excluded from the session's client request/handshake/tool-list
+   counters. These counters do not authenticate a client as Claude. If the
+   compatibility test passes but Claude cannot connect, check the connector's
+   Authentication setting (No sign in where available), keep the app alive,
+   remove/re-add expired URLs, and retry. If no request reaches the app,
+   provider-side networking, account restrictions or a stale URL are possible.
+   Browser Origin requests are intentionally blocked. A hosted-client login is
+   not established by an HTTP compatibility result.
+8. Verify with project_list and project_get. Only a returned actual project ID
    and revision establishes editing access. Tap **Stop** when finished; leaving
    the project also ends the scope. Remote sessions expire after 30 minutes.
    Local-only is available for testing on the same device.
@@ -40,6 +50,10 @@ ends. Native work already running may finish when Stop is tapped.
 
 ## Protocol implementation
 
+- Bounded 4-worker HTTP transport, 8-request waiting queue; project handler
+  stays serialized and access revocation closes all outstanding sockets. A slow
+  media transfer, partial HTTP header or long native edit does not monopolize
+  tool discovery while spare transport capacity remains.
 - HTTP POST only, JSON-RPC 2.0, Content-Type application/json, Accept
   application/json, text/event-stream. Responses are synchronous JSON.
   GET/DELETE/SSE streaming is not supported; no session ID is issued.

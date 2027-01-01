@@ -161,5 +161,50 @@ fun main(){
     }finally{server.close()}
     assertTrue(!server.active,"Stop revokes capability")
     assertTrue(runCatching{req(rpc("tools/list"))}.fold({ it.http != 200 }, { true }),"Closed server rejects capability even during socket shutdown")
+    // Real wire concurrency: a partial connection and a slow native operation must
+    // not prevent unrelated discovery. Project invocations remain serialized.
+    val entered=java.util.concurrent.CountDownLatch(1)
+    val release=java.util.concurrent.CountDownLatch(1)
+    val calls=java.util.concurrent.atomic.AtomicInteger(0)
+    val compat=LocalMcpServer(McpTools.all) { _,_ ->
+        val count=calls.incrementAndGet()
+        if(count==1){entered.countDown();check(release.await(4,java.util.concurrent.TimeUnit.SECONDS))}
+        JSONObject().put("fixture",true)
+    }
+    val partial=Socket("127.0.0.1",compat.port)
+    var first:Thread?=null
+    var second:Thread?=null
+    try {
+        partial.getOutputStream().write("POST ".toByteArray())
+        partial.getOutputStream().flush()
+        val hello=req(rpc("initialize"),path=compat.url)
+        assertTrue(hello.http==200,"Partial HTTP header cannot block MCP handshake")
+        val args=rpc("tools/call",JSONObject().put("name","project_get").put("arguments",JSONObject().put("project_id","fixture")))
+        first=Thread{runCatching{req(args,path=compat.url)}}.apply{start()}
+        assertTrue(entered.await(2,java.util.concurrent.TimeUnit.SECONDS),"Slow project handler entered")
+        second=Thread{runCatching{req(args,path=compat.url)}}.apply{start()}
+        Thread.sleep(50)
+        assertTrue(req(rpc("tools/list"),path=compat.url).http==200,"Tool discovery remains live during a slow serialized edit")
+        assertTrue(calls.get()==1,"Concurrent project handlers are serialized")
+        release.countDown();first?.join(3000);second?.join(3000)
+        assertTrue(calls.get()==2,"Queued project invocation executes only after lock released")
+        val before=compat.diagnostics
+        assertTrue(req(rpc("initialize"),path=compat.url,extraHeaders=mapOf("X-EmoCut-Health-Probe" to "1")).http==200 && compat.diagnostics==before,"Built-in health probe excluded from client counters")
+        assertTrue(before.discovered>=1&&before.listed>=1,"Only fixed connection diagnostics counted")
+    }finally{release.countDown();compat.close();partial.close();first?.join(3000);second?.join(3000)}
+    val bounded=LocalMcpServer(McpTools.all){_,_->JSONObject()}
+    val held=mutableListOf<Socket>()
+    try {
+        repeat(12) {
+            held.add(Socket("127.0.0.1",bounded.port).apply{soTimeout=2000;getOutputStream().write("POST ".toByteArray());getOutputStream().flush()})
+        }
+        Thread.sleep(150)
+        Socket("127.0.0.1",bounded.port).use { extra ->
+            extra.soTimeout=2500
+            assertTrue(runCatching{extra.getInputStream().read()}.fold({it==-1},{it is java.net.SocketException}),"Excess transport connection is closed instead of growing queue")
+        }
+        bounded.close()
+        assertTrue(held.all{runCatching{it.getInputStream().read()}.fold({n->n==-1},{e->e is java.net.SocketException})},"Stop closes all active and queued sockets")
+    }finally{bounded.close();held.forEach{runCatching{it.close()}}}
     println("$checks checks passed. Host transport only; no Android renderer exercised.")
 }

@@ -24,6 +24,9 @@ import io.github.artcraftandroid.capcraft.ui.Palette
 import io.github.artcraftandroid.capcraft.ui.Type
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private fun copyPrivate(context: Context, title: String, value: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -39,9 +42,16 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
     var active by remember(bridge) { mutableStateOf(bridge?.active == true) }
     var agreed by remember(bridge) { mutableStateOf(false) }
     var copied by remember(state.url, bridge) { mutableStateOf("") }
+    var diagnostics by remember(bridge) { mutableStateOf(bridge?.server?.diagnostics ?: LocalMcpServer.Diagnostics()) }
+    var timeLeft by remember(bridge) { mutableStateOf(bridge?.remoteTimeLeftMs ?: 0L) }
+    var testResult by remember(state.url,bridge) { mutableStateOf("") }
+    var testing by remember(state.url,bridge) { mutableStateOf(false) }
+    val scope=rememberCoroutineScope()
     LaunchedEffect(bridge) {
         while (isActive && bridge != null) {
             active = bridge.active
+            diagnostics=bridge.server.diagnostics
+            timeLeft=bridge.remoteTimeLeftMs
             state = if (active) bridge.tunnelState else BundledTunnel.Snapshot("Stopped")
             if (!active) break
             delay(350)
@@ -70,7 +80,8 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
                         Text(when{remote!=null -> "HTTPS • Verified";starting -> "Connecting";active&&notStarted -> "Local only";active -> "Tunnel unavailable";else -> "Disconnected"},style=Type.BodyStrong.copy(color=tint))
                     }
                     Text(if(bridge!=null)state.status else "No outside access",style=Type.Small)
-                    Text("This project only • 30-minute remote session",style=Type.Tiny)
+                    Text(if(remote!=null) "This project only • expires in ${(timeLeft+59_999)/60_000} min" else "This project only • 30-minute remote session",style=Type.Tiny)
+                    if(remote!=null && !keepAlive)Text("Keep EmoCut open or start again with background connection enabled before opening Claude.",style=Type.Small.copy(color=Palette.Gold))
                 }
                 if(remote!=null) {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -80,7 +91,19 @@ fun ConnectionDialog(bridge:McpEditorBridge?, ready:Boolean, keepAlive:Boolean, 
                         OutlinedButton(onClick={runCatching{copyPrivate(context,"Private EmoCut MCP client config",McpClientConfig.httpJson(remote))}.onSuccess{copied="Copied MCP client config"}.onFailure{copied="Copy unavailable"}},modifier=Modifier.fillMaxWidth()){Text("Copy MCP client config")}
                         OutlinedButton(onClick={runCatching{copyPrivate(context,"Private OpenAI API tool",McpClientConfig.openAiToolJson(remote))}.onSuccess{copied="Copied OpenAI API tool"}.onFailure{copied="Copy unavailable"}},modifier=Modifier.fillMaxWidth()){Text("Copy OpenAI API tool")}
                         if(copied.isNotEmpty())Text(copied,style=Type.Small.copy(color=Palette.Mint))
-                        Text("Claude or compatible remote clients: paste the URL into their connector setup. API clients can use the matching configuration. This URL itself is the access key; OAuth is not provided. Do not share it publicly.",style=Type.Small)
+                        OutlinedButton(enabled=!testing,onClick={
+                            testing=true;testResult=""
+                            scope.launch {
+                                val answer=withContext(Dispatchers.IO){QuickTunnel.checkLegacy(remote)}
+                                if(bridge?.active==true && bridge.tunnelState.url==remote)testResult=answer
+                                testing=false
+                            }
+                        },modifier=Modifier.fillMaxWidth()){Text(if(testing)"Testing HTTPS MCP…" else "Test Claude / HTTP compatibility")}
+                        if(testResult.isNotEmpty())Text(testResult,style=Type.Small)
+                        Text("Client requests in this session",style=Type.BodyStrong)
+                        Text("Reached app: ${diagnostics.accepted} • Handshakes: ${diagnostics.discovered} • Tool lists: ${diagnostics.listed} • Blocked origins: ${diagnostics.rejected}",style=Type.Small)
+                        Text("This counts requests from any client, not verified Claude login. Built-in probes are excluded. If no request arrives after retry, check the URL, session expiry, Claude authentication and network.",style=Type.Tiny)
+                        Text("Claude custom connector: paste the full private URL, choose No sign in if offered, then connect. The URL itself is the access key; OAuth is not provided. If a connector saved an expired URL, remove it and add the new one. Do not share the link publicly.",style=Type.Small)
                     }
                 }
                 if(bridge==null || (active&&notStarted)){

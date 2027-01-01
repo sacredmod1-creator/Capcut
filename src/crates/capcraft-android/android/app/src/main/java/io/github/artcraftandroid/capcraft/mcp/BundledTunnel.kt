@@ -6,7 +6,7 @@ import kotlin.concurrent.thread
 
 /**
  * A scoped daemon lifetime; only an explicit foreground user action creates it.
- * Never returns a capability until an HTTPS initialize reaches the real local server.
+ * Never returns a capability until an HTTPS discovery reaches the real local server.
  * Does not retain, expose, or write daemon logs.
  */
 class BundledTunnel(
@@ -26,6 +26,12 @@ class BundledTunnel(
     @Volatile private var ready = false
     @Volatile private var lastProbe = 0L
     @Volatile private var everVerified = false
+    @Volatile private var startedAtNanos = 0L
+    val remainingMs:Long get() {
+        val began=startedAtNanos
+        return if(began==0L || closed.get())0L
+        else (lifetimeMs-(System.nanoTime()-began)/1_000_000).coerceAtLeast(0L)
+    }
 
     fun start() {
         if (closed.get() || !started.compareAndSet(false, true)) return
@@ -50,6 +56,7 @@ class BundledTunnel(
                 } catch (_: Exception) { }
             }
             val began = System.nanoTime()
+            startedAtNanos = began
             try {
                 while (!closed.get() && child.isAlive) {
                     val elapsed = (System.nanoTime() - began) / 1_000_000
@@ -75,7 +82,7 @@ class BundledTunnel(
                 if (!closed.get() && !child.isAlive) snapshot = Snapshot("Tunnel disconnected. Stop and start again.")
             } catch (_: Exception) {
                 if (!closed.get()) snapshot = Snapshot("Tunnel stopped unexpectedly. Start again.")
-            } finally { terminate(child); process = null; origin = null }
+            } finally { terminate(child); process = null; origin = null; startedAtNanos=0L }
         }
     }
     @Synchronized private fun publish(value: Snapshot) {
