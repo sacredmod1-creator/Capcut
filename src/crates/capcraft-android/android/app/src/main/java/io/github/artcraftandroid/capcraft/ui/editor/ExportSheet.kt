@@ -3,6 +3,10 @@ package io.github.artcraftandroid.capcraft.ui.editor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -30,6 +34,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,6 +89,7 @@ fun ExportSheet(vm: EditorViewModel, onExport: () -> Unit) {
             Modifier.fillMaxWidth().background(Palette.Timeline)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = 16.dp),
         ) {
             Row(Modifier.fillMaxWidth().height(50.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -130,6 +138,9 @@ fun ExportSheet(vm: EditorViewModel, onExport: () -> Unit) {
                 )
                 return@Column
             }
+            if (!vm.exportPhoto) {
+                CreatorExportProfiles(vm, t.width.toInt(), t.height.toInt())
+            }
             val res = exportResolutionOf(vm)
             val r = RESOLUTIONS.indexOf(res).coerceAtLeast(0)
             SettingSlider("Resolution", RESOLUTION_HINTS[r], RESOLUTION_LABELS, r.toFloat()) {
@@ -165,6 +176,40 @@ fun ExportSheet(vm: EditorViewModel, onExport: () -> Unit) {
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
+    }
+}
+
+/** A deliberate one-tap export setup, without cropping, publishing or modifying the project. */
+@Composable
+private fun CreatorExportProfiles(vm: EditorViewModel, width: Int, height: Int) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+        .clip(RoundedCornerShape(10.dp)).background(Palette.Card).padding(10.dp)) {
+        Text("Quick export", style = Type.BodyStrong.copy(color = Palette.Text))
+        Spacer(Modifier.height(4.dp))
+        Text(CreatorExportProfile.guidance(width,height), style = Type.Small.copy(fontSize = 12.sp))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+            CreatorExportProfile.entries.forEach { profile ->
+                val active = profile.isSelected(exportResolutionOf(vm),vm.exportFps,vm.exportMbps)
+                val shape = RoundedCornerShape(9.dp)
+                Column(Modifier.padding(end = 7.dp).width(120.dp).clip(shape)
+                    .background(if(active) Palette.Accent.copy(alpha = .16f) else Palette.Chip)
+                    .border(1.dp,if(active) Palette.Accent else Palette.Divider,shape)
+                    .semantics { selected = active }
+                    .clickable(role = Role.Button) {
+                        vm.exportResolution = profile.shortEdge
+                        vm.exportFps = profile.fps
+                        vm.exportMbps = null // Use native bitrate suggestion for the new size.
+                    }.padding(9.dp)) {
+                    Text(profile.label,style = Type.BodyStrong.copy(color = if(active) Palette.Accent else Palette.Text,fontSize = 12.sp))
+                    Spacer(Modifier.height(3.dp))
+                    Text("${profile.shortEdge}p · ${profile.fps}fps",style = Type.Small.copy(fontSize = 11.sp))
+                }
+            }
+        }
+        val current = CreatorExportProfile.entries.firstOrNull { it.isSelected(exportResolutionOf(vm), vm.exportFps, vm.exportMbps) }
+        Text("Selected: ${exportResolutionOf(vm)}p · ${vm.exportFps}fps" + (current?.let { " • ${it.note}" } ?: " • Custom settings"),
+            style = Type.Tiny,modifier = Modifier.padding(top = 6.dp))
     }
 }
 

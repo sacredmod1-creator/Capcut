@@ -58,6 +58,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -308,7 +310,7 @@ private fun TopBar(vm: EditorViewModel, connected: Boolean, onClose: () -> Unit,
             val short = t?.let { min(it.width.toInt(), it.height.toInt()) } ?: 1080
             Row(
                 Modifier.height(34.dp).clip(RoundedCornerShape(10.dp))
-                    .background(Palette.Chip).clickable { vm.panel = null; vm.exportSheet = true }
+                    .background(Palette.Chip).semantics { contentDescription = "Export settings" }.clickable { vm.panel = null; vm.exportSheet = true }
                     .padding(start = 9.dp, end = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

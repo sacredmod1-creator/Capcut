@@ -149,12 +149,49 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
     }
 }
 
+/** Original timeline schematic for offline starters; no creator photo or
+ * soundtrack is bundled and no simulated views/popularity are shown. */
+@Composable private fun StarterCard(starter:StarterTemplates.Starter,onUse:()->Unit){
+    val durations=remember(starter){starter.slotDurationsUs}
+    val title=remember(starter){starter.title}
+    val total=durations.sum()
+    val accent=Color(starter.accent)
+    val ink=Color(starter.ink)
+    val background=Color(starter.background)
+    Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp),
+        colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant,contentColor=MaterialTheme.colorScheme.onSurface)){
+        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+            Column(Modifier.fillMaxWidth().background(background,RoundedCornerShape(12.dp))
+                .padding(10.dp).semantics{contentDescription="Timeline schematic for $title, ${durations.size} media slots"},
+                verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+                    Text("9:16",fontSize=11.sp,fontWeight=FontWeight.Bold,color=ink,
+                        modifier=Modifier.background(accent,RoundedCornerShape(6.dp)).padding(horizontal=6.dp,vertical=3.dp))
+                    Text("${durations.size} SLOTS",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color.White)
+                }
+                Row(Modifier.fillMaxWidth().height(46.dp),horizontalArrangement=Arrangement.spacedBy(3.dp),verticalAlignment=Alignment.Bottom){
+                    durations.forEachIndexed{i,duration->
+                        Box(Modifier.weight((duration.toFloat()/total).coerceAtLeast(.035f))
+                            .fillMaxHeight(if(i%3==0).70f else if(i%3==1)1f else .85f)
+                            .background(if(i%2==0)accent else accent.copy(alpha=.58f),RoundedCornerShape(5.dp)))
+                    }
+                }
+                Text("TIMELINE SCHEMATIC",fontSize=9.sp,fontWeight=FontWeight.SemiBold,color=Color.White)
+            }
+            Text(title,style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text("${starter.style} · ${"%.1f".format(java.util.Locale.ROOT,total/1e6)}s",style=Type.Small.copy(color=MaterialTheme.colorScheme.primary),fontWeight=FontWeight.SemiBold)
+            Text(starter.description,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),maxLines=5,overflow=TextOverflow.Ellipsis)
+            TemplateButton("Use template",onUse,Modifier.fillMaxWidth().semantics { contentDescription = "Use $title template" })
+        }
+    }
+}
+
 @Composable fun CreatorTemplateHub(onUse:(JSONObject)->Unit,onOpenCreator:()->Unit)=CapCraftHomeTheme{
     val context=LocalContext.current;val scope=rememberCoroutineScope()
     val prefs=remember{context.getSharedPreferences("emocut-slot-templates-v2",0)}
     var local by remember{mutableStateOf(readTemplates(prefs.getString("recipes","[]")?:"[]"))}
     var community by remember{mutableStateOf<List<Pair<String,JSONObject>>>(emptyList())}
-    var tab by remember{mutableStateOf(0)}
+    var tab by remember{mutableStateOf(2)}
     var server by remember{mutableStateOf(prefs.getString("origin","")?:"")}
     var loadedOrigin by remember{mutableStateOf("")}
     var connection by remember{mutableStateOf(false)}
@@ -207,7 +244,7 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
             finally{busy=false}
         }
     }
-    LaunchedEffect(Unit){if(server.isNotBlank())load()}
+    LaunchedEffect(tab,server){if(tab==0&&server.isNotBlank()&&loadedOrigin.isBlank()&&!busy)load()}
     fun matches(o:JSONObject):Boolean{
         val q=search.trim()
         return q.isBlank() || listOf("title","author","description","category").any{o.optString(it).contains(q,ignoreCase=true)}
@@ -226,6 +263,8 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                 Text("Create. Share. Remix.",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),fontSize=27.sp,fontWeight=FontWeight.Bold)
                 Text("Make a creator's edit your own with photos and videos.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(tab==2)TemplateButton("Quick creates",{tab=2;search=""},Modifier.weight(1f))
+                    else TemplateOutline("Quick creates",{tab=2;search=""},Modifier.weight(1f))
                     if(tab==0)TemplateButton("Community",{tab=0;search=""},Modifier.weight(1f))
                     else TemplateOutline("Community",{tab=0;search=""},Modifier.weight(1f))
                     if(tab==1)TemplateButton("My templates",{tab=1;search=""},Modifier.weight(1f))
@@ -234,7 +273,17 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
                 if(status.isNotBlank())Text(status,style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.tertiary)
             }
         }
-        if(tab==0){
+        if(tab==2){
+            item(span={GridItemSpan(maxLineSpan)}){
+                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(7.dp)){
+                    Text("Quick creates",style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),fontSize=22.sp,fontWeight=FontWeight.Bold)
+                    Text("Start with a ready-to-edit timing pattern. Replace each slot with your photos or videos. Original offline starters, 9:16 portrait, no included music.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(StarterTemplates.all,key={starter->"starter-"+starter.id}){starter->
+                StarterCard(starter){onUse(starter.recipe())}
+            }
+        }else if(tab==0){
             item(span={GridItemSpan(maxLineSpan)}){
                 Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -334,7 +383,7 @@ private fun coverOf(context:android.content.Context,uri:Uri):String{
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null&&picking in 0 until count)picks[picking]=uri;picking=-1}
     AlertDialog(onDismissRequest=onDismiss,containerColor=MaterialTheme.colorScheme.surface,title={Text("Use "+recipe.getString("title"),style=Type.Title.copy(color=MaterialTheme.colorScheme.onSurface),maxLines=2,overflow=TextOverflow.Ellipsis)},text={Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
         SlotPreview(recipe)
-        Text("Choose one photo or video for each slot. The timing and effects stay; shorter videos hold the last frame.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
+        Text("Choose one photo or video for each slot. The timing and effects stay; shorter videos hold the last frame. Original clip audio is muted; add your own soundtrack in the editor.",style=Type.Body.copy(color=MaterialTheme.colorScheme.onSurface))
         Text("${picks.count{it!=null}} of $count slots selected",style=Type.Small.copy(color=MaterialTheme.colorScheme.onSurfaceVariant),color=MaterialTheme.colorScheme.primary)
         for(i in 0 until count){
             OutlinedButton(onClick={picking=i;picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))},modifier=Modifier.fillMaxWidth()){

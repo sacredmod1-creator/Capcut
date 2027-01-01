@@ -34,7 +34,9 @@ jobs:
           python3 tests/ui/test_graphite_ui.py
           python3 tests/ui/test_media_picker.py
       - name: Community template codec and local HTTP registry
-        run: bash scripts/test-templates-host.sh
+        run: |
+          bash scripts/test-templates-host.sh
+          bash scripts/test-starter-templates-host.sh
       - name: Audio ducking planner and native-shaped volume envelope
         run: |
           bash scripts/test-ducking-host.sh
@@ -143,6 +145,8 @@ jobs:
         run: cd src && cargo +1.93.1 test -p concat-project quiet_audio_edges_trim_atomically_without_moving_other_clips --locked
       - name: Native Smart Edit soundtrack preservation and undo test
         run: cd src && cargo +1.93.1 test -p concat-project --test smart_edit_safety --locked
+      - name: Native starter template create and save/reopen
+        run: cd src && cargo +1.93.1 test -p concat-project --test starter_slot_roundtrip --locked
       - name: Compile and test full Android app
         run: |
           cd src

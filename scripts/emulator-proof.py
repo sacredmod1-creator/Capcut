@@ -143,6 +143,19 @@ def find_node(root,label,contains=False,package=PACKAGE):
             matches.append((0 if exact else 1,0 if e.get("clickable")=="true" else 1,(x2-x1)*(y2-y1),bounds,e))
     return sorted(matches,key=lambda x:x[:3])[0][3:] if matches else None
 
+def catalogue_search_box(root):
+    # Compose exposes the blank BasicTextField, not its visual placeholder.
+    # Require the actual effect shelf context and one unambiguous editable node.
+    if not (find_node(root,"My presets") and find_node(root,"Recent")):
+        raise ProofFailure("Not the effects catalogue")
+    fields=[]
+    for e in root.iter("node"):
+        if e.get("package")!=PACKAGE or e.get("class")!="android.widget.EditText" or e.get("enabled")=="false" or e.get("focusable")!="true":continue
+        bounds=parse_bounds(e.get("bounds"))
+        if bounds:fields.append(bounds)
+    if len(fields)!=1:raise ProofFailure("Effects catalogue does not have one unambiguous editable search field")
+    return fields[0]
+
 def png_image(data):
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):raise ProofFailure("adb did not produce a PNG")
     im=Image.open(BytesIO(data)).convert("RGB");im.load()
@@ -475,16 +488,24 @@ class Runner:
         # The keyframe control only appears with a selected non-layer clip.
         self.wait(["Add keyframe"],30)
 
+    def type_catalogue_query(self,query,expected):
+        root=self.wait(["My presets","Recent"],30)
+        x1,y1,x2,y2=catalogue_search_box(root)
+        self.note(f"Tap actual effects search EditText at {(x1,y1,x2,y2)}")
+        self.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+        self.shell("input","text",query)
+        self.shell("input","keyevent","KEYCODE_ENTER")
+        self.wait([expected],45)
+        # If the keyboard remains open, dismiss only the observed IME.
+        ime=self.shell("dumpsys","input_method",check=False)
+        if re.search(r"\bmInputShown=true\b",ime):self.shell("input","keyevent","KEYCODE_BACK")
+
     def catalogue_search_proof(self):
         # Exercise the actual effect shelf and clear action, not only a host search fixture.
-        self.tap("Search effects")
-        self.shell("input", "text", "zzq9noeffectstudy")
-        self.shell("input", "keyevent", "KEYCODE_BACK")
+        self.type_catalogue_query("zzq9noeffectstudy","0 results")
         self.shot("10-effect-search-empty", ["0 results", "No matching looks. Try a shorter name or category."], 45)
         self.tap("Clear search")
-        self.tap("Search effects")
-        self.shell("input", "text", "Rainbow%sGlitter%sDrift")
-        self.shell("input", "keyevent", "KEYCODE_BACK")
+        self.type_catalogue_query("Rainbow%sGlitter%sDrift","1 result")
         self.shot("11-effect-search-result", ["1 result", "Rainbow Glitter Drift"], 45)
         self.tap("Clear search")
         self.wait(["My presets", "Recent", "Rainbow Glitter Drift"], 45)
@@ -578,6 +599,27 @@ class Runner:
         self.tap("Find clips")
         self.shot("09-navigator-clip-browser",["Timeline navigator","Find clips","Select + jump"],60,validate=navigator_clip_measurement)
 
+    def creator_export_proof(self):
+        self.fresh_feature_project()
+        self.tap("Export settings")
+        self.wait(["Quick export", "Quick share", "Short-form HD"], 60)
+        self.tap("Quick share")
+        self.wait(["Selected: 720p · 30fps"], 45, contains=True)
+        self.tap("Short-form HD")
+        self.wait(["Selected: 1080p · 30fps"], 45, contains=True)
+        self.shot("12-creator-export", ["Quick export", "Quick share", "Short-form HD", "Selected: 1080p · 30fps • Balanced quality"], 45)
+        self.optional.append({"stage":"creator export profiles","status":"actual settings changed from 720p to 1080p"})
+
+    def starter_template_proof(self):
+        self.shell("am", "force-stop", PACKAGE)
+        self.shell("am", "start", "-W", "-n", ACTIVITY, timeout=60)
+        self.wait(["New project"], 90)
+        self.tap("Templates")
+        self.shot("13-quick-creates", ["Quick creates", "Photo rhythm", "Gaming highlight"], 60)
+        self.tap("Use Photo rhythm template", 60)
+        self.shot("14-starter-slots", ["Use Photo rhythm", "0 of 6 slots selected", "Create video"], 45)
+        self.optional.append({"stage":"quick creates","status":"offline starter shelf and actual six-slot replacement dialog verified"})
+
     def run(self):
         boot=self.shell("getprop","ro.product.cpu.abi").strip()
         sdk=self.shell("getprop","ro.build.version.sdk").strip()
@@ -636,6 +678,16 @@ class Runner:
         except Exception as exc:
             self.optional.append({"stage":"timeline navigator","status":"not fully verified","reason":str(exc)})
             self.diagnostic("navigator-failure")
+        try:
+            self.creator_export_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"creator export profiles","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("creator-export-failure")
+        try:
+            self.starter_template_proof()
+        except Exception as exc:
+            self.optional.append({"stage":"quick creates","status":"not fully verified","reason":str(exc)})
+            self.diagnostic("quick-creates-failure")
 
 
 
