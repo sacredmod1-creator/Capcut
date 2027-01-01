@@ -267,6 +267,15 @@ class ProofTests(unittest.TestCase):
                      '["Fill","Outline"]','"20-editable-shape-fill"','"21-editable-shape-outline"'):
             self.assertIn(step,flow)
         self.assertIn("self.editable_shape_proof()",script.split("    def run(self):",1)[1])
+    def test_mcp_connection_ui_proof_local_fixture_only(self):
+        script=(ROOT/"scripts/emulator-proof.py").read_text()
+        flow=script.split("    def mcp_local_proof(self):",1)[1].split("    def license_proof",1)[0]
+        for expected in ('self.fresh_feature_project()', 'self.tap("AI Studio")', 'self.tap("MCP Tunnel")',
+                         'self.tap("Start local only")', 'self.tap("Stop")', '"24-mcp-stopped"'):
+            self.assertIn(expected,flow)
+        self.assertNotIn('self.tap("Start tunnel")',flow)
+        self.assertNotIn('self.tap("Copy local-only URL")',flow)
+        self.assertIn("self.mcp_local_proof()",script.split("    def run(self):",1)[1])
     def test_exact_source_version_and_proof_abi(self):
         stable="capcraft.version=1.0.0\ncapcraft.versionCode=1000099\n"
         beta="capcraft.version=0.0.8-beta.24\ncapcraft.versionCode=824\n"

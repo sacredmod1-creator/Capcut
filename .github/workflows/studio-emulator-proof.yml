@@ -192,7 +192,7 @@ jobs:
           adb shell getprop | grep -E 'ro.build.version.sdk|ro.product.cpu.abi|ro.build.fingerprint' > "$PROOF_DIR/diagnostics/device-info.txt"
           adb install -g "$EMOCUT_PROOF_APK"
           adb logcat -c
-          # Fresh offline synthetic fixture only; never use user data or start MCP.
+          # Fresh offline synthetic fixture only; local MCP consent/start/stop proof, never a public tunnel or user data.
           adb shell svc wifi disable || true
           adb shell svc data disable || true
           result=0

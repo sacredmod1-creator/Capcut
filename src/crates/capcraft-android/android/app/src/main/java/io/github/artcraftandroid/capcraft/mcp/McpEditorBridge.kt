@@ -45,6 +45,7 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
     private val tunnel = BundledTunnel(url, { spawnCloudflare(vm.getApplication<Application>(), port, File(staging, "tunnel")) })
     fun startTunnel() { if (active) tunnel.start() }
     val tunnelState: BundledTunnel.Snapshot get() = tunnel.snapshot
+    val remoteTimeLeftMs:Long get()=tunnel.remainingMs
     override fun close() {
         if(!alive.getAndSet(false))return
         server.close()

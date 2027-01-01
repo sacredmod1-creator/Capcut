@@ -167,20 +167,31 @@ class DaylightUI(unittest.TestCase):
         self.assertIn("Concat",notices)
         self.assertIn("[upstream notices](NOTICE)",notices)
         website=(ROOT/"website/public/index.html").read_text()
-        disclosure=website.split('<details class="legal-info" id="legal">',1)[1]
-        self.assertTrue(disclosure.startswith("<summary>EmoCut License</summary>"))
-        branded,secondary=disclosure.split('<details class="software-notices">',1)
-        self.assertNotIn("CapCraft",branded)
-        self.assertIn('href="/assets/legal/emocut-license.txt"',branded)
-        self.assertIn('href="/assets/legal/agpl-3.0.txt"',branded)
-        self.assertIn("Get corresponding source",branded)
-        self.assertIn('id="source-main" href="/api/source?v=',branded)
-        self.assertIn("CapCraft Android and Concat",secondary)
-        self.assertIn('href="/assets/legal/upstream-notices.txt"',secondary)
-        self.assertIn('href="/assets/legal/third-party-notices.txt"',secondary)
+        footer=website.split("<footer>",1)[1].split("</footer>",1)[0]
+        visible,disclosure=footer.split('<details class="legal-info" id="legal">',1)
+        self.assertEqual(footer.count("<details"),1)
+        self.assertTrue(disclosure.startswith("<summary>App information &amp; legal</summary>"))
+        self.assertNotIn("Back to top",footer)
+        self.assertNotIn("Portrait photography:",footer)
+        self.assertNotIn('href="#legal"',visible)
+        for word in ("Source code","License","Notices","Photo credit","Andrea Musto"):
+            self.assertNotIn(word,visible)
+        for href in (
+            "/assets/legal/emocut-license.txt","/assets/legal/agpl-3.0.txt",
+            "/assets/legal/upstream-notices.txt","/assets/legal/android-notices.txt",
+            "/assets/legal/third-party-notices.txt","/assets/PHOTO-CREDITS.txt",
+        ):
+            self.assertIn(f'href="{href}"',disclosure)
+        self.assertIn("Get corresponding source",disclosure)
+        self.assertIn('id="source-main" href="/api/source?v=',disclosure)
+        self.assertIn("CapCraft Android and Concat",disclosure)
+        self.assertIn("Andrea Musto / Pexels",disclosure)
         self.assertNotIn("github.com",website.lower())
         self.assertNotIn("github release host",website.lower())
         self.assertNotIn("official-release",website)
+        self.assertNotIn('class="notice"',website)
+        self.assertNotIn("DO-NOT-INSTALL",website)
+        self.assertIn("If Android reports a signature conflict, keep your existing app.",website)
         legal_assets=ROOT/"website/public/assets/legal"
         for source,target in (
             ("EMOCUT_LICENSE.md","emocut-license.txt"),

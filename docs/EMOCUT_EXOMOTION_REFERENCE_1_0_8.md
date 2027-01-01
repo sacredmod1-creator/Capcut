@@ -16,3 +16,14 @@ The reproducible baseline comparison against the 615 installed Studio 1.0.7 mani
 Every effect uses the existing native WGSL renderer and four bounded controls; zero intensity restores the source, opacity remains finite and unchanged, and temporal, wide- and odd-sized content, three independent non-amount knobs and 5 RGBA16F probe bindings per effect were tested. All 12 distinct host effects passed. Covers use the existing licensed local photo fixture, with 647 total static cards and 388 actual motion clips; 44 prior atlas pages retained (12 static + 32 motion). The new motion atlas is within the 200 KiB per-file and 7.2 MB total budget, runtime LRU remains 3 MiB, only on-demand playback decodes it. Exact baseline pages remain byte-identical. Host evidence is not Android proof.
 
 No full ExoMotion/Alight Motion parity is claimed. Keep source attribution and existing AGPL and third-party notices. No new imported licensed assets.
+
+## Follow-up family review (all 251 rows)
+
+[Detailed family review CSV](exomotion-family-review-1.0.8.csv) lists source descriptor names, installed candidate IDs, actual manifest kinds/descriptions and parameter keys, and a conservative remaining-work classification. It is a planning crosswalk, not a parity certification:
+
+- 12 host-tested independent implementations;
+- 161 installed operation candidates with unverified reference equivalence;
+- 6 native feature alternatives with unverified reference effect parity;
+- 20 architecture gaps with partial alternatives, 50 architecture gaps without a verified counterpart, and 2 unmatched independent operations.
+
+Exact 1.0.8 Android emulator proof later verified the new Procedural Grid Overlay being applied, a property-specific scale curve and the native rounded-rectangle shelf and Fill/Outline dialogs. No physical-device performance or full reference equivalence was measured.

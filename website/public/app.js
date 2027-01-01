@@ -82,7 +82,6 @@ async function checkRelease() {
 }
 $('refresh-release').hidden=false;
 $('verify-link').addEventListener('click',()=>{document.querySelector('#release-details details').open=true});
-document.querySelectorAll('a[href="#legal"]').forEach(a=>a.addEventListener('click',()=>{$('legal').open=true}));
 $('refresh-release').addEventListener('click',checkRelease);
 checkRelease();
 $('copy-hash').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('file-hash').textContent);$('copy-result').textContent='Copied';}catch{$('copy-result').textContent='Select the checksum to copy it.'}});

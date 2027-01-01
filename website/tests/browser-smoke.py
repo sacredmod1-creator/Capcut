@@ -61,12 +61,27 @@ try:
                 response=page.request.get(f'http://127.0.0.1:{port}'+page.locator('#download-main').get_attribute('href'),max_redirects=0)
                 assert response.status==302 and response.headers['location']==pinned['url']
                 assert response.headers['x-emocut-release-status']=='pinned'
-            page.locator('a[href="#legal"]').click()
-            assert page.locator('#legal').get_attribute('open') is not None
-            assert 'corresponding source' in page.locator('#legal').inner_text().lower()
+            # One native, closed-by-default footer disclosure, including on
+            # small screens. No prominent license buttons/credit text remain.
+            footer=page.locator('footer')
+            summary=footer.locator('#legal > summary')
+            assert footer.locator('details').count()==1
+            assert summary.inner_text()=='App information & legal'
+            assert footer.locator('#legal').get_attribute('open') is None
+            assert not footer.locator('#source-main').is_visible()
+            assert not footer.locator('a[href="/assets/legal/agpl-3.0.txt"]').is_visible()
+            assert not footer.locator('a[href="/assets/PHOTO-CREDITS.txt"]').is_visible()
+            assert 'back to top' not in footer.inner_text().lower()
+            assert 'andrea musto' not in footer.inner_text().lower()
+            assert 'license' not in footer.inner_text().lower()
+            assert not page.locator('#install .notice').count()
+            assert 'signature conflict' in page.locator('#install').inner_text().lower()
+            assert summary.bounding_box()['height']>=44
+            summary.focus()
+            page.keyboard.press('Enter')
+            assert footer.locator('#legal').get_attribute('open') is not None
+            assert 'corresponding source' in footer.locator('#legal').inner_text().lower()
             assert 'github' not in page.locator('body').inner_text().lower()
-            assert page.locator('#legal > summary').inner_text() == 'EmoCut License'
-            assert 'capcraft' not in page.locator('#legal').inner_text().lower()
             assert page.locator('#legal a[href="/assets/legal/emocut-license.txt"]').is_visible()
             assert page.locator('#legal a[href="/assets/legal/agpl-3.0.txt"]').is_visible()
             assert page.locator('#source-main').get_attribute('href') == f'/api/source?v={version}'+('' if stable else '&saved=1')
@@ -75,13 +90,17 @@ try:
                 response=page.request.get(f'http://127.0.0.1:{port}'+page.locator('#source-main').get_attribute('href'),max_redirects=0)
                 assert response.status==302
                 assert response.headers['location'].endswith('/archive/refs/tags/emocut-v'+pinned['versionName']+'.zip')
-            page.locator('#legal .software-notices > summary').click()
             assert page.locator('#legal a[href="/assets/legal/upstream-notices.txt"]').is_visible()
             assert page.locator('#legal a[href="/assets/legal/third-party-notices.txt"]').is_visible()
+            assert page.locator('#legal a[href="/assets/PHOTO-CREDITS.txt"]').is_visible()
             assert page.request.get(f'http://127.0.0.1:{port}/assets/legal/agpl-3.0.txt').body()==(root/'../LICENSE').read_bytes()
-            assert 'capcraft android and concat' in page.locator('#legal .software-notices').inner_text().lower()
-            page.locator('#legal .software-notices > summary').click()
-            page.locator('#legal > summary').click()
+            assert 'capcraft android and concat' in footer.locator('#legal').inner_text().lower()
+            assert page.evaluate('document.documentElement.scrollWidth-window.innerWidth')<=0
+            summary.click()
+            assert footer.locator('#legal').get_attribute('open') is None
+            assert not footer.locator('#source-main').is_visible()
+            footer.scroll_into_view_if_needed()
+            page.screenshot(path=str(output/f'{name}-footer.png'))
             page.locator('#release-details details summary').click()
             assert len(page.locator('#file-hash').inner_text())==64
             page.locator('#release-details details summary').click()
@@ -108,6 +127,19 @@ try:
                 assert page.locator('#source-saved').get_attribute('href')==f'/api/source?v={pinned["versionName"]}&saved=1'
 
             page.close()
+        # Native summary navigation and exact saved source/download anchors
+        # must work on a small viewport even when JavaScript is disabled.
+        offline=b.new_page(viewport={'width':320,'height':800},java_script_enabled=False)
+        offline.goto(f'http://127.0.0.1:{port}/',wait_until='load')
+        assert offline.locator('#legal').get_attribute('open') is None
+        assert not offline.locator('#source-main').is_visible()
+        assert offline.locator('#download-main').get_attribute('href')==f'/api/download?v={pinned["versionName"]}&saved=1'
+        offline.locator('#legal > summary').click()
+        assert offline.locator('#source-main').is_visible()
+        assert offline.locator('#source-main').get_attribute('href')==f'/api/source?v={pinned["versionName"]}&saved=1'
+        assert offline.locator('#legal a[href="/assets/PHOTO-CREDITS.txt"]').is_visible()
+        assert offline.evaluate('document.documentElement.scrollWidth-window.innerWidth')<=0
+        offline.close()
         b.close()
 finally:
     server.terminate()

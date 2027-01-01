@@ -40,6 +40,7 @@ object QuickTunnel {
                 c.setRequestProperty("Accept", "application/json, text/event-stream")
                 c.setRequestProperty("MCP-Protocol-Version", McpWire.MODERN)
                 c.setRequestProperty("Mcp-Method", "server/discover")
+                c.setRequestProperty("X-EmoCut-Health-Probe", "1")
                 val request = JSONObject().put("jsonrpc","2.0").put("id",1)
                     .put("method","server/discover").put("params", JSONObject().put("_meta",McpWire.clientMeta("EmoCut Tunnel Probe")))
                     .toString().toByteArray(StandardCharsets.UTF_8)
@@ -62,6 +63,59 @@ object QuickTunnel {
             } finally { c.disconnect() }
         }.getOrDefault(false)
     }
+    /** Read-only, explicit compatibility test through the public tunnel. A fixed
+     * probe marker excludes these requests from user-facing client activity totals.
+     */
+    fun checkLegacy(remoteUrl:String):String {
+        val uri=runCatching { URI(remoteUrl) }.getOrNull() ?: return "Invalid endpoint"
+        if(!origin.matches("https://"+uri.host) || uri.scheme!="https" || uri.port!=-1 ||
+            uri.userInfo!=null || uri.rawQuery!=null || uri.rawFragment!=null || !capability.matches(uri.rawPath?:""))
+            return "Invalid endpoint"
+        fun rpc(method:String,id:Int,version:String?,params:JSONObject,notification:Boolean=false):JSONObject {
+            val c=uri.toURL().openConnection() as HttpURLConnection
+            try {
+                c.instanceFollowRedirects=false
+                c.connectTimeout=6000; c.readTimeout=8000
+                c.requestMethod="POST";c.doOutput=true
+                c.setRequestProperty("Content-Type","application/json")
+                c.setRequestProperty("Accept","application/json, text/event-stream")
+                c.setRequestProperty("X-EmoCut-Health-Probe","1")
+                if(version!=null)c.setRequestProperty("MCP-Protocol-Version",version)
+                val req=JSONObject().put("jsonrpc","2.0").put("method",method).put("params",params)
+                if(!notification) req.put("id",id)
+                val body=req.toString().toByteArray(StandardCharsets.UTF_8)
+                c.setFixedLengthStreamingMode(body.size);c.outputStream.use{it.write(body)}
+                val status=c.responseCode
+                if(notification&&status==202)return JSONObject()
+                if(status!=200 || notification)throw McpCompatibilityFailure("HTTP $status")
+                val bytes=java.io.ByteArrayOutputStream()
+                c.inputStream.use{input->
+                    val buf=ByteArray(4096)
+                    while(true){val n=input.read(buf);if(n<0)break
+                        if(bytes.size()+n>262144)throw McpCompatibilityFailure("Response too large")
+                        bytes.write(buf,0,n)}
+                }
+                val j=JSONObject(bytes.toString("UTF-8"))
+                if(j.opt("id")!=id || j.optString("jsonrpc")!="2.0" || !j.has("result"))
+                    throw McpCompatibilityFailure("Invalid MCP response")
+                return j.getJSONObject("result")
+            } finally {c.disconnect()}
+        }
+        return try {
+            val hello=rpc("initialize",1,null,JSONObject().put("protocolVersion","2025-11-25")
+                .put("capabilities",JSONObject()).put("clientInfo",JSONObject().put("name","EmoCut compatibility probe").put("version","1")))
+            val version=hello.optString("protocolVersion")
+            if(version !in McpWire.LEGACY || hello.optJSONObject("serverInfo")?.optString("name")!="EmoCut Native MCP")
+                return "MCP handshake not recognized"
+            rpc("notifications/initialized",0,version,JSONObject(),notification=true)
+            val tools=rpc("tools/list",2,version,JSONObject()).optJSONArray("tools")
+            val count=tools?.length()?:0
+            if(count>0) "HTTP MCP test passed • $count tools • $version" else "MCP tool list missing"
+        } catch(e:McpCompatibilityFailure){ e.message?:"MCP check failed" }
+        catch(_:java.net.SocketTimeoutException) { "MCP test timed out; retry when the editor is idle" }
+        catch(_:Exception){ "Network or MCP response failed" }
+    }
+    private class McpCompatibilityFailure(message:String):Exception(message)
     internal fun validDiscovery(response:JSONObject):Boolean {
         val result=response.optJSONObject("result") ?: return false
         val versions=result.optJSONArray("supportedVersions") ?: return false

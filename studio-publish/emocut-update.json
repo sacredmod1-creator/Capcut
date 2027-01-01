@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.8",
-  "versionCode": 10008992,
-  "size": 92592746,
-  "sha256": "39ecae5c258d6163a4f412f6d2c7ae8adc6ccde9e444f5d27a59b0245273fe18",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.8/EmoCut-Studio-1.0.8-Signed.apk",
-  "notes": "\u2022 Twelve new native motion effects: panorama remaps, grids, repeat, starfield and more.\n\u2022 647 static covers and 388 true motion previews.\n\u2022 Preserves editable shapes, property curves and MCP support."
+  "versionName": "1.0.9",
+  "versionCode": 10009992,
+  "size": 92609130,
+  "sha256": "9949779ac6b31da35c23c69a139a5a79691852494c0dd5e0ffe85fc9e27dbcf9",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.9/EmoCut-Studio-1.0.9-Signed.apk",
+  "notes": "\u2022 Improved remote MCP reliability and bounded request handling.\n\u2022 HTTPS compatibility test with private connection diagnostics.\n\u2022 Cleaner downloader footer."
 }
