@@ -29,7 +29,8 @@ assert '"PROJECT_NOTICE.txt" to "Upstream copyright notices"' in home
 assert '"NOTICE.md" to "Android software notices"' in home
 assert 'Text("Included software notices"' in home
 assert 'Page(if (showingNotices) "Software notices" else "EmoCut License"' in home
-assert 'Corresponding source (AGPL)' in home
+assert 'Text("Get corresponding source"' in home and 'uriHandler.openUri(SOURCE_URL)' in home
+assert 'Text("Corresponding source (AGPL):' not in home
 assert 'fun newProjectName' in home and 'SimpleDateFormat("MMdd", Locale.US)' in home
 entry=(JAVA/"MainActivity.kt").read_text()
 assert 'Text(stringResource(R.string.app_name)' in entry

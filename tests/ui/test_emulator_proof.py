@@ -181,23 +181,30 @@ class ProofTests(unittest.TestCase):
     def test_license_measurement_requires_real_accessible_source_and_notices(self):
         def root(*labels):
             n=ET.Element("hierarchy")
-            for label in labels:ET.SubElement(n,"node",package=P.PACKAGE,text=label,bounds="[0,0][1080,200]",enabled="true")
+            for label in labels:
+                ET.SubElement(n,"node",package=P.PACKAGE,text=label,bounds="[0,0][1080,200]",enabled="true",
+                              clickable="true" if label == "Get corresponding source" else "false")
             return n
-        source="Corresponding source (AGPL):\nhttps://github.com/sacredmod1-creator/Capcut"
-        branded=("EmoCut License","Included software notices","EmoCut Studio license statement")
+        raw="Corresponding source: https://github.com/sacredmod1-creator/Capcut"
+        branded=("EmoCut License","Included software notices","Licenses, credits and source access","EmoCut Studio license statement")
         copyright=("Software notices","Upstream copyright notices","Copyright (c) 2026 ArtCraft Team and the CapCraft contributors.\nConcat is copyright Jareer Abdullah and the Concat contributors.")
-        self.assertTrue(P.license_measurement(root(source,*branded))["notices_entry_visible"])
-        self.assertTrue(P.license_measurement(root(source,*copyright),notices=True)["upstream_copyright_visible"])
-        for damaged in (root(*branded),root(source,*branded,copyright[-1]),root(source,*branded[:2])):
+        source=("Get corresponding source", "Free access to the corresponding source (AGPL).")
+        self.assertFalse(P.license_measurement(root(*branded))["raw_source_url_visible"])
+        self.assertTrue(P.license_measurement(root(*source,*copyright),notices=True)["source_button_visible"])
+        for damaged in (root(*branded,raw),root(*branded,copyright[-1]),root(*branded[:2])):
             with self.assertRaises(P.ProofFailure):P.license_measurement(damaged)
-        for damaged in (root(source,*copyright[:2]),root(*copyright)):
+        for damaged in (root(*source,*copyright[:2]),root(*copyright),root(*source,*copyright,raw)):
             with self.assertRaises(P.ProofFailure):P.license_measurement(damaged,notices=True)
+        inaccessible=root(*source,*copyright)
+        next(e for e in inaccessible.iter("node") if e.get("text")==source[0]).set("clickable","false")
+        with self.assertRaises(P.ProofFailure):P.license_measurement(inaccessible,notices=True)
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def license_proof(self):",1)[1].split("    def run(self):",1)[0]
         for step in ("Me","About EmoCut Studio","About options","EmoCut License","Included software notices"):
             self.assertIn('self.tap("'+step+'")',flow)
         self.assertIn('"15-emocut-license"',flow)
         self.assertIn('"16-software-notices"',flow)
+        self.assertIn('"Get corresponding source"',flow)
         self.assertIn("self.license_proof()",script.split("    def run(self):",1)[1])
 
     def test_exact_source_version_and_proof_abi(self):
