@@ -1,5 +1,10 @@
 [
   {
+    "file": "/assets/screenshots/mcp-pinggy-android.webp",
+    "caption": "MCP Tunnel \u2022 Pinggy provider selection (Android emulator)",
+    "version": "1.0.10"
+  },
+  {
     "file": "/assets/screenshots/mcp-consent-android.webp",
     "caption": "MCP connection \u2022 explicit consent and background option",
     "version": "1.0.9"

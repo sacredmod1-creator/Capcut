@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.9",
-  "versionCode": 10009992,
-  "size": 92609130,
-  "sha256": "9949779ac6b31da35c23c69a139a5a79691852494c0dd5e0ffe85fc9e27dbcf9",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.9/EmoCut-Studio-1.0.9-Signed.apk",
-  "notes": "\u2022 Improved remote MCP reliability and bounded request handling.\n\u2022 HTTPS compatibility test with private connection diagnostics.\n\u2022 Cleaner downloader footer."
+  "versionName": "1.0.10",
+  "versionCode": 10010992,
+  "size": 93141756,
+  "sha256": "afdc0407893e91f80b097fbcbf03e52c37509f976b6e9b3a67d9968aa42456dc",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.10/EmoCut-Studio-1.0.10-Signed.apk",
+  "notes": "• Optional Pinggy temporary HTTPS relay alongside Cloudflare.\n• Explicit relay choice and verified private MCP link.\n• Strict host key verification and secure connection controls."
 }
