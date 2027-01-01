@@ -28,7 +28,8 @@ object AutoEditPlanner {
     data class Shot(
         val id:String, val kind:String, val startUs:Long, val durationUs:Long,
         val mediaWidth:Int, val mediaHeight:Int,
-        val pristine:Boolean, val transitionId:String, val effects:JSONArray
+        val pristine:Boolean, val transitionId:String, val effects:JSONArray,
+        val timingSafe:Boolean=pristine && transitionId.isEmpty() && effects.length()==0
     )
     data class Allowed(val kind:String,val minimum:Map<String,Double>,val maximum:Map<String,Double>) {
         fun accepts(values:Map<String,Double>)= values.all { (k,v) ->
@@ -49,11 +50,14 @@ object AutoEditPlanner {
         val beats:List<Long>,val rhythm:Rhythm?,val shots:List<ShotPlan>,val notes:List<String>,
         val commands:JSONArray
     ) {
+        val retimedCount:Int get()=shots.count { it.startUs != it.previousStartUs }
+        val maxShiftUs:Long get()=shots.maxOfOrNull { abs(it.startUs-it.previousStartUs) } ?: 0L
+        val pictureDurationUs:Long get()=shots.lastOrNull()?.endUs ?: 0L
         fun json()=obj("plan_id" to id,"revision" to revision,"style" to style.wire,
             "audio_clip_id" to audioClipId,"beat_count" to beats.size,
             "estimated_bpm" to rhythm?.bpm, "tempo_confidence" to rhythm?.confidence,
             "detected_onsets_us" to JSONArray(beats),"operation_count" to commands.length(),
-            "retimed_boundaries" to shots.count { it.aligned && it.startUs != it.previousStartUs },
+            "retimed_boundaries" to retimedCount, "max_cut_shift_us" to maxShiftUs, "picture_duration_us" to pictureDurationUs,
             "shots" to JSONArray(shots.map { it.json() }),"notes" to JSONArray(notes),
             "requires_apply" to true,"offline" to true)
         fun requireCurrent(requestedPlanId:String, currentRevision:String) {
@@ -69,8 +73,10 @@ object AutoEditPlanner {
     /** Estimate a tempo only for a sufficiently regular sequence of measured onsets.
      * Aperiodic speech, sparse transient clips and ambiguous patterns get no BPM. */
     fun tempo(onsets:List<Long>):Rhythm? {
-        val intervals=onsets.zipWithNext { a,b -> (b-a).toDouble() }.filter { it in 250_000.0..2_000_000.0 }
-        if(intervals.size<5) return null
+        val allIntervals=onsets.zipWithNext { a,b -> (b-a).toDouble() }
+        val intervals=allIntervals.filter { it in 250_000.0..2_000_000.0 }
+        if(intervals.size<5 || intervals.size < allIntervals.size*.8) return null
+        val coverage=intervals.size.toDouble()/allIntervals.size
         data class Guess(val bpm:Int,val score:Double,val direct:Double)
         val guesses=(60..180).map { bpm->
             val p=60_000_000.0/bpm
@@ -86,7 +92,7 @@ object AutoEditPlanner {
         }
         val best=guesses.maxWithOrNull(compareBy<Guess>{it.score}.thenBy{it.direct}
             .thenBy { bpm->-abs(60_000_000.0/bpm.bpm-intervals.sorted()[intervals.size/2]) }) ?: return null
-        if(best.score<.72 || best.direct<.40)return null
+        if(best.score*coverage<.72 || best.direct<.40)return null
         // Derive the precise pulse from matching measured intervals rather than grid search rounding.
         val p=60_000_000.0/best.bpm
         val good=intervals.mapNotNull { i->
@@ -94,7 +100,7 @@ object AutoEditPlanner {
             if(m in 1..4 && abs(i-m*p)<=maxOf(45_000.0,p*.11)) i/m else null
         }.sorted()
         val period=good[good.size/2]
-        return Rhythm((60_000_000.0/period).roundToInt().coerceIn(60,180),period,best.score)
+        return Rhythm((60_000_000.0/period).roundToInt().coerceIn(60,180),period,best.score*coverage)
     }
 
     fun plan(revision:String,style:Style,shots:List<Shot>,canvasWidth:Int,canvasHeight:Int,
@@ -117,10 +123,12 @@ object AutoEditPlanner {
         if(audioClipId==null)notes+="No active music track: using style motion and unaltered timing. Import/add your audio first to sync cuts."
         else if(beats.size<2)notes+="No reliable onsets detected. Existing timing is kept; no estimated BPM."
         else if(rhythm==null)notes+="Irregular onsets detected; cuts can align to nearby hits, but no tempo-driven pulse is invented."
-        val allowRetime=style!=Style.CINEMA && retimeImages && simpleMontage && shots.all{it.kind=="image" && it.pristine}
+        val allowRetime=style!=Style.CINEMA && retimeImages && simpleMontage && shots.all{it.kind=="image" && it.pristine && it.timingSafe && it.transitionId.isEmpty() && it.effects.length()==0}
             && beats.size>=2 && shots.all{it.durationUs>=MIN_SHOT_US}
+            && shots.zipWithNext().all{(a,b)->abs(a.startUs+a.durationUs-b.startUs)<=1L}
+            && abs(shots.sumOf{it.durationUs}-end)<=1L
         if(retimeImages && !allowRetime && style!=Style.CINEMA && beats.size>=2)
-            notes+="Timing preserved for videos, manually animated pictures, linked tracks, short shots or other existing layers."
+            notes+="Timing preserved for videos, manually edited pictures/effects/transitions, linked tracks, short shots or other existing layers."
         if(!retimeImages) notes+="Cut timing changes were disabled."
         val starts=shots.map{it.startUs}.toMutableList()
         val aligned=MutableList(shots.size){false}

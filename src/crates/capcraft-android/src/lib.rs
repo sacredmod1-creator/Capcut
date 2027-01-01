@@ -54,6 +54,7 @@ pub mod playback;
 pub mod reframe;
 mod scrubs;
 pub mod session;
+mod smart_edit;
 pub mod slowmo;
 pub mod speech;
 pub mod stabilize;

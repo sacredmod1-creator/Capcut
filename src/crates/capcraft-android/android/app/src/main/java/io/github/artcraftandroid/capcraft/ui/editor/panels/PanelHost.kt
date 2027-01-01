@@ -411,7 +411,7 @@ fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 
 /** A shelf of choices four across, the way the reference lays out its libraries. */
 @Composable
-fun ChoiceGrid(count: Int, modifier: Modifier = Modifier, item: @Composable (Int) -> Unit) {
+fun ChoiceGrid(count: Int, modifier: Modifier = Modifier, key: ((Int) -> Any)? = null, item: @Composable (Int) -> Unit) {
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
         modifier = modifier.fillMaxWidth(),
@@ -419,7 +419,7 @@ fun ChoiceGrid(count: Int, modifier: Modifier = Modifier, item: @Composable (Int
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(count) { item(it) }
+        items(count, key = key) { item(it) }
     }
 }
 
@@ -1178,7 +1178,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
         }
         if (value.isNotEmpty()) {
             Box(Modifier.size(28.dp).clickable { onChange("") }, contentAlignment = Alignment.Center) {
-                Glyph(LucideIcons.X, Palette.TextSecondary, size = 16.dp)
+                Glyph(LucideIcons.X, Palette.TextSecondary, size = 16.dp, description = "Clear search")
             }
         }
     }

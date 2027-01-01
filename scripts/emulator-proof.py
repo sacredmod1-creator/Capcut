@@ -475,12 +475,28 @@ class Runner:
         # The keyframe control only appears with a selected non-layer clip.
         self.wait(["Add keyframe"],30)
 
+    def catalogue_search_proof(self):
+        # Exercise the actual effect shelf and clear action, not only a host search fixture.
+        self.tap("Search effects")
+        self.shell("input", "text", "zzq9noeffectstudy")
+        self.shell("input", "keyevent", "KEYCODE_BACK")
+        self.shot("10-effect-search-empty", ["0 results", "No matching looks. Try a shorter name or category."], 45)
+        self.tap("Clear search")
+        self.tap("Search effects")
+        self.shell("input", "text", "Rainbow%sGlitter%sDrift")
+        self.shell("input", "keyevent", "KEYCODE_BACK")
+        self.shot("11-effect-search-result", ["1 result", "Rainbow Glitter Drift"], 45)
+        self.tap("Clear search")
+        self.wait(["My presets", "Recent", "Rainbow Glitter Drift"], 45)
+        self.optional.append({"stage":"catalogue search","status":"actual empty and exact result verified"})
+
     def effect_and_preset(self):
         # UI navigation starts from the selected *clip*, not layer Effects.
         self.choose_clip()
         self.tap("Effects")
         self.tap("Video effects")
         self.shot("04-effects",["My presets","Recent","Rainbow Glitter Drift"],90)
+        self.catalogue_search_proof()
         self.tap("Rainbow Glitter Drift")
         self.wait(["Save preset"],45)
         self.tap("Save preset")

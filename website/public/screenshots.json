@@ -2,31 +2,41 @@
   {
     "file": "/assets/screenshots/home-android.webp",
     "caption": "Home screen • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "file": "/assets/screenshots/timeline-android.webp",
     "caption": "Timeline editor with imported test image • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "file": "/assets/screenshots/effects-android.webp",
     "caption": "Effect library and real covers • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "file": "/assets/screenshots/preset-android.webp",
     "caption": "Saved effect preset applied to test image • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "file": "/assets/screenshots/composition-guides-android.webp",
     "caption": "Preview-only 9:16 social safe-zone guide • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "file": "/assets/screenshots/smart-quiet-trim-android.webp",
     "caption": "Measured 8-second test audio review: 0.85s per edge, 1 internal pause • actual Android x86 emulator",
-    "version": "1.0.0"
+    "version": "1.0.1"
+  },
+  {
+    "file": "/assets/screenshots/navigator-android.webp",
+    "caption": "Precise one-frame step • actual Android x86 emulator",
+    "version": "1.0.1"
+  },
+  {
+    "file": "/assets/screenshots/navigator-clip-browser-android.webp",
+    "caption": "Clip browser with exact clip timecode • actual Android x86 emulator",
+    "version": "1.0.1"
   }
 ]

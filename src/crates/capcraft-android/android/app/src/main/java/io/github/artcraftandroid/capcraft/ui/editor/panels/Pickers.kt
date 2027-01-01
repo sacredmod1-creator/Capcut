@@ -153,7 +153,8 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     var searching by remember { mutableStateOf(false) }
     val query = if (kind == "filter") ownQuery else outerQuery
     // the colour-correction packages belong to Adjust, not to the filter shelf
-    val all = rememberPackages(kind).filter {
+    val packages = rememberPackages(kind)
+    val all = remember(packages, kind) { packages.filter {
         when (kind) {
             // the colour-correction packages belong to Adjust, not to the filter shelf
             "filter" -> it.id != "concat.adjust" && it.category != "Adjust"
@@ -164,7 +165,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             "audio" -> it.id !in CLEANER_IDS
             else -> true
         }
-    }
+    }.distinctBy { it.id } }
     val categories = remember(all, kind) { (when (kind) { "effect" -> listOf("New", "My presets", "Recent", "Featured", "All"); "filter" -> listOf("New", "My presets", "Recent", "All"); else -> listOf("All") }) + all.map { it.category }.distinct() }
     val featuredIds = remember(all) {
         listOf("capcraft.butterfly-drift","capcraft.comic-panel","capcraft.window-caustics","capcraft.instant-print",
@@ -192,6 +193,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     }
     val presetTab = keepable && !keptTab && categories.getOrNull(category) == "My presets"
     val installed = remember(all) { all.associateBy { it.id } }
+    val searchIndex = remember(all) { VisualDiscovery.SearchIndex(all.map { VisualDiscovery.SearchEntry(it.id, it.name, it.category) }) }
     val presetScope = rememberCoroutineScope()
     var capturingPreset by remember { mutableStateOf(false) }
     var naming by remember { mutableStateOf<VisualPreset?>(null) }
@@ -202,16 +204,16 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
     fun keep(p: PackageInfo) {
         vm.message = if (Favorites.toggle(context, kind, p.id)) "Added to favorites" else "Removed from favorites"
     }
-    val shown = when {
+    val shown = remember(presetTab, query, keptTab, category, recent, installed, kept, categories, all, featuredIds, searchIndex) { when {
         presetTab -> emptyList()
-        query.isNotBlank() -> all.mapNotNull { p -> VisualDiscovery.score(query, p.name, p.category, p.id)?.let { it to p } }.sortedBy { it.first }.map { it.second }
+        query.isNotBlank() -> searchIndex.find(query).mapNotNull { installed[it] }
         keptTab -> all.filter { it.id in kept }
         categories.getOrNull(category) == "Recent" -> recent.mapNotNull { installed[it] }
         categories.getOrNull(category) == "New" -> all.filter { it.id in LatestStyleIds.ids }.sortedBy { LatestStyleIds.rank[it.id] ?: Int.MAX_VALUE }
-        categories.getOrNull(category) == "Featured" -> featuredIds.mapNotNull { id -> all.firstOrNull { it.id == id } }.distinctBy { it.id }
+        categories.getOrNull(category) == "Featured" -> featuredIds.distinct().mapNotNull { installed[it] }
         categories.getOrNull(category) == "All" -> all
         else -> all.filter { it.category == categories.getOrNull(category) }
-    }
+    } }
     val clip = vm.selectedClip
     val layerSelected = clip?.kind == "layer"
     val onClip = target == Panel.Target.Clip && clip != null && !layerSelected
@@ -464,6 +466,17 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             }
             return@run
         }
+        if (query.isNotBlank()) {
+            Text("${shown.size} ${if (shown.size == 1) "result" else "results"}", style = Type.Small,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp))
+            if (shown.isEmpty()) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text("No matching looks. Try a shorter name or category.", style = Type.Small,
+                        modifier = Modifier.padding(16.dp))
+                }
+                return@run
+            }
+        }
         if (stackMode && appliedIds.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text("Applied effects · ${appliedIds.size}", style = Type.Small.copy(color = Palette.Text, fontWeight = FontWeight.SemiBold))
@@ -482,7 +495,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
             }
         }
         val none = if (query.isBlank() && !keptTab) 1 else 0
-        ChoiceGrid(shown.size + none, Modifier.weight(1f)) { i ->
+        ChoiceGrid(shown.size + none, Modifier.weight(1f), key = { i -> if (i < none) "${kind}:none" else "${kind}:${shown[i - none].id}" }) { i ->
             if (i < none) {
                 if (kind == "filter") {
                     FilterTile(null, current == null, onClick = { apply(null) }) {
