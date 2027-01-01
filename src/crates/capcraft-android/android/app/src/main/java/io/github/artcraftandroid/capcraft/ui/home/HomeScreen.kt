@@ -1257,6 +1257,7 @@ private fun clearCaches(context: android.content.Context): Long {
 @Composable
 private fun LegalInformation(onBack: () -> Unit) {
     val context = LocalContext.current
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     var showingNotices by remember { mutableStateOf(false) }
     val projectFiles = remember { listOf(
         "EMOCUT_LICENSE.md" to "EmoCut Studio license statement",
@@ -1279,7 +1280,13 @@ private fun LegalInformation(onBack: () -> Unit) {
             selected to (if (selected) upstreamFiles else projectFiles).flatMap { (file, title) ->
                 val body = runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }
                     .getOrDefault("Document unavailable. Please consult the corresponding source.")
-                body.lineSequence().chunked(24).mapIndexed { i, lines ->
+                // Keep the packaged license and its source URL intact. Only replace this
+                // redundant display line with directions to the real clickable source control.
+                val displayed = if (file == "EMOCUT_LICENSE.md") body.replace(
+                    "Corresponding source: $SOURCE_URL",
+                    "Corresponding source: open Included software notices, then Get corresponding source."
+                ) else body
+                displayed.lineSequence().chunked(24).mapIndexed { i, lines ->
                     (if (i == 0) title else "") to lines.joinToString("\n")
                 }.toList()
             }
@@ -1296,10 +1303,23 @@ private fun LegalInformation(onBack: () -> Unit) {
                             if (showingNotices) "Required copyright, component licenses and photo credits for the software included in EmoCut Studio."
                             else "EmoCut Studio is distributed under AGPL-3.0-or-later. You may copy, modify and redistribute it under those terms. No warranty.",
                             style = ink(13f, color = Home.Muted))
-                        androidx.compose.foundation.text.selection.SelectionContainer {
-                            Text("Corresponding source (AGPL):\n$SOURCE_URL", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(vertical = 8.dp))
-                        }
-                        if (!showingNotices) {
+                        Spacer(Modifier.height(8.dp))
+                        if (showingNotices) {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                    .clip(RoundedCornerShape(12.dp)).background(Home.Tile)
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                        runCatching { uriHandler.openUri(SOURCE_URL) }.onFailure {
+                                            android.widget.Toast.makeText(context, "Unable to open the source download.", android.widget.Toast.LENGTH_LONG).show()
+                                        }
+                                    }.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("Get corresponding source", style = ink(14f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                                Glyph(LucideIcons.ChevronRight, Home.Muted, size = 20.dp)
+                            }
+                            Text("Free access to the corresponding source (AGPL).", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(top = 6.dp))
+                        } else {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 52.dp)
                                     .clip(RoundedCornerShape(12.dp)).background(Home.Tile)
@@ -1309,6 +1329,7 @@ private fun LegalInformation(onBack: () -> Unit) {
                                 Text("Included software notices", style = ink(14f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
                                 Glyph(LucideIcons.ChevronRight, Home.Muted, size = 20.dp)
                             }
+                            Text("Licenses, credits and source access", style = ink(12f, color = Home.Muted), modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }

@@ -33,7 +33,7 @@ is separate from the stable ARM64 distribution workflow.
   the clip effect menu. Failure of this optional UI navigation is reported,
   not faked and not silently counted as proof.
 - The license journey opens **Me → About EmoCut Studio → About options →
-  EmoCut License** and verifies the corresponding-source disclosure and
+  EmoCut License** and verifies the absence of a raw repository URL plus a visible, actionable corresponding-source button under Included software notices and
   visibly available Included software notices entry. It then opens those
   notices, verifies the bundled original copyright statements and checks
   back navigation to the branded page and About. Screenshots identify these

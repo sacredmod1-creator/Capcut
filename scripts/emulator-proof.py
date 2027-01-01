@@ -144,25 +144,29 @@ def find_node(root,label,contains=False,package=PACKAGE):
     return sorted(matches,key=lambda x:x[:3])[0][3:] if matches else None
 
 def license_measurement(root, *, notices=False):
-    # Check real visible labels and the required source/copyright text from
-    # packaged assets, not just a screen header. Upstream names belong only to
-    # the notices drill-down, not the primary branded license view.
-    if not find_node(root, "Corresponding source (AGPL):", contains=True):
-        raise ProofFailure("Corresponding source disclosure is not accessible")
-    if not find_node(root, "https://github.com/sacredmod1-creator/Capcut", contains=True):
-        raise ProofFailure("Corresponding source URL not visible")
+    # Actual app nodes must not render the raw development repository URL.
+    # Source access remains a clearly labelled, actionable control in the
+    # secondary notices screen; original copyright text stays accessible.
+    if find_node(root, "https://github.com/sacredmod1-creator/Capcut", contains=True):
+        raise ProofFailure("Raw repository URL still visible in license UI")
     if notices:
+        source = find_node(root, "Get corresponding source")
+        if source is None or source[1].get("clickable") != "true":
+            raise ProofFailure("Corresponding source button is not visible and actionable")
+        if not find_node(root, "Free access to the corresponding source (AGPL)."):
+            raise ProofFailure("Source access explanation is missing")
         if not (find_node(root, "Software notices") and find_node(root, "Upstream copyright notices")
                 and find_node(root, "Copyright (c) 2026 ArtCraft Team", contains=True)
                 and find_node(root, "Concat is copyright Jareer Abdullah", contains=True)):
             raise ProofFailure("Packaged upstream copyright notices not visible")
-        return {"screen": "included software notices", "source_visible": True, "upstream_copyright_visible": True}
+        return {"screen": "included software notices", "source_button_visible": True, "raw_source_url_visible": False, "upstream_copyright_visible": True}
     if not (find_node(root, "EmoCut License") and find_node(root, "Included software notices")
+            and find_node(root, "Licenses, credits and source access")
             and find_node(root, "EmoCut Studio license statement")):
-        raise ProofFailure("EmoCut license and its notices entry were not visible")
+        raise ProofFailure("EmoCut license and its source/notices entry were not visible")
     if find_node(root, "CapCraft and Concat", contains=True) or find_node(root, "ArtCraft Team", contains=True):
         raise ProofFailure("Upstream copyright text leaked into primary license screen")
-    return {"screen": "EmoCut License", "source_visible": True, "notices_entry_visible": True}
+    return {"screen": "EmoCut License", "raw_source_url_visible": False, "notices_entry_visible": True}
 
 
 def catalogue_search_box(root):
@@ -656,13 +660,13 @@ class Runner:
                   60, validate=license_measurement)
         self.tap("Included software notices")
         self.wait(["Copyright (c) 2026 ArtCraft Team", "Concat is copyright Jareer Abdullah"], 60, contains=True)
-        self.shot("16-software-notices", ["Software notices", "Upstream copyright notices"], 45,
+        self.shot("16-software-notices", ["Software notices", "Get corresponding source", "Upstream copyright notices"], 45,
                   validate=lambda root: license_measurement(root, notices=True))
         self.tap("Back")
         self.wait(["EmoCut License", "Included software notices"], 45)
         self.tap("Back")
         self.wait(["About EmoCut Studio", "About options"], 45)
-        self.optional.append({"stage":"EmoCut License","status":"branded entry, full source disclosure, original upstream copyright text and back navigation verified"})
+        self.optional.append({"stage":"EmoCut License","status":"branded entry without raw repository URL, actionable source button, upstream copyright text and back navigation verified"})
 
     def run(self):
         boot=self.shell("getprop","ro.product.cpu.abi").strip()
