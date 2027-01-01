@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.6",
-  "versionCode": 10006992,
-  "size": 92133670,
-  "sha256": "5df61010c2d999ddc3fae282e1a5c13302e592d2c4f3b5145f31b46f84a57f69",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.6/EmoCut-Studio-1.0.6-Signed.apk",
-  "notes": "• 16 original animated effects, including Prism Gyroscope, Echo Zoom Stack and Glitch Packet Cascade.\n• 623 static covers and 364 motion previews; all prior effects retained.\n• Cleaner downloader interface with required license and source access preserved."
+  "versionName": "1.0.7",
+  "versionCode": 10007992,
+  "size": 92375496,
+  "sha256": "fd105730632ec1102c81d366f22d4d926f9b4f728092931ff436dbaa2184424d",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.7/EmoCut-Studio-1.0.7-Signed.apk",
+  "notes": "\u2022 12 original motion-design effects and 23 editable shapes.\n\u2022 Per-property keyframe curves.\n\u2022 Improved MCP compatibility and effect search."
 }
