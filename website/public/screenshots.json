@@ -1,5 +1,20 @@
 [
   {
+    "file": "/assets/screenshots/mcp-consent-android.webp",
+    "caption": "MCP connection \u2022 explicit consent and background option",
+    "version": "1.0.9"
+  },
+  {
+    "file": "/assets/screenshots/mcp-local-android.webp",
+    "caption": "MCP local connection \u2022 synthetic test project",
+    "version": "1.0.9"
+  },
+  {
+    "file": "/assets/screenshots/mcp-stopped-android.webp",
+    "caption": "Stop revokes the local connection",
+    "version": "1.0.9"
+  },
+  {
     "file": "/assets/screenshots/procedural-grid-android.webp",
     "caption": "Procedural Grid Overlay \u2022 applied on native editor test media",
     "version": "1.0.8"

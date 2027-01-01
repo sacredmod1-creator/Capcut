@@ -9,8 +9,11 @@ anonymous editing service, or OAuth provider.
 1. Install the signed build containing the updated MCP code. Open a project,
    then choose the editor’s **MCP Tunnel**.
 2. Read the permission text, authorize the temporary session, and select
-   **Start tunnel**. This starts the bundled Cloudflare Quick Tunnel on Android;
-   Termux is not required. Keep the app online. Enable the visible foreground
+   Choose **Cloudflare** (default) or **Pinggy** (alternative), authorize the
+   selected relay, then press its Start button. Both run inside Android;
+   Termux and a relay account are not required for the temporary free mode.
+   Pinggy free service describes a 60-minute timeout; EmoCut caps either
+   remote session at 30 minutes. Keep the app online. Enable the visible foreground
    service option if switching apps. Android can still terminate the process.
 3. Wait until the public HTTPS endpoint is verified. Copy the private URL.
    Its random 256-bit capability in the path is the access key. Never post
@@ -44,7 +47,7 @@ anonymous editing service, or OAuth provider.
    Local-only is available for testing on the same device.
 
 The app never displays the full capability in ordinary UI. Config/URL copies
-use the sensitive clipboard flag. Cloudflare relays the traffic; anyone who
+use the sensitive clipboard flag. The selected relay terminates public HTTPS and can inspect the relayed traffic; anyone who
 possesses the complete URL can read/change/export the open project until access
 ends. Native work already running may finish when Stop is tapped.
 
@@ -138,5 +141,28 @@ fixture. To also exercise an installed official Python MCP SDK:
 `EMOCUT_TEST_MCP_SDK=1 bash scripts/test-mcp-host.sh`.
 Use `scripts/mcp-smoke.py` with a fresh empty device project for physical
 Android acceptance; opt into writes only on that disposable project.
-Neither host fixture proves physical Android rendering, Cloudflare service
+Neither host fixture proves physical Android rendering, relay service
 availability, nor actual hosted Claude/ChatGPT account compatibility.
+
+## Optional Pinggy HTTPS relay
+
+This is a second, opt-in provider, not an automatic fallback. Stop the current
+connection before choosing another provider: a fresh project bridge generates
+a new private capability. Pinggy's documented SSH endpoint is free.pinggy.io:443;
+EmoCut's embedded SSH client pins the provider's published RSA host-key SHA-256
+fingerprint, requests one reverse TCP forwarding to the project loopback port,
+and uses only the fixed HTTPS option. No debugger, shell, file sharing, agent,
+custom forwarding or persistent credentials are enabled. Both providers
+require a verified HTTPS MCP discovery before exposing a private endpoint.
+Pinggy may process tunnel traffic and may show its free-service screening page
+to browser-like clients; Claude is a programmatic cloud client, but actual
+Claude compatibility is not guaranteed. Prefer a read-only compatibility test
+and consider the other provider only after Stop. Network availability and
+speed vary; neither relay is promised to be faster.
+
+Official provider docs: https://pinggy.io/docs/http_tunnels/ and
+https://pinggy.io/help/; screening: https://pinggy.io/docs/http_tunnels/screening/.
+Host SDK tests use a synthetic loopback SSH server only. A real Android device
+and actual relay HTTPS/Claude connection are required to establish live compatibility.
+
+The optional `EMOCUT_TEST_PINGGY_LIVE=1 bash scripts/test-mcp-host.sh` smoke opens a short-lived relay to a synthetic local server that refuses every tool call, checks modern and legacy discovery, and closes in a finally block. It does not log its capability, expose projects/media, connect to Claude or guarantee mobile speed. A failed/inaccessible provider cannot be called verified.

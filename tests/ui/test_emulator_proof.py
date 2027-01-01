@@ -271,7 +271,7 @@ class ProofTests(unittest.TestCase):
         script=(ROOT/"scripts/emulator-proof.py").read_text()
         flow=script.split("    def mcp_local_proof(self):",1)[1].split("    def license_proof",1)[0]
         for expected in ('self.fresh_feature_project()', 'self.tap("AI Studio")', 'self.tap("MCP Tunnel")',
-                         'self.tap("Start local only")', 'self.tap("Stop")', '"24-mcp-stopped"'):
+                         'self.tap("Pinggy")', '"25-mcp-pinggy-choice"', 'self.tap("Cloudflare")', 'self.tap("Start local only")', 'self.tap("Stop")', '"24-mcp-stopped"'):
             self.assertIn(expected,flow)
         self.assertNotIn('self.tap("Start tunnel")',flow)
         self.assertNotIn('self.tap("Copy local-only URL")',flow)

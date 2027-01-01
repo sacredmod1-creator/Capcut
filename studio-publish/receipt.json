@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runId": 53143844698,
-  "headSha": "14f34d4e32690bee388a93cb55615dcc163786a3",
-  "artifactName": "EmoCut-Studio-1.0.9-ARM64-CI-CANDIDATE-DO-NOT-INSTALL"
+  "runId": 53146132225,
+  "headSha": "0cf47cf33c99b503cf55fc32ec534c997f5dd7b9",
+  "artifactName": "EmoCut-Studio-1.0.10-ARM64-CI-CANDIDATE-DO-NOT-INSTALL"
 }

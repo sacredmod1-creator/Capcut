@@ -814,6 +814,10 @@ class Runner:
         self.fresh_feature_project()
         self.tap("AI Studio")
         self.tap("MCP Tunnel")
+        self.wait(["MCP Tunnel","Cloudflare","Pinggy"],45)
+        self.tap("Pinggy")
+        self.shot("25-mcp-pinggy-choice",["MCP Tunnel","Pinggy","Start Pinggy"],45)
+        self.tap("Cloudflare")
         root=self.wait(["MCP Tunnel","Permission to edit","I understand and authorize this session","Start local only"],45)
         self.shot("22-mcp-consent",["MCP Tunnel","Permission to edit","Start local only"],45)
         choices=[parse_bounds(e.get("bounds")) for e in root.iter("node")
@@ -827,7 +831,7 @@ class Runner:
         self.tap("Stop")
         self.shot("24-mcp-stopped",["MCP Tunnel","Disconnected","No outside access"],45)
         self.tap("Close")
-        self.optional.append({"stage":"MCP local connection UI","status":"Real synthetic project, explicit consent, local-only server started and stopped; no tunnel or Claude-hosted connection attempted"})
+        self.optional.append({"stage":"MCP local connection UI","status":"Real synthetic project, provider selection shown, explicit consent, local-only server started and stopped; no public tunnel or Claude-hosted connection attempted"})
 
     def license_proof(self):
         # Use the real Home/Me/About route; do not inject a test-only activity

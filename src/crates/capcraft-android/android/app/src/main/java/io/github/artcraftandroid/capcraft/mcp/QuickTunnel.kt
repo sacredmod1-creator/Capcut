@@ -8,17 +8,7 @@ import org.json.JSONObject
 
 /** No tokens are persisted. Only a manually supplied Cloudflare Quick Tunnel origin is accepted. */
 object QuickTunnel {
-    private val origin = Regex("^https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.trycloudflare\\.com/?$")
-    private val capability = Regex("^/s/[0-9a-f]{64}/mcp$")
-    fun endpoint(publicOrigin: String, localUrl: String): String? {
-        val base = publicOrigin.trim()
-        if (!origin.matches(base)) return null
-        val local = runCatching { URI(localUrl) }.getOrNull() ?: return null
-        if (local.scheme != "http" || local.host != "127.0.0.1" || local.port !in 1..65535 ||
-            local.rawQuery != null || local.rawFragment != null || local.userInfo != null ||
-            !capability.matches(local.rawPath ?: "")) return null
-        return base.trimEnd('/') + local.rawPath
-    }
+    fun endpoint(publicOrigin:String,localUrl:String):String? = RelayProvider.CLOUDFLARE.endpoint(publicOrigin,localUrl)
 
     fun command(port: Int): String {
         require(port in 1..65535)
@@ -27,7 +17,8 @@ object QuickTunnel {
 
     /** Explicit read-only handshake. Refuse redirects so the capability cannot be forwarded. */
     fun check(publicOrigin: String, localUrl: String): Boolean {
-        val url = endpoint(publicOrigin, localUrl) ?: return false
+        val provider=RelayProvider.entries.firstOrNull{it.acceptsOrigin(publicOrigin.trim())}?:return false
+        val url=provider.endpoint(publicOrigin,localUrl)?:return false
         return runCatching {
             val c = URI(url).toURL().openConnection() as HttpURLConnection
             try {
@@ -41,6 +32,7 @@ object QuickTunnel {
                 c.setRequestProperty("MCP-Protocol-Version", McpWire.MODERN)
                 c.setRequestProperty("Mcp-Method", "server/discover")
                 c.setRequestProperty("X-EmoCut-Health-Probe", "1")
+                c.setRequestProperty("User-Agent","EmoCut-MCP-Health/1")
                 val request = JSONObject().put("jsonrpc","2.0").put("id",1)
                     .put("method","server/discover").put("params", JSONObject().put("_meta",McpWire.clientMeta("EmoCut Tunnel Probe")))
                     .toString().toByteArray(StandardCharsets.UTF_8)
@@ -67,10 +59,8 @@ object QuickTunnel {
      * probe marker excludes these requests from user-facing client activity totals.
      */
     fun checkLegacy(remoteUrl:String):String {
-        val uri=runCatching { URI(remoteUrl) }.getOrNull() ?: return "Invalid endpoint"
-        if(!origin.matches("https://"+uri.host) || uri.scheme!="https" || uri.port!=-1 ||
-            uri.userInfo!=null || uri.rawQuery!=null || uri.rawFragment!=null || !capability.matches(uri.rawPath?:""))
-            return "Invalid endpoint"
+        if(RelayProvider.entries.none { it.acceptsEndpoint(remoteUrl) })return "Invalid endpoint"
+        val uri=URI(remoteUrl)
         fun rpc(method:String,id:Int,version:String?,params:JSONObject,notification:Boolean=false):JSONObject {
             val c=uri.toURL().openConnection() as HttpURLConnection
             try {
@@ -80,6 +70,7 @@ object QuickTunnel {
                 c.setRequestProperty("Content-Type","application/json")
                 c.setRequestProperty("Accept","application/json, text/event-stream")
                 c.setRequestProperty("X-EmoCut-Health-Probe","1")
+                c.setRequestProperty("User-Agent","EmoCut-MCP-Health/1")
                 if(version!=null)c.setRequestProperty("MCP-Protocol-Version",version)
                 val req=JSONObject().put("jsonrpc","2.0").put("method",method).put("params",params)
                 if(!notification) req.put("id",id)
@@ -129,8 +120,7 @@ object QuickTunnel {
 
 /** Explicit clipboard exports; the URL is a capability, not public metadata. */
 object McpClientConfig {
-    private val remote=Regex("^https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.trycloudflare\\.com/s/[0-9a-f]{64}/mcp$")
-    private fun validate(url:String):String { require(remote.matches(url)){"Invalid private MCP endpoint"}; return url }
+    private fun validate(url:String):String { require(RelayProvider.entries.any { it.acceptsEndpoint(url) }){"Invalid private MCP endpoint"}; return url }
     fun httpJson(url:String):String=JSONObject().put("mcpServers",JSONObject().put("emocut",
         JSONObject().put("type","http").put("url",validate(url)))).toString(2)
     fun openAiToolJson(url:String):String=JSONObject().put("type","mcp").put("server_label","emocut")

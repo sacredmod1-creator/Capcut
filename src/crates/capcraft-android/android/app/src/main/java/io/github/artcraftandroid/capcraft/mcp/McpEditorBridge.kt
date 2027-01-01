@@ -42,14 +42,25 @@ class McpEditorBridge(private val vm: EditorViewModel) : AutoCloseable {
     val url:String get()=server.url
     val port:Int get()=server.port
     val active:Boolean get()=server.active
-    private val tunnel = BundledTunnel(url, { spawnCloudflare(vm.getApplication<Application>(), port, File(staging, "tunnel")) })
-    fun startTunnel() { if (active) tunnel.start() }
-    val tunnelState: BundledTunnel.Snapshot get() = tunnel.snapshot
-    val remoteTimeLeftMs:Long get()=tunnel.remainingMs
+    @Volatile private var tunnel:RemoteTunnel?=null
+    @Volatile var relayProvider:RelayProvider?=null
+        private set
+    // Never send a single capability to multiple relays. Stop and create a fresh
+    // project bridge (new secret) before changing the provider.
+    @Synchronized fun startTunnel(provider:RelayProvider) {
+        if(!alive.get()||!active||tunnel!=null)return
+        val next:RemoteTunnel=when(provider){
+            RelayProvider.CLOUDFLARE -> BundledTunnel(url,{spawnCloudflare(vm.getApplication<Application>(),port,File(staging,"tunnel"))})
+            RelayProvider.PINGGY -> PinggyTunnel(url,port)
+        }
+        relayProvider=provider;tunnel=next;next.start()
+    }
+    val tunnelState: BundledTunnel.Snapshot get() = tunnel?.snapshot ?: BundledTunnel.Snapshot("Not started")
+    val remoteTimeLeftMs:Long get()=tunnel?.remainingMs?:0L
     override fun close() {
         if(!alive.getAndSet(false))return
         server.close()
-        tunnel.close()
+        synchronized(this){tunnel?.close()}
         val job=exporting
         if(job?.status=="running")runCatching{cancelExport()}
         // Never block the UI or delete a file while its native encoder is writing.
