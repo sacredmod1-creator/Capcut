@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "1.0.0",
-  "versionCode": 10000992,
-  "size": 91838434,
-  "sha256": "63ca27f20cfed7ffe098c88595ec10932fd43dbe1445614e883380a526982753",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.0/EmoCut-Studio-1.0.0-Signed.apk",
-  "notes": "• Timeline Navigator: precise frame-by-frame, timecode and clip navigation\n• Reliable playback and secure update handling\n• First stable EmoCut Studio release"
+  "versionName": "1.0.1",
+  "versionCode": 10001992,
+  "size": 91846626,
+  "sha256": "503724df27917f10774387eed8f486730da8a9f1502ea63b3269e20b4588fd69",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.1/EmoCut-Studio-1.0.1-Signed.apk",
+  "notes": "• Refined EmoCut Studio branding in Home, About, notifications and effect labels\n• Improved official downloader presentation and verified saved-release link handling"
 }

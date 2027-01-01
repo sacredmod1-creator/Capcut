@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 pinned = json.loads((root/'lib/pinned-release.json').read_text())
 port = 4319
+major, minor, patch = map(int,pinned['versionName'].split('-')[0].split('.'))
+future_version=f'{major}.{minor}.{patch+1}'
+future_code=(((major*100+minor)*100+patch+1)*100+99)*10+2
 output = Path(os.environ.get('EMOCUT_PROOF_DIR', str(root.parent / 'browser-proof')))
 output.mkdir(parents=True, exist_ok=True)
 
@@ -15,7 +18,7 @@ def metadata(stable):
          'channel':'stable' if stable or '-beta.' not in pinned['versionName'] else 'earlier',
          'notes':['Local fixture: stable metadata rendering test'] if stable else pinned['notes'].splitlines()[:3]}
     if stable:
-        r.update(versionName='1.0.0', versionCode=10000992)
+        r.update(versionName=future_version, versionCode=future_code)
     r.pop('url', None)
     return r
 
@@ -37,7 +40,7 @@ try:
             page.wait_for_function("document.getElementById('release-state').dataset.status!=='checking'")
             page.wait_for_function("!document.getElementById('android-gallery').hidden")
             assert page.locator('#screenshots figure').count()==6
-            version = '1.0.0' if stable else pinned['versionName']
+            version = future_version if stable else pinned['versionName']
             stable_channel = '-beta.' not in version
             assert page.locator('#release-version').inner_text()==version
             assert page.locator('#release-channel').inner_text()==('STABLE RELEASE' if stable_channel else 'SIGNED RELEASE')
@@ -49,9 +52,23 @@ try:
             screenshot_version=json.loads((root/'public/screenshots.json').read_text())[0]['version']
             assert ('Historical capture' if screenshot_version!=version else 'Captured release') in tag
             assert not errors, errors
-            page.locator('details summary').click()
+            # Marketing content has no repository promotion; source access
+            # and hosting disclosure remain real and accessible in legal.
+            assert 'github' not in page.locator('body').inner_text().lower()
+            assert page.locator('#download-main').get_attribute('href').startswith('/api/download?v=')
+            if not stable:
+                # Real same-origin route, do not follow/download the actual APK.
+                response=page.request.get(f'http://127.0.0.1:{port}'+page.locator('#download-main').get_attribute('href'),max_redirects=0)
+                assert response.status==302 and response.headers['location']==pinned['url']
+                assert response.headers['x-emocut-release-status']=='pinned'
+            page.locator('a[href="#legal"]').click()
+            assert page.locator('#legal').get_attribute('open') is not None
+            assert 'corresponding source' in page.locator('#legal').inner_text().lower()
+            assert 'github release host' in page.locator('#legal').inner_text().lower()
+            page.locator('#legal summary').click()
+            page.locator('#release-details details summary').click()
             assert len(page.locator('#file-hash').inner_text())==64
-            page.locator('details summary').click()
+            page.locator('#release-details details summary').click()
             page.locator('#refresh-release').click()
             page.wait_for_function("document.getElementById('release-state').dataset.status!=='checking'")
             page.evaluate('window.scrollTo(0,0)')
@@ -66,9 +83,11 @@ try:
                 page.route('**/api/latest',lambda route: route.fulfill(status=200,json=metadata(False)))
                 page.locator('#refresh-release').click()
                 page.wait_for_function("document.getElementById('release-state').dataset.status!=='checking'")
-                assert page.locator('#release-version').inner_text()=='1.0.0'
+                assert page.locator('#release-version').inner_text()==future_version
                 assert page.locator('#release-state').get_attribute('data-status')=='pinned'
-                assert 'Download saved release'==page.locator('#download-label').inner_text()
+                assert 'Retry checked release'==page.locator('#download-label').inner_text()
+                assert not page.locator('#saved-option').is_hidden()
+                assert page.locator('#saved-download').get_attribute('href')==f'/api/download?v={pinned["versionName"]}&saved=1'
             page.close()
         b.close()
 finally:

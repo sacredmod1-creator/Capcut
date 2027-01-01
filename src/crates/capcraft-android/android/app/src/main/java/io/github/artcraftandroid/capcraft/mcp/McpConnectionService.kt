@@ -12,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import io.github.artcraftandroid.capcraft.R
 
 /** Opt-in lifetime for the current in-memory project connection. No token in the
  *  notification, no automatic reconnect after process death, no background start
@@ -26,11 +27,11 @@ class McpConnectionService: Service() {
         }
         owned=bridge
         val manager=getSystemService(NotificationManager::class.java) ?: run { stopSelf();return START_NOT_STICKY }
-        manager.createNotificationChannel(NotificationChannel(CHANNEL,"AI editor connection",NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL,getString(R.string.ai_connection_channel),NotificationManager.IMPORTANCE_LOW))
         val stop=PendingIntent.getService(this,1,Intent(this,McpConnectionService::class.java).setAction(STOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification:Notification=NotificationCompat.Builder(this,CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("EmoCut AI Connection")
+            .setContentTitle(getString(R.string.ai_connection_title))
             .setContentText("An authorized assistant can edit the open project.")
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel,"Stop connection",stop)

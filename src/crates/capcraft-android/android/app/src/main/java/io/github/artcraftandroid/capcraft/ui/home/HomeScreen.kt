@@ -62,6 +62,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import io.github.artcraftandroid.capcraft.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -614,7 +616,7 @@ private fun HomeHero(onNewVideo: () -> Unit, onSearch: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.clip(RoundedCornerShape(18.dp)).background(HomePalette.HeroNav).padding(horizontal = 13.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center) {
-                    Text("EmoCut", style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))
+                    Text(stringResource(R.string.app_name), style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))
                 }
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.size(44.dp).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
@@ -1125,7 +1127,7 @@ private fun MeTab(onAbout: () -> Unit, onCleared: (String) -> Unit, onUpdates: (
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             SettingRow("AI Connection", null) { aiHelp = true }
             SettingRow("Clear cache", cache?.let(::size) ?: "") { clearing = true }
-            SettingRow("About EmoCut", null, onAbout)
+            SettingRow(stringResource(R.string.about_title), null, onAbout)
             SettingRow("Version", version, null)
             SettingRow("Check for updates", null, onUpdates)
         }
@@ -1133,7 +1135,7 @@ private fun MeTab(onAbout: () -> Unit, onCleared: (String) -> Unit, onUpdates: (
     if (aiHelp) androidx.compose.material3.AlertDialog(
         onDismissRequest = { aiHelp = false },
         title = { Text("AI Connection") },
-        text = { Text("Open a project, tap AI, enable background connection, then Start. Tap Start temporary tunnel; EmoCut runs Cloudflare directly. Stop revokes your private URL.") },
+        text = { Text("Open a project, tap AI, enable background connection, then Start. Tap Start temporary tunnel; EmoCut Studio runs Cloudflare directly. Stop revokes your private URL.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { aiHelp = false }) { Text("OK") } },
     )
     if (clearing) {
@@ -1199,7 +1201,7 @@ private fun AboutScreen(onBack: () -> Unit, onLegalInfo: () -> Unit) {
     val context = LocalContext.current
     val version = remember { appVersion(context) }
     var showInfo by remember { mutableStateOf(false) }
-    Page("About EmoCut", onBack, actions = {
+    Page(stringResource(R.string.about_title), onBack, actions = {
         Box {
             Box(Modifier.size(44.dp).clickable { showInfo = true }, contentAlignment = Alignment.Center) {
                 Glyph(LucideIcons.Ellipsis, Home.Muted, size = 20.dp, description = "About options")
@@ -1214,8 +1216,8 @@ private fun AboutScreen(onBack: () -> Unit, onLegalInfo: () -> Unit) {
     }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
-            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), "EmoCut motion flash", Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
-            Text("EmoCut Studio", style = ink(26f, FontWeight.Bold))
+            Image(androidx.compose.ui.res.painterResource(io.github.artcraftandroid.capcraft.R.drawable.ic_emocut_mark), stringResource(R.string.brand_mark_description), Modifier.size(104.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Panel))
+            Text(stringResource(R.string.app_name), style = ink(26f, FontWeight.Bold))
             Spacer(Modifier.height(6.dp))
             Text("Version $version", style = ink(13f, color = Home.Muted),
                 modifier = Modifier.fillMaxWidth(), maxLines = 1, softWrap = false,

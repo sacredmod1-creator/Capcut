@@ -147,7 +147,7 @@ class LocalMcpServer(private val tools: List<McpTool>, listenPort: Int = 0, priv
                 return
             }
             val response = when(method) {
-                "initialize" -> result(id,JSONObject().put("protocolVersion","2025-03-26").put("serverInfo",JSONObject().put("name","EmoCut Native MCP").put("version","0.1.0")).put("capabilities",JSONObject().put("tools",JSONObject().put("listChanged",false))).put("instructions","EmoCut is AGPL-3.0-or-later, based on CapCraft and Concat, with no warranty. Corresponding source: https://github.com/sacredmod1-creator/Capcut"))
+                "initialize" -> result(id,JSONObject().put("protocolVersion","2025-03-26").put("serverInfo",JSONObject().put("name","EmoCut Native MCP").put("version","0.1.0")).put("capabilities",JSONObject().put("tools",JSONObject().put("listChanged",false))).put("instructions","EmoCut Studio is AGPL-3.0-or-later, based on CapCraft and Concat, with no warranty. Corresponding source: https://github.com/sacredmod1-creator/Capcut"))
                 "ping" -> result(id,JSONObject())
                 "tools/list" -> result(id,JSONObject().put("tools",JSONArray(tools.map { it.json() })))
                 "tools/call" -> {

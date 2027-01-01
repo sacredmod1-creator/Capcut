@@ -58,6 +58,51 @@ class ProofTests(unittest.TestCase):
             with self.assertRaises(P.ProofFailure):P.png_image(b"fake png")
             with self.assertRaises(P.ProofFailure):P.png_image(image_bytes(poster))
 
+    def test_media_store_preflight_requires_exact_committed_bytes_catalog(self):
+        row="Row: 0 _id=1000000018, _display_name=EmoCut-Proof.png, _size=1234, mime_type=image/png, is_pending=0, volume_name=external_primary"
+        self.assertEqual(P.fixture_row(row,1234,files=False),1000000018)
+        files=row+", media_type=1, duration=NULL, bucket_id=15, bucket_display_name=EmoCut-Proof"
+        self.assertEqual(P.fixture_row(files,1234,files=True),1000000018)
+        for bad in (row.replace("is_pending=0","is_pending=1"),
+                    row.replace("EmoCut-Proof.png","Other-EmoCut-Proof.png"),
+                    row.replace("external_primary","internal"),row.replace("_size=1234","_size=1235"),
+                    row+"\n"+row.replace("_id=1000000018","_id=1000000019")):
+            self.assertIsNone(P.fixture_row(bad,1234,files=False))
+        self.assertIsNone(P.fixture_row(files.replace("media_type=1","media_type=3"),1234,files=True))
+        self.assertIsNone(P.fixture_row(row,1234,files=True))
+
+    def test_picker_thumbnail_gate_accepts_only_visible_clickable_matching_tile(self):
+        with tempfile.TemporaryDirectory() as d:
+            fixture=Path(d)/"poster.png";P.fixture(fixture);poster=Image.open(fixture).convert("RGB")
+            screen=Image.new("RGB",(P.SCREEN_W,P.SCREEN_H),(24,25,26))
+            # emulate square center-crop used in gallery/system grid
+            square=poster.crop((0,140,360,500)).resize((350,350))
+            screen.paste(square,(15,420))
+            pkg=P.SYSTEM_PICKERS[0]
+            root=ET.Element("hierarchy")
+            ET.SubElement(root,"node",package=pkg,bounds="[0,0][1080,2400]",clickable="true",enabled="true")
+            ET.SubElement(root,"node",package=pkg,bounds="[15,420][365,770]",clickable="true",enabled="true")
+            ET.SubElement(root,"node",package=pkg,bounds="[365,420][715,770]",clickable="true",enabled="true")
+            hit=P.fixture_tile(root,screen,pkg)
+            self.assertIsNotNone(hit)
+            self.assertEqual(hit[0],(15,420,365,770))
+            self.assertTrue(all(n>=100 for n in hit[1]))
+            self.assertIsNone(P.fixture_tile(root,Image.new("RGB",screen.size,"black"),pkg))
+            self.assertIsNone(P.fixture_tile(root,screen,P.PACKAGE))
+            root[1].set("clickable","false")
+            self.assertIsNone(P.fixture_tile(root,screen,pkg))
+
+    def test_import_precedes_activity_and_system_fallback_does_not_replace_editor_pixel_gate(self):
+        source=(ROOT/"scripts/emulator-proof.py").read_text()
+        journey=source.split("    def run(self):")[-1]
+        self.assertLess(journey.index("self.prepare_storage()"),journey.index("self.import_fixture()"))
+        self.assertLess(journey.index("self.import_fixture()"),journey.index('self.shell("am","start"'))
+        self.assertIn('self.shot("03-editor",["Export","Play"],180,needs_fixture=True)',journey)
+        self.assertIn('"02-system-library-picker"',source)
+        self.assertIn('route":"system-library"',source)
+        self.assertIn('if self.native_photo(capture):return',source)
+        self.assertIn('self.library_photo(capture)',source)
+
     def test_quiet_fixture_and_measurement_gate(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/"quiet.wav";P.audio_fixture(f)
@@ -114,6 +159,10 @@ class ProofTests(unittest.TestCase):
             return n
         second=root("Frame 2 of 90 • 30/1 fps","00:00:00.033 / 00:00:03.000")
         self.assertEqual(P.navigator_measurement(second)["position"],"00:00:00.033")
+        actual=root("Frame 2 of 150 • 30.00 fps","00:00:00.033 / 00:00:05.000")
+        self.assertEqual(P.navigator_measurement(actual)["position"],"00:00:00.033")
+        with self.assertRaises(P.ProofFailure):
+            P.navigator_measurement(root("Frame 2 of 150 • 30.00 fps","00:00:00.555 / 00:00:05.000"))
         with self.assertRaises(P.ProofFailure):
             P.navigator_measurement(root("Frame 1 of 90 • 30/1 fps","00:00:00.000 / 00:00:03.000"))
         with self.assertRaises(P.ProofFailure):

@@ -82,5 +82,5 @@ class Brand(unittest.TestCase):
         self.assertEqual(manifest.get(NS+"roundIcon"),"@mipmap/ic_launcher")
         home=(JAVA/"ui/home/HomeScreen.kt").read_text()
         self.assertGreaterEqual(home.count("R.drawable.ic_emocut_mark"),1)
-        self.assertIn('Text("EmoCut", style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))',home)
+        self.assertIn('Text(stringResource(R.string.app_name), style = ink(12f, FontWeight.Bold, HomePalette.HeroCaption))',home)
 if __name__=="__main__":unittest.main()

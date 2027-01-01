@@ -8,6 +8,7 @@ UI XML + foreground application + fixture pixels are explicit proof gates.
 from __future__ import annotations
 import argparse
 import hashlib
+from fractions import Fraction
 import json
 import math
 import re
@@ -24,6 +25,9 @@ PACKAGE = "org.emocut.motion"
 ACTIVITY = PACKAGE + "/io.github.artcraftandroid.capcraft.MainActivity"
 COLORS = [(235,64,105),(25,206,196),(251,190,61),(116,77,212)]
 SCREEN_W, SCREEN_H, DENSITY = 1080, 2400, 420
+FIXTURE_NAME = "EmoCut-Proof.png"
+SYSTEM_PICKERS = ("com.google.android.providers.media.module", "com.android.providers.media.module",
+                  "com.google.android.documentsui", "com.android.documentsui")
 
 class ProofFailure(RuntimeError): pass
 
@@ -95,10 +99,13 @@ def quiet_measurement(root):
 def navigator_measurement(root):
     text="\n".join(e.get("text","")+" "+e.get("content-desc","") for e in root.iter("node")
                    if e.get("package")==PACKAGE)
-    m=re.search(r"Frame (\d+) of (\d+) • (\d+)/(\d+) fps",text)
+    m=re.search(r"Frame (\d+) of (\d+) • (\d+(?:/\d+|\.\d{2})) fps",text)
     clock=re.search(r"(\d{2}:\d{2}:\d{2}\.\d{3}) / (\d{2}:\d{2}:\d{2}\.\d{3})",text)
     if not (m and clock):raise ProofFailure("Navigator frame/time display missing")
-    frame,total,num,den=map(int,m.groups())
+    frame,total=map(int,m.groups()[:2])
+    try:rate=Fraction(m[3])
+    except (ValueError,ZeroDivisionError):raise ProofFailure("Invalid navigator frame rate")
+    num,den=rate.numerator,rate.denominator
     hh,mm,ss=clock[1].split(":")
     seconds=int(hh)*3600+int(mm)*60+float(ss)
     if not (frame==2 and total>1 and num>0 and den>0 and abs(seconds-den/num)<.0011):
@@ -157,12 +164,53 @@ def preview_counts(im):
 def fixture_visible(im):
     return all(n>=120 for n in preview_counts(im))
 
+def fixture_row(query, size, *, files):
+    """Parse the exact unique fixture row, not a substring or an unrelated image."""
+    matches=[]
+    for line in query.splitlines():
+        if not line.startswith("Row: "):continue
+        values=dict(re.findall(r"(?:^Row: \d+ |, )([a-zA-Z_]+)=([^,]*)",line))
+        if values.get("_display_name")==FIXTURE_NAME:matches.append(values)
+    if len(matches)!=1:return None
+    row=matches[0]
+    if not re.fullmatch(r"[1-9][0-9]*",row.get("_id","")):return None
+    if (row.get("_size")!=str(size) or row.get("mime_type")!="image/png"
+        or row.get("is_pending")!="0" or row.get("volume_name")!="external_primary"):return None
+    if files and row.get("media_type")!="1":return None
+    return int(row["_id"])
+
+def tile_counts(im,bounds):
+    region=im.crop(bounds).resize((96,96))
+    px=list(region.getdata())
+    return [sum(1 for p in px if all(abs(a-b)<=38 for a,b in zip(p,color))) for color in COLORS]
+
+def fixture_tile(root,im,package):
+    """Only tap a visible, bounded clickable tile whose pixels match all four fixture colors."""
+    candidates=[]
+    for e in root.iter("node"):
+        if e.get("package")!=package or e.get("enabled")=="false" or e.get("clickable")!="true":continue
+        bounds=parse_bounds(e.get("bounds"))
+        if bounds is None:continue
+        x1,y1,x2,y2=bounds;w,h=x2-x1,y2-y1
+        if w<90 or h<90 or w>720 or h>1000:continue
+        colors=tile_counts(im,bounds)
+        if all(n>=100 for n in colors):candidates.append((w*h,bounds,colors,e))
+    if not candidates:return None
+    candidates.sort(key=lambda v:v[0])
+    _,bounds,colors,node=candidates[0]
+    return bounds,colors,node
+
+def inside(inner,outer):
+    x1,y1,x2,y2=inner;a,b,c,d=outer
+    return x1>=a and y1>=b and x2<=c and y2<=d
+
 class Runner:
     def __init__(self, serial, output, commit):
         self.serial=serial;self.out=output;self.commit=commit
         self.shots=output/"screenshots";self.diag=output/"diagnostics"
         self.shots.mkdir(parents=True,exist_ok=True);self.diag.mkdir(parents=True,exist_ok=True)
         self.completed=[];self.optional=[];self.failed=None;self.apk_version=None
+        self.media_route=None;self.media_catalog=None
         self.log=self.diag/"ui-steps.log"
 
     def note(self,message):
@@ -180,10 +228,12 @@ class Runner:
     def root(self):
         self.shell("uiautomator","dump","--compressed","/sdcard/emocut-proof-window.xml",timeout=30)
         return ET.fromstring(self.adb("exec-out","cat","/sdcard/emocut-proof-window.xml",binary=True))
-    def foreground(self):
+    def resumed_packages(self):
         report=self.shell("dumpsys","activity","activities",timeout=15)
         resumed=[line for line in report.splitlines() if "mResumedActivity" in line or "topResumedActivity" in line]
-        return any(PACKAGE+"/" in line for line in resumed)
+        return {m.group(1) for line in resumed for m in re.finditer(r"\b([a-zA-Z][a-zA-Z0-9_.]+)/[^\s}]+",line)}
+    def foreground(self):
+        return PACKAGE in self.resumed_packages()
     def wait(self,labels,seconds=60,package=PACKAGE,contains=False):
         deadline=time.monotonic()+seconds;last=None
         while time.monotonic()<deadline:
@@ -235,35 +285,178 @@ class Runner:
         try:(self.diag/f"{name}-window.xml").write_bytes(ET.tostring(self.root(),encoding="utf-8"))
         except Exception:pass
 
+    def prepare_storage(self):
+        # Android's boot-complete property can precede external_primary MediaProvider
+        # attachment. Never let the app take its first catalog snapshot before seeding.
+        deadline=time.monotonic()+60
+        while time.monotonic()<deadline:
+            volumes=self.shell("sm","list-volumes","all",check=False)
+            unlocked=self.shell("cmd","user","is-user-unlocked","0",check=False).strip()
+            if unlocked!="true":
+                # Some SDK images expose the user state only through dumpsys.
+                users=self.shell("dumpsys","user",check=False)
+                if re.search(r"\bRUNNING_UNLOCKED\b",users):unlocked="true"
+            if unlocked=="true" and re.search(r"^emulated\S*\s+mounted(?:\s|$)",volumes,re.M):break
+            time.sleep(2)
+        else:raise ProofFailure("User storage did not become unlocked/mounted")
+        (self.diag/"storage-volume-state.txt").write_text(volumes+"\nuser unlocked="+unlocked+"\n")
+        for permission in ("READ_MEDIA_IMAGES","READ_MEDIA_VIDEO","READ_MEDIA_AUDIO"):
+            self.shell("pm","grant","--user","0",PACKAGE,"android.permission."+permission)
+        granted=self.shell("dumpsys","package",PACKAGE,timeout=20)
+        (self.diag/"media-permissions.txt").write_text(granted)
+        for permission in ("READ_MEDIA_IMAGES","READ_MEDIA_VIDEO","READ_MEDIA_AUDIO"):
+            if not re.search(r"^\s*android\.permission\."+permission+r": granted=true\b",granted,re.M):
+                raise ProofFailure("Full fixture media permission not granted: "+permission)
+        ops=self.shell("cmd","appops","get","--user","0",PACKAGE,check=False)
+        (self.diag/"media-appops.txt").write_text(ops)
+        self.note("User storage mounted; fixture media permissions explicitly verified")
+
+    def media_rows(self):
+        image=self.shell("content","query","--uri","content://media/external/images/media",
+            "--projection","_id:_display_name:_size:mime_type:is_pending:volume_name",check=False)
+        files=self.shell("content","query","--uri","content://media/external/file",
+            "--projection","_id:_display_name:_size:mime_type:is_pending:volume_name:media_type:duration:bucket_id:bucket_display_name",check=False)
+        (self.diag/"synthetic-media-query.txt").write_text(image)
+        (self.diag/"synthetic-files-query.txt").write_text(files)
+        return image,files
+
+    def fixture_bytes(self,media_id,expected):
+        for volume in ("external","external_primary"):
+            try:
+                body=self.adb("exec-out","content","read","--uri",f"content://media/{volume}/images/media/{media_id}",
+                              binary=True,timeout=15)
+            except (ProofFailure,subprocess.TimeoutExpired):continue
+            if hashlib.sha256(body).digest()==hashlib.sha256(expected).digest():return True
+        return False
+
     def import_fixture(self):
-        local=self.diag/"synthetic-proof-input.png";fixture(local)
-        remote="/sdcard/Pictures/EmoCut-Proof/EmoCut-Proof.png"
+        local=self.diag/"synthetic-proof-input.png";fixture(local);expected=local.read_bytes()
+        remote="/sdcard/Pictures/EmoCut-Proof/"+FIXTURE_NAME
         self.shell("mkdir","-p","/sdcard/Pictures/EmoCut-Proof")
         self.adb("push",str(local),remote)
         self.shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE",
                    "-d","file://"+remote,check=False)
-        deadline=time.monotonic()+45
+        # Verify the *same* Files catalog and columns that the app uses,
+        # the images collection and the exact bytes through the content URI.
+        # Two consecutive observations avoid accepting a transient global row.
+        deadline=time.monotonic()+60;previous=None;stable=0;image_only=None
         while time.monotonic()<deadline:
-            catalog=self.shell("content","query","--uri","content://media/external/images/media",
-                               "--projection","_id:_display_name",check=False)
-            if "EmoCut-Proof.png" in catalog:
-                (self.diag/"synthetic-media-query.txt").write_text(catalog);return
+            image,files=self.media_rows()
+            media_id=fixture_row(image,len(expected),files=False)
+            file_id=fixture_row(files,len(expected),files=True)
+            if media_id and self.fixture_bytes(media_id,expected):
+                current=(media_id,file_id)
+                stable=stable+1 if current==previous else 1;previous=current
+                if stable>=2:
+                    image_only=media_id
+                    if file_id==media_id:
+                        self.media_catalog={"image_id":media_id,"files_id":file_id,"sha256":hashlib.sha256(expected).hexdigest()}
+                        self.note("Fixture bytes and stable matching Images/Files MediaStore rows verified before app launch")
+                        return
+            else:stable=0;previous=None;image_only=None
             time.sleep(2)
-        # Some API images no longer index a legacy scanner broadcast. Use
-        # Android's MediaStore provider directly from the emulator's adb shell.
-        row=self.shell("content","insert","--uri","content://media/external/images/media",
-                       "--bind","_display_name:s:EmoCut-Proof.png","--bind","mime_type:s:image/png",
-                       "--bind","relative_path:s:Pictures/EmoCut-Proof/",check=False)
-        uri=re.search(r"content://media/[^\s]+/images/media/\d+",row)
-        if not uri:raise ProofFailure("Synthetic image was not indexed and MediaStore insertion failed")
-        written=subprocess.run(["adb","-s",self.serial,"shell","-T","content","write","--uri",uri.group(0)],
-                               input=local.read_bytes(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
-        if written.returncode or b"Exception" in written.stderr:raise ProofFailure("MediaStore image write failed")
-        catalog=self.shell("content","query","--uri","content://media/external/images/media",
-                           "--projection","_id:_display_name",check=False)
-        if "EmoCut-Proof" not in catalog:raise ProofFailure("Synthetic image not visible after MediaStore writing")
-        (self.diag/"synthetic-media-query.txt").write_text(catalog)
+        if image_only is not None:
+            # The system picker can legitimately access Images even when a
+            # provider's aggregate Files collection is temporarily unavailable.
+            self.media_catalog={"image_id":image_only,"files_id":None,"sha256":hashlib.sha256(expected).hexdigest()}
+            self.note("Fixture image URI verified but matching aggregate Files row absent; native UI will be tried before Library fallback")
+            return
+        raise ProofFailure("Synthetic fixture did not reach a stable, byte-verified Images MediaStore row before launch")
 
+    def tap_bounds(self,bounds,label):
+        x1,y1,x2,y2=bounds
+        self.note(f"Tap verified visible {label} at {bounds}")
+        self.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+        time.sleep(.7)
+
+    def native_photo(self,capture):
+        deadline=time.monotonic()+20
+        while time.monotonic()<deadline:
+            root=self.root()
+            if find_node(root,"No photos") or find_node(root,"Could not load media"):
+                return False
+            if not find_node(root,"Photos") or not find_node(root,"Select media") or not self.foreground():
+                time.sleep(1.2);continue
+            data=self.raw_screen();im=png_image(data)
+            tile=fixture_tile(root,im,PACKAGE)
+            if tile:
+                bounds,colors,_=tile
+                # The app uses a ring nested in the clickable thumbnail, rather
+                # than the thumbnail itself (which opens a larger preview).
+                ring=None
+                for e in root.iter("node"):
+                    if e.get("package")!=PACKAGE or e.get("enabled")=="false":continue
+                    b=parse_bounds(e.get("bounds"))
+                    if b and inside(b,bounds) and "Select media" in (e.get("content-desc",""),e.get("text","")):
+                        ring=b;break
+                if ring:
+                    if capture:
+                        (self.shots/"02-media-picker.png").write_bytes(data)
+                        (self.diag/"02-media-picker.xml").write_bytes(ET.tostring(root,encoding="utf-8"))
+                        self.completed.append({"stage":"02-media-picker","file":"screenshots/02-media-picker.png",
+                            "sha256":hashlib.sha256(data).hexdigest(),"required_ui":["Photos","Select media"],
+                            "foreground_package":PACKAGE,"route":"native-grid","fixture_bounds":bounds,"fixture_color_counts":colors})
+                        self.note("Verified 02-media-picker (native grid fixture thumbnail)")
+                    if capture or self.media_route is None:self.media_route="native-grid"
+                    self.tap_bounds(ring,"fixture selection ring")
+                    self.tap("Add (1)")
+                    return True
+            time.sleep(1.2)
+        return False
+
+    def library_photo(self,capture):
+        self.tap("Library")
+        deadline=time.monotonic()+90
+        while time.monotonic()<deadline:
+            root=self.root()
+            packages=self.resumed_packages()
+            active=next((pkg for pkg in SYSTEM_PICKERS if pkg in packages),None)
+            if active:
+                data=self.raw_screen();im=png_image(data)
+                tile=fixture_tile(root,im,active)
+                if tile:
+                    bounds,colors,node=tile
+                    # Record actual system picker as a separate proof stage,
+                    # never label it as Studio's custom gallery.
+                    if capture:
+                        (self.shots/"02-system-library-picker.png").write_bytes(data)
+                        (self.diag/"02-system-library-picker.xml").write_bytes(ET.tostring(root,encoding="utf-8"))
+                        labels=[label for label in ("Photos","Albums","Recent","Select photos") if find_node(root,label,package=active)]
+                        self.completed.append({"stage":"02-system-library-picker","file":"screenshots/02-system-library-picker.png",
+                            "sha256":hashlib.sha256(data).hexdigest(),"required_ui":labels,
+                            "foreground_package":active,"route":"system-library","fixture_bounds":bounds,"fixture_color_counts":colors})
+                        self.note("Verified 02-system-library-picker (actual Android picker fixture thumbnail)")
+                    if capture or self.media_route is None:self.media_route="system-library"
+                    self.tap_bounds(bounds,"system Library fixture tile")
+                    finish=time.monotonic()+45
+                    while time.monotonic()<finish:
+                        if self.foreground():return
+                        selected=self.root()
+                        for label in ("Add (1)","Add","Done","Select"):
+                            hit=find_node(selected,label,package=active)
+                            if hit:
+                                self.tap_bounds(hit[0],"system Library "+label)
+                                self.wait(["Export","Play"],180)
+                                return
+                        time.sleep(1.2)
+                    raise ProofFailure("System Library fixture selected but no verified Add/return action")
+            time.sleep(1.2)
+        raise ProofFailure("System Library did not expose a visible, selectable matching fixture thumbnail")
+
+    def select_fixture(self,capture=False):
+        self.tap("New project")
+        self.tap("Photos")
+        if self.native_photo(capture):return
+        self.diagnostic("native-picker-first-attempt")
+        # Reopening forces a new app catalog snapshot; do not spin on stale state.
+        self.tap("Close")
+        self.wait(["New project"],30)
+        self.tap("New project")
+        self.tap("Photos")
+        if self.native_photo(capture):return
+        self.diagnostic("native-picker-retry")
+        self.note("Native grid still lacks the fixture; using visible Android Library button")
+        self.library_photo(capture)
 
     def choose_clip(self):
         # The timeline is a Canvas rather than individual accessibility clip
@@ -314,10 +507,7 @@ class Runner:
         self.shell("am","force-stop",PACKAGE)
         self.shell("am","start","-W","-n",ACTIVITY,timeout=60)
         self.wait(["New project"],90)
-        self.tap("New project")
-        self.tap("Photos")
-        self.tap("Select media")
-        self.tap("Add (1)")
+        self.select_fixture()
         self.wait(["Export","Play"],180)
 
     def guide_proof(self):
@@ -384,15 +574,11 @@ class Runner:
                 raise ProofFailure("Installed emulator package version does not match verified proof APK")
             (self.diag/"installed-version.txt").write_text(f"versionName={name[1]}\nversionCode={code[1]}\n")
         self.note(f"Android emulator ABI={boot}, API={sdk}; checkout {self.commit}")
+        self.prepare_storage()
+        self.import_fixture()
         self.shell("am","start","-W","-n",ACTIVITY,"-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",timeout=60)
         self.shot("01-home",["New project"],180)
-        self.import_fixture()
-        self.tap("New project")
-        self.wait(["Photos"],60)
-        self.tap("Photos")
-        self.shot("02-media-picker",["Photos","Select media"],60)
-        self.tap("Select media")
-        self.tap("Add (1)")
+        self.select_fixture(capture=True)
         # Editor proof requires genuine synthetic poster pixels, not a black
         # render. Native init can take longer under software graphics.
         self.shot("03-editor",["Export","Play"],180,needs_fixture=True)
@@ -443,6 +629,7 @@ class Runner:
               "apk_version":self.apk_version,
               "not_arm64_physical_device":True,"no_device_performance_claim":True,"status":status,
               "verified_screenshots":self.completed,"optional_stages":self.optional,"failure":self.failed,
+              "fixture_media_catalog":self.media_catalog,"media_import_route":self.media_route,
               "note":"Only screenshots listed in verified_screenshots are proof; diagnostics are not result pictures. Temporary x86 APK is not distributable."}
         (self.out/"proof-report.json").write_text(json.dumps(data,indent=2)+"\n")
 

@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 const $ = id => document.getElementById(id);
-const REPO = 'https://github.com/sacredmod1-creator/Capcut/releases/';
 const CERT = '9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d';
 const size = bytes => (bytes / (1024*1024)).toFixed(1)+' MiB';
 const validVersion = v => typeof v==='string' && /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.([1-9][0-9]*))?$/.test(v) && v.length<=48;
 const isStable = v => !v.includes('-beta.');
-const apkUrl = v => REPO+'download/emocut-v'+v+'/EmoCut-Studio-'+v+'-Signed.apk';
-const releaseUrl = v => REPO+'tag/emocut-v'+v;
+const downloadUrl = (v,saved=false) => '/api/download?v='+encodeURIComponent(v)+(saved?'&saved=1':'');
 const versionCode = v => {
   const m=/^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/.exec(v);
   if(!m)return NaN;
@@ -42,11 +40,10 @@ function show(r) {
   $('release-channel').textContent=stable?'STABLE RELEASE':'SIGNED RELEASE';
   $('release-pill').dataset.channel=stable?'stable':'earlier';
   $('channel-detail').textContent=stable?'Stable':'Earlier release';
-  $('release-state').textContent=r.status==='live'?'Release metadata verified with GitHub':'Saved release '+r.versionName+' · live check unavailable';
+  $('release-state').textContent=r.status==='live'?'Official release metadata verified':'Saved release '+r.versionName+' · live check unavailable';
   $('release-state').dataset.status=r.status;
-  $('download-main').href=r.status==='live'?'/api/download?v='+encodeURIComponent(r.versionName):apkUrl(r.versionName);
-  $('direct-download').href=apkUrl(r.versionName);
-  $('official-release').href=releaseUrl(r.versionName);
+  $('download-main').href=downloadUrl(r.versionName,r.status==='pinned');
+  $('saved-option').hidden=true;
   $('copy-result').textContent='';
   const entries=r.notes.slice(0,3).map(x=>x.slice(0,220)).filter(x=>x.trim());
   $('whats-new').replaceChildren(...entries.map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));
@@ -67,12 +64,18 @@ async function checkRelease() {
   } catch {
     $('release-state').textContent='Showing saved details for '+selectedVersion+' · live check unavailable';
     $('release-state').dataset.status='pinned';
-    $('download-label').textContent='Download saved release';
-    // The selected release was already verified or pinned in the HTML.
-    $('download-main').href=apkUrl(selectedVersion);
+    const isPinned=selectedVersion===pinnedVersion;
+    $('download-label').textContent=isPinned?'Download saved release':'Retry checked release';
+    // Exact same-origin selection. If a newer checked release becomes
+    // unreachable, offer the explicitly labeled bundled version instead of
+    // silently downgrading or constructing arbitrary public asset URLs.
+    $('download-main').href=downloadUrl(selectedVersion,isPinned);
+    $('saved-option').hidden=isPinned;
   } finally {clearTimeout(timeout);button.disabled=false;activeCheck=false;}
 }
 $('refresh-release').hidden=false;
+$('verify-link').addEventListener('click',()=>{document.querySelector('#release-details details').open=true});
+document.querySelectorAll('a[href="#legal"]').forEach(a=>a.addEventListener('click',()=>{$('legal').open=true}));
 $('refresh-release').addEventListener('click',checkRelease);
 checkRelease();
 $('copy-hash').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('file-hash').textContent);$('copy-result').textContent='Copied';}catch{$('copy-result').textContent='Select the checksum to copy it.'}});

@@ -3,10 +3,10 @@
   "package": "org.emocut.motion",
   "abi": "arm64-v8a",
   "certificateSha256": "9c45fe825bf5dde1eae67c11307ddc4621f68f0d8396262d9696006da949550d",
-  "versionName": "0.0.8-beta.24",
-  "versionCode": 8242,
-  "size": 91760610,
-  "sha256": "1eddb9b02edbb24fdfa371baa5c3702d6dad2d071b28a897fee6cf59f922d9d2",
-  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v0.0.8-beta.24/EmoCut-Studio-0.0.8-beta.24-Signed.apk",
-  "notes": "• Smart Quiet Trim: trim quiet audio edges with measured review\n• Composition guides for social video framing"
+  "versionName": "1.0.0",
+  "versionCode": 10000992,
+  "size": 91838434,
+  "sha256": "63ca27f20cfed7ffe098c88595ec10932fd43dbe1445614e883380a526982753",
+  "url": "https://github.com/sacredmod1-creator/Capcut/releases/download/emocut-v1.0.0/EmoCut-Studio-1.0.0-Signed.apk",
+  "notes": "• Timeline Navigator: precise frame-by-frame, timecode and clip navigation\n• Reliable playback and secure update handling\n• First stable EmoCut Studio release"
 }

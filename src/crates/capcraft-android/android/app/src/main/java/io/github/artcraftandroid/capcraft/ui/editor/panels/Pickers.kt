@@ -57,6 +57,7 @@ import io.github.artcraftandroid.capcraft.engine.toBitmap
 import io.github.artcraftandroid.capcraft.ui.Glyph
 import io.github.artcraftandroid.capcraft.ui.LucideIcons
 import io.github.artcraftandroid.capcraft.ui.Palette
+import io.github.artcraftandroid.capcraft.ui.catalogueDisplayName
 import io.github.artcraftandroid.capcraft.ui.Type
 import io.github.artcraftandroid.capcraft.ui.common.ConfirmDialog
 import io.github.artcraftandroid.capcraft.ui.editor.EditorViewModel
@@ -472,7 +473,7 @@ private fun ColumnScope.PackagesContent(vm: EditorViewModel, kind: String, targe
                             .border(1.dp, if (id == current) Palette.Accent else Palette.Divider, RoundedCornerShape(10.dp))
                             .clickable { focusedEffect = id; adjusting = false }.padding(horizontal = 10.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text(all.firstOrNull { it.id == id }?.name ?: id, style = Type.Small.copy(color = Palette.Text))
+                            Text(catalogueDisplayName(id,all.firstOrNull{it.id==id}?.name), style = Type.Small.copy(color = Palette.Text))
                             Spacer(Modifier.width(6.dp))
                             if (id == current) Glyph(LucideIcons.SlidersHorizontal, Palette.Accent, size = 14.dp)
                         }

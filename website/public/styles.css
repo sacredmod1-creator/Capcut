@@ -61,3 +61,15 @@ footer{padding-block:27px 38px;border-top:1px solid var(--line)}.foot-top{displa
 .capture-tag{font-weight:650;color:#436378;background:#eaf3f9;border-radius:7px;padding:7px;line-height:1.35;overflow-wrap:anywhere;font-size:11px}
 @media(max-width:690px){.download-status-row{gap:8px;min-height:40px}.refresh-release{min-height:40px}.download-help a{padding:9px 0}.hero-foot{margin-top:11px}.proof-gallery{margin-bottom:30px}.screenshot-grid{gap:10px}.screenshot-grid figure{padding:7px;border-radius:12px}.screenshot-grid img{max-height:310px;border-radius:8px}.screenshot-grid figcaption{gap:5px;margin-top:8px}.screenshot-grid figcaption strong{font-size:11px}.capture-tag{font-size:10px;padding:6px}}
 @media(max-width:360px){.download-status-row .release-state{font-size:11px}.refresh-release{font-size:10px;padding:7px}.pill{display:flex;white-space:normal;max-width:100px}}
+/* A quiet trust panel and discreet, accessible legal disclosure. */
+.saved-option{font-size:12px;line-height:1.55;color:#795522;padding:10px 12px;background:#fff7e8;border:1px solid #ead7b2;border-radius:10px;margin-top:9px}
+.saved-option a{font-weight:750;text-decoration:underline}
+.release-trust{display:flex;align-items:flex-start;gap:13px;background:linear-gradient(110deg,#edf8fc,#f4fafb);border:1px solid #d4e9ef;border-radius:14px;padding:16px;margin-top:20px}
+.trust-icon{background:#d2f1ed;color:#087b78;border-radius:50%;display:grid;place-items:center;width:34px;height:34px;flex:none;font-weight:800;font-size:17px}
+.release-trust strong{font-size:14px;color:#18374d}.release-trust p{font-size:12px;color:#506a7a;margin-top:4px;line-height:1.6}
+.legal-info{border-top:1px solid var(--line);padding-top:14px;margin-top:15px;margin-bottom:18px;font-size:12px;color:var(--muted)}
+.legal-info summary{color:var(--muted);font-weight:650;line-height:1.6;padding-block:6px}
+.legal-info p{padding:10px 0;max-width:820px;line-height:1.65}
+.legal-links{display:flex;flex-wrap:wrap;gap:10px 19px;padding-top:5px}
+.legal-links a{font-weight:650;padding-block:5px}
+@media(max-width:690px){.release-trust{padding:13px;gap:10px}.release-trust p{font-size:12px}.legal-links{gap:7px 15px}.legal-info summary{padding-block:10px}}
